@@ -7,8 +7,8 @@
     rota: 'Rotation',
     headhole: 'Headholes',
     foothole: 'Footholes',
-    hatch: 'Trappe (à renfo/gérer)',
-    hatch_atk: 'Trappe (à ouvrir)',
+    hatch: 'Trappe (Défense)',
+    hatch_atk: 'Trappe (Attaque)',
     breach: 'Hard Breach',
     push: 'Axe de Push',
     los: 'Ligne de vue',
@@ -17,8 +17,18 @@
     flank: 'Anti-Flank'
   };
 
+  const HOME_PREVIEWS = {
+    bank: { img: 'assets/map/bank_b1.webp', alt: 'Bank Sous-sol Lockers / CCTV', label: 'Ouvrir Bank #1', mapId: 'bank', siteId: 'lockers-cctv' },
+    clubhouse: { img: 'assets/map/club_2f.webp', alt: 'Clubhouse 1er étage CCTV / Cash', label: 'Ouvrir Clubhouse #1', mapId: 'clubhouse', siteId: 'cctv-cash' },
+    border: { img: 'assets/map/border_2f.webp', alt: 'Border 1er étage Armory / Archives', label: 'Ouvrir Border #1', mapId: 'border', siteId: 'armory-archives' },
+    chalet: { img: 'assets/map/chalet_2f.webp', alt: 'Chalet 1er étage Office / Master', label: 'Ouvrir Chalet #1', mapId: 'chalet', siteId: 'office-master' }
+  };
+
+  const SPOTLIGHT_MAP_IDS = ['bank', 'oregon', 'clubhouse', 'chalet', 'border', 'consulate'];
+
   const state = {
-    view: 'game', // game | maps | profiles
+    view: 'home', // home | game | maps | profiles
+    homePreviewId: 'bank',
     mapId: 'bank',
     siteId: null,
     floorId: 'b1',
@@ -34,6 +44,8 @@
     selectedItemId: null,
     hoveredItemId: null,
     presetLayers: {
+      callouts: true,
+      bombs: true,
       renfo: true,
       rota: true,
       holes: true,
@@ -42,7 +54,7 @@
       user: true
     },
 
-    tool: 'select', // select | renfo | rota | los | push | gadget
+    tool: 'select',
     selectedGadget: window.R6_GADGETS[0],
 
     zoom: 1,
@@ -53,19 +65,19 @@
     panStart: { x: 0, y: 0 },
     currentShape: null,
 
-    // Persisted
     profiles: [],
     activeProfileId: 'kanooo',
-    userMarkers: {}, // key: `${mapId}:${floorId}` -> [{ type, icon, x, y, label }]
-    userShapes: {},  // key: `${mapId}:${floorId}` -> [{ kind, x1, y1, x2, y2 }]
-    undoStack: {},   // key: `${mapId}:${floorId}` -> ['shape' | 'marker', ...]
-    siteNotes: {},   // key: `${mapId}:${siteId}` -> string
+    userMarkers: {},
+    userShapes: {},
+    undoStack: {},
+    siteNotes: {},
 
-    // Profiles editor local state
     profOpSide: 'def',
     profOpSearch: '',
     profOpOnlyMine: false,
-    showNewProfileForm: false
+    showNewProfileForm: false,
+
+    trackerParsed: null
   };
 
   function esc(str) {
@@ -99,7 +111,6 @@
       state.profiles = clone(window.R6_DEFAULT_PROFILES);
       state.activeProfileId = state.profiles[0].id;
 
-      // Silent one-time migration from legacy board storage (0..100 -> 1600x900 for shapes)
       try {
         const legacyRaw = localStorage.getItem(LEGACY_KEY);
         if (legacyRaw) {
@@ -169,6 +180,7 @@
   }
 
   function syncUrlHash() {
+    if (state.view !== 'game') return;
     const parts = [`map=${encodeURIComponent(state.mapId)}`];
     if (state.siteId) parts.push(`site=${encodeURIComponent(state.siteId)}`);
     parts.push(`side=${encodeURIComponent(state.side)}`);
@@ -180,16 +192,27 @@
     }
   }
 
-  function readUrlHash() {
+  function readInitialRoute() {
     const h = (window.location.hash || '').replace(/^#/, '');
-    if (!h) return;
+    if (!h) {
+      return { initialView: 'home', importToken: null };
+    }
+    if (h.startsWith('import=')) {
+      return { initialView: 'profiles', importToken: h.slice('import='.length) };
+    }
     const params = {};
     h.split('&').forEach(pair => {
-      const [k, v] = pair.split('=');
-      if (k && v) params[decodeURIComponent(k)] = decodeURIComponent(v);
+      const idx = pair.indexOf('=');
+      if (idx > 0) {
+        const k = decodeURIComponent(pair.slice(0, idx));
+        const v = decodeURIComponent(pair.slice(idx + 1));
+        params[k] = v;
+      }
     });
+    let hasMapRoute = false;
     if (params.map && window.R6_MAPS.some(m => m.id === params.map)) {
       state.mapId = params.map;
+      hasMapRoute = true;
     }
     if (params.side === 'atk' || params.side === 'def') {
       state.side = params.side;
@@ -203,6 +226,7 @@
       state.siteId = null;
       state.floorId = getMap().floors[0].id;
     }
+    return { initialView: hasMapRoute ? 'game' : 'home', importToken: null };
   }
 
   // ==================== STAGE SIZING & AUTO-FOCUS ====================
@@ -281,20 +305,27 @@
   // ==================== NAVIGATION & MODES ====================
   function setView(view) {
     state.view = view;
-    ['game', 'maps', 'profiles'].forEach(v => {
+    ['home', 'game', 'maps', 'profiles'].forEach(v => {
       const el = document.getElementById(`view-${v}`);
       const btn = document.getElementById(`nav-${v}`);
       if (el) el.classList.toggle('hidden', v !== view);
       if (btn) {
-        btn.className = `px-2.5 py-1 rounded-md border text-xs font-semibold transition-colors ${
+        btn.className = `inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold whitespace-nowrap ${
           v === view
             ? 'bg-[#e84f26] border-[#e84f26] text-white'
-            : 'border-transparent text-zinc-300 hover:bg-white/5 hover:text-white'
+            : 'border-transparent text-zinc-300 hover:bg-white/[0.06] hover:text-white'
         }`;
       }
     });
 
-    if (view === 'game') {
+    if (view === 'home') {
+      renderHome();
+      if (window.location.hash && !window.location.hash.startsWith('#import=')) {
+        try { history.replaceState(null, '', window.location.pathname); } catch (_) {}
+      }
+    } else if (view === 'game') {
+      syncUrlHash();
+      renderAll();
       requestAnimationFrame(() => {
         fitStageToViewport();
         focusOnBounds(getFloor().focusBounds);
@@ -311,7 +342,9 @@
     state.activeProfileId = profileId;
     saveStorage();
     renderHeaderProfile();
-    if (state.view === 'game') {
+    if (state.view === 'home') {
+      renderHome();
+    } else if (state.view === 'game') {
       renderContextStrip();
       renderPanel();
     } else if (state.view === 'maps') {
@@ -335,9 +368,6 @@
     }
     toggleMapSheet(false);
     setView('game');
-    syncUrlHash();
-    renderAll();
-    requestAnimationFrame(() => focusOnBounds(getFloor().focusBounds));
   }
 
   function selectSite(siteId) {
@@ -378,6 +408,7 @@
     }
     const hint = document.getElementById('draw-mode-hint');
     if (hint) hint.classList.toggle('hidden', state.mode !== 'draw');
+    renderContextStrip();
     renderBottomBar();
     renderPresetShapes();
     updateCursor();
@@ -399,10 +430,10 @@
     if (!panel) return;
     if (state.panelOpenMobile) {
       panel.classList.remove('hidden');
-      panel.classList.add('flex', 'fixed', 'inset-y-12', 'right-0', 'shadow-2xl');
+      panel.classList.add('flex', 'fixed', 'inset-y-14', 'right-0', 'shadow-2xl');
     } else {
       panel.classList.add('hidden');
-      panel.classList.remove('fixed', 'inset-y-12', 'right-0', 'shadow-2xl');
+      panel.classList.remove('fixed', 'inset-y-14', 'right-0', 'shadow-2xl');
     }
   }
 
@@ -455,12 +486,123 @@
     }
   }
 
+  // ==================== HOME VIEW RENDERING ====================
+  function setHomePreview(key) {
+    if (!HOME_PREVIEWS[key]) return;
+    state.homePreviewId = key;
+    const p = HOME_PREVIEWS[key];
+    const img = document.getElementById('home-preview-img');
+    const lbl = document.getElementById('home-preview-label');
+    if (img) {
+      img.src = p.img;
+      img.alt = p.alt;
+    }
+    if (lbl) lbl.textContent = p.label;
+
+    document.querySelectorAll('#home-preview-tabs button').forEach(btn => {
+      const isCur = btn.dataset.preview === key;
+      btn.className = `px-3 py-1.5 rounded-lg border text-xs font-semibold ${
+        isCur
+          ? 'bg-[#f4f4f6] border-[#f4f4f6] text-[#07080a]'
+          : 'bg-[#121318] border-white/[0.1] text-zinc-300 hover:border-white/25 hover:text-white'
+      }`;
+    });
+  }
+
+  function openFeaturedMap() {
+    const p = HOME_PREVIEWS[state.homePreviewId] || HOME_PREVIEWS.bank;
+    selectMap(p.mapId, p.siteId);
+  }
+
+  function renderHome() {
+    setHomePreview(state.homePreviewId);
+    const prof = getActiveProfile();
+
+    // Quick 14 map pills
+    const q = (document.getElementById('home-map-search')?.value || '').trim().toLowerCase();
+    const quickEl = document.getElementById('home-quick-maps');
+    if (quickEl) {
+      const filtered = window.R6_MAPS.filter(m => !q || m.name.toLowerCase().includes(q));
+      quickEl.innerHTML = filtered.map(m => {
+        const ms = prof && prof.mapStats && prof.mapStats[m.id];
+        return `
+          <button onclick="R6App.selectMap('${esc(m.id)}')"
+            class="px-3 py-2 rounded-lg bg-[#0d0e11] hover:bg-[#151720] border border-white/[0.09] hover:border-[#e84f26]/60 text-left flex items-center justify-between gap-2">
+            <span class="font-display text-sm font-bold uppercase text-[#f4f4f6] truncate">${esc(m.name)}</span>
+            ${ms && ms.def
+              ? `<span class="font-mono text-[10px] text-emerald-400 shrink-0">${esc(ms.def)}</span>`
+              : `<i class="ph ph-caret-right text-[11px] text-zinc-500 shrink-0" aria-hidden="true"></i>`}
+          </button>
+        `;
+      }).join('');
+    }
+
+    // Spotlight 6 priority maps
+    const spotEl = document.getElementById('home-spotlight');
+    if (spotEl) {
+      const spotMaps = SPOTLIGHT_MAP_IDS.map(id => window.R6_MAPS.find(m => m.id === id)).filter(Boolean);
+      spotEl.innerHTML = spotMaps.map(m => {
+        const setup = getSetup(m.id);
+        const s1 = setup && setup.sites[0];
+        const s2 = setup && setup.sites[1];
+        const topDef = window.R6Recommender.recommendForMap(prof, m, 'def').slice(0, 3);
+        return `
+          <div class="rounded-lg border border-white/[0.09] bg-[#0d0e11] overflow-hidden flex flex-col">
+            <div class="h-32 w-full bg-[#121318] overflow-hidden">
+              <img src="${esc(m.floors[0].img)}" alt="${esc(m.name)}" class="w-full h-full object-cover" />
+            </div>
+            <div class="p-4 space-y-3 flex-1 flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display text-xl font-extrabold uppercase text-[#f4f4f6]">${esc(m.name)}</h3>
+                <span class="font-mono text-[11px] text-zinc-400">${m.floors.length} étages</span>
+              </div>
+              <div class="space-y-1.5">
+                ${s1 ? `
+                  <button onclick="R6App.selectMap('${esc(m.id)}', '${esc(s1.id)}')" class="w-full px-2.5 py-1.5 rounded-lg bg-[#121318] hover:bg-[#1a1d26] border border-white/[0.09] text-left flex items-center justify-between gap-2 text-xs">
+                    <span class="font-semibold text-[#f4f4f6] truncate">#1 ${esc(s1.shortName)}</span>
+                    <span class="font-mono text-[10px] text-[#e84f26] shrink-0">Tier ${esc(s1.tier)}</span>
+                  </button>
+                ` : ''}
+                ${s2 ? `
+                  <button onclick="R6App.selectMap('${esc(m.id)}', '${esc(s2.id)}')" class="w-full px-2.5 py-1.5 rounded-lg bg-[#121318] hover:bg-[#1a1d26] border border-white/[0.09] text-left flex items-center justify-between gap-2 text-xs">
+                    <span class="text-zinc-300 truncate">#2 ${esc(s2.shortName)}</span>
+                    <span class="font-mono text-[10px] text-zinc-400 shrink-0">Tier ${esc(s2.tier)}</span>
+                  </button>
+                ` : ''}
+              </div>
+              <div class="pt-2 border-t border-white/[0.07] flex items-center justify-between text-[11px] text-zinc-400">
+                <span>Top DEF : ${topDef.map(r => esc(r.op.name)).join(', ')}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
   // ==================== PRESET ITEM SELECTION ====================
   function getActiveSetupItems() {
     const site = getSite();
     if (!site) return [];
     const sd = site[state.side === 'def' ? 'defense' : 'attack'];
     return (sd && sd.items) || [];
+  }
+
+  function getSiteSummaryCounts(site) {
+    if (!site) return null;
+    const sd = site[state.side === 'def' ? 'defense' : 'attack'];
+    const items = (sd && sd.items) || [];
+    if (state.side === 'def') {
+      const renfos = items.filter(i => i.kind === 'renfo' || i.kind === 'hatch').reduce((a, b) => a + (b.count || 0), 0);
+      const rotas = items.filter(i => i.kind === 'rota').length;
+      const holes = items.filter(i => i.kind === 'headhole' || i.kind === 'foothole').length;
+      const hatches = items.filter(i => i.kind === 'hatch').length;
+      return { renfos, rotas, holes, hatches };
+    }
+    const breaches = items.filter(i => i.kind === 'breach' || i.kind === 'hatch_atk').length;
+    const pushes = items.filter(i => i.kind === 'push' || i.kind === 'vertical').length;
+    const gadgets = items.filter(i => i.kind === 'gadget' || i.kind === 'plant').length;
+    return { breaches, pushes, gadgets };
   }
 
   function selectPresetItem(itemId, autoSwitchFloor = false) {
@@ -499,9 +641,10 @@
       return;
     }
     const fl = getMap().floors.find(f => f.id === item.floorId);
+    const countSuffix = item.count > 0 ? ` (${item.count}x)` : '';
     document.getElementById('tt-num').textContent = item.num;
     document.getElementById('tt-title').textContent = item.title;
-    document.getElementById('tt-meta').textContent = `${KIND_LABELS[item.kind] || item.kind} · ${fl ? fl.label : item.floorId}`;
+    document.getElementById('tt-meta').textContent = `${KIND_LABELS[item.kind] || item.kind}${countSuffix} | ${fl ? fl.label : item.floorId}`;
     document.getElementById('tt-desc').textContent = item.desc;
     box.classList.remove('hidden');
   }
@@ -563,9 +706,9 @@
       navigator.clipboard.writeText(url).then(() => {
         const btn = document.getElementById('btn-copy-link');
         if (btn) {
-          const orig = btn.textContent;
-          btn.textContent = '✓ Lien copié !';
-          setTimeout(() => { btn.textContent = orig; }, 1600);
+          const orig = btn.innerHTML;
+          btn.textContent = 'Lien copie dans le presse-papiers';
+          setTimeout(() => { btn.innerHTML = orig; }, 1600);
         }
       }).catch(() => { prompt('Copie ce lien :', url); });
     } else {
@@ -624,17 +767,17 @@
   function renderContextStrip() {
     const m = getMap();
     const prof = getActiveProfile();
-    document.getElementById('current-map-title').textContent = m.name;
+    const site = getSite();
+    const mapTitleEl = document.getElementById('current-map-title');
+    if (mapTitleEl) mapTitleEl.textContent = m.name;
 
     const wrPill = document.getElementById('map-winrate-pill');
     const ms = prof && prof.mapStats && prof.mapStats[m.id];
     if (wrPill) {
       if (ms && (ms.def || ms.atk)) {
-        wrPill.innerHTML = `<span class="text-emerald-400">DEF ${esc(ms.def || '—')}</span><span class="text-zinc-600">·</span><span class="text-amber-400">ATK ${esc(ms.atk || '—')}</span>`;
+        wrPill.innerHTML = `<span class="text-emerald-400">DEF ${esc(ms.def || '-')}</span><span class="text-zinc-600">|</span><span class="text-amber-400">ATK ${esc(ms.atk || '-')}</span>`;
       } else {
-        wrPill.innerHTML = m.hasGuide
-          ? `<span class="text-[#e84f26]">Guide Calibré</span>`
-          : `<span class="text-zinc-400">Atlas Libre</span>`;
+        wrPill.innerHTML = `<span class="text-zinc-300">Setup Calibré</span>`;
       }
     }
 
@@ -642,59 +785,73 @@
     const pillsEl = document.getElementById('site-pills');
     if (pillsEl) {
       if (setup && setup.sites && setup.sites.length > 0) {
-        const medals = { 1: '🥇', 2: '🥈', 3: '🥉', 4: '' };
+        const floorMap = Object.fromEntries(m.floors.map(f => [f.id, f.short || f.id.toUpperCase()]));
         pillsEl.innerHTML = setup.sites.map(s => {
           const active = s.id === state.siteId;
+          const flTag = floorMap[s.primaryFloorId] || '';
           return `
             <button onclick="R6App.selectSite('${esc(s.id)}')"
-              class="px-2 py-1 rounded-md border text-[11px] font-semibold transition-all flex items-center gap-1 ${
+              class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold flex items-center gap-1.5 ${
                 active
-                  ? 'bg-[#e84f26] border-[#e84f26] text-white shadow-[0_0_12px_rgba(232,79,38,0.4)]'
-                  : 'bg-zinc-900 border-white/10 text-zinc-300 hover:border-white/25 hover:text-white'
+                  ? 'bg-[#e84f26] border-[#e84f26] text-white'
+                  : 'bg-[#121318] border-white/[0.1] text-zinc-300 hover:border-white/25 hover:text-white'
               }">
-              <span>${medals[s.rank] || ''}#${s.rank}</span>
+              <span class="font-mono text-[10px] ${active ? 'text-white/90' : 'text-[#e84f26]'}">#${s.rank}</span>
               <span>${esc(s.shortName)}</span>
+              ${flTag ? `<span class="font-mono text-[10px] opacity-75">(${esc(flTag)})</span>` : ''}
             </button>
           `;
         }).join('');
       } else {
-        pillsEl.innerHTML = `<span class="px-2.5 py-1 rounded-md bg-zinc-900 border border-white/10 text-[11px] text-zinc-400">Atlas libre · Top 3 Agents dispo à droite →</span>`;
+        pillsEl.innerHTML = `<span class="px-2.5 py-1 rounded-lg bg-[#121318] border border-white/[0.09] text-[11px] text-zinc-400">Atlas libre</span>`;
+      }
+    }
+
+    const countsBadge = document.getElementById('site-counts-badge');
+    if (countsBadge && site) {
+      const sc = getSiteSummaryCounts(site);
+      if (state.side === 'def' && sc) {
+        countsBadge.textContent = `${sc.renfos}/10 Renfos | ${sc.rotas} Rotas | ${sc.holes} Lignes | ${sc.hatches} Trappes`;
+      } else if (sc) {
+        countsBadge.textContent = `${sc.breaches} Brèches | ${sc.pushes} Axes Push | ${sc.gadgets} Util & Plant`;
       }
     }
 
     const defBtn = document.getElementById('side-def');
     const atkBtn = document.getElementById('side-atk');
     if (defBtn && atkBtn) {
-      defBtn.className = `px-2.5 py-1 rounded-md font-semibold transition-colors ${state.side === 'def' ? 'bg-sky-600 text-white' : 'text-zinc-400 hover:text-white'}`;
-      atkBtn.className = `px-2.5 py-1 rounded-md font-semibold transition-colors ${state.side === 'atk' ? 'bg-[#e84f26] text-white' : 'text-zinc-400 hover:text-white'}`;
+      defBtn.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-semibold ${state.side === 'def' ? 'bg-sky-600 text-white' : 'text-zinc-400 hover:text-white'}`;
+      atkBtn.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-semibold ${state.side === 'atk' ? 'bg-[#e84f26] text-white' : 'text-zinc-400 hover:text-white'}`;
     }
 
     const gBtn = document.getElementById('mode-guide');
     const dBtn = document.getElementById('mode-draw');
     if (gBtn && dBtn) {
-      gBtn.className = `px-2.5 py-1 rounded-md font-semibold transition-colors ${state.mode === 'guide' ? 'bg-white/15 text-white' : 'text-zinc-400 hover:text-white'}`;
-      dBtn.className = `px-2.5 py-1 rounded-md font-semibold transition-colors ${state.mode === 'draw' ? 'bg-amber-500 text-black font-bold' : 'text-zinc-400 hover:text-white'}`;
+      gBtn.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-semibold ${state.mode === 'guide' ? 'bg-white/15 text-white' : 'text-zinc-400 hover:text-white'}`;
+      dBtn.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-semibold ${state.mode === 'draw' ? 'bg-amber-400 text-[#07080a] font-bold' : 'text-zinc-400 hover:text-white'}`;
     }
   }
 
   function renderFloorTabs() {
     const m = getMap();
     const f = getFloor();
-    document.getElementById('active-floor-badge').textContent = f.label;
+    const badgeEl = document.getElementById('active-floor-badge');
+    if (badgeEl) badgeEl.textContent = f.label;
 
     const items = getActiveSetupItems();
     const countByFloor = {};
     items.forEach(it => { countByFloor[it.floorId] = (countByFloor[it.floorId] || 0) + 1; });
 
     const floorsEl = document.getElementById('floor-tabs');
+    if (!floorsEl) return;
     floorsEl.innerHTML = [...m.floors].reverse().map(fl => {
       const active = fl.id === state.floorId;
       const cnt = countByFloor[fl.id] || 0;
       return `
         <button onclick="R6App.selectFloor('${esc(fl.id)}')" title="${esc(fl.label)}${cnt ? ` (${cnt} actions)` : ''}"
-          class="relative w-11 h-11 rounded-lg border font-display text-sm font-extrabold uppercase transition-all flex items-center justify-center ${
+          class="relative w-11 h-11 rounded-lg border font-display text-sm font-extrabold uppercase flex items-center justify-center ${
             active
-              ? 'bg-[#e84f26] text-white border-[#e84f26] shadow-[0_0_15px_rgba(232,79,38,0.45)]'
+              ? 'bg-[#e84f26] text-white border-[#e84f26]'
               : 'hud-glass text-zinc-300 hover:text-white hover:border-white/30'
           }">
           <span>${esc(fl.short || fl.id.toUpperCase())}</span>
@@ -707,6 +864,7 @@
   function renderBoardImage() {
     const f = getFloor();
     const img = document.getElementById('map-image');
+    if (!img) return;
     img.src = f.img;
     img.alt = `${getMap().name} - ${f.label}`;
   }
@@ -717,48 +875,63 @@
 
     const zoomGroup = `
       <span class="w-px h-4 bg-white/10 mx-1"></span>
-      <button onclick="R6App.adjustZoom(-0.25)" class="px-1.5 text-zinc-300 hover:text-white font-mono">−</button>
+      <button onclick="R6App.adjustZoom(-0.25)" aria-label="Zoom arrière" class="px-1.5 text-zinc-300 hover:text-white font-mono">-</button>
       <span id="zoom-readout" class="font-mono text-[11px] text-zinc-300 w-10 text-center">${Math.round(state.zoom * 100)}%</span>
-      <button onclick="R6App.adjustZoom(0.25)" class="px-1.5 text-zinc-300 hover:text-white font-mono">+</button>
-      <button onclick="R6App.refocusBoard()" title="Recadrer sur le bâtiment" class="px-2 py-0.5 rounded hover:bg-white/10 text-[11px] text-amber-300 font-semibold">🎯 Recadrer</button>
+      <button onclick="R6App.adjustZoom(0.25)" aria-label="Zoom avant" class="px-1.5 text-zinc-300 hover:text-white font-mono">+</button>
+      <button onclick="R6App.refocusBoard()" title="Recadrer sur le bâtiment" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md hover:bg-white/10 text-[11px] text-[#e84f26] font-semibold">
+        <i class="ph ph-corners-in text-xs" aria-hidden="true"></i>
+        <span>Recadrer</span>
+      </button>
       <button onclick="R6App.resetView()" title="Vue complète 100%" class="px-1.5 text-[11px] text-zinc-400 hover:text-white">100%</button>
     `;
 
     if (state.mode === 'guide') {
       const L = state.presetLayers;
-      const chip = (key, label, activeCls) => `
+      const chip = (key, label, dotCol) => `
         <button onclick="R6App.togglePresetLayer('${key}')"
-          class="px-2.5 py-0.5 rounded-full border text-[11px] font-semibold transition-opacity ${activeCls} ${L[key] ? '' : 'opacity-35'}">${label}</button>
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[11px] font-semibold ${L[key] ? 'layer-chip-on' : 'layer-chip-off'}">
+          <span class="w-2 h-2 rounded-full inline-block" style="background:${dotCol};"></span>
+          <span>${label}</span>
+        </button>
       `;
       bar.innerHTML = `
-        <div class="hud-glass rounded-full px-3 py-1.5 flex flex-wrap items-center justify-center gap-1.5 text-xs shadow-2xl">
-          ${chip('renfo', '🧱 Renfos', 'bg-red-600/25 border-red-500/50 text-red-200')}
-          ${chip('rota', '💥 Rotas', 'bg-amber-500/25 border-amber-400/50 text-amber-200')}
-          ${chip('holes', '👁️ Holes/Lignes', 'bg-purple-500/25 border-purple-400/50 text-purple-200')}
-          ${chip('hatch', '⬛ Trappes', 'bg-yellow-500/25 border-yellow-400/50 text-yellow-200')}
-          ${chip('gadget', '🎒 Gadgets', 'bg-emerald-500/25 border-emerald-400/50 text-emerald-200')}
-          ${chip('user', '✏️ Perso', 'bg-zinc-700/60 border-zinc-500/50 text-zinc-200')}
+        <div class="hud-glass rounded-lg px-2.5 py-1.5 flex flex-wrap items-center justify-center gap-1 text-xs shadow-2xl">
+          ${chip('callouts', 'Callouts', '#d4d4d8')}
+          ${chip('bombs', 'Bombes A/B', '#e84f26')}
+          ${chip('renfo', 'Renfos', '#38bdf8')}
+          ${chip('rota', 'Rotas', '#f59e0b')}
+          ${chip('holes', 'Lignes', '#22c55e')}
+          ${chip('hatch', 'Trappes', '#a855f7')}
+          ${chip('gadget', 'Gadgets', '#fb7185')}
+          ${chip('user', 'Perso', '#94a3b8')}
           ${zoomGroup}
         </div>
       `;
     } else {
-      const tBtn = (id, label) => `
+      const tBtn = (id, iconCls, label) => `
         <button onclick="R6App.setTool('${id}')"
-          class="px-2.5 py-1 rounded-md border text-[11px] font-semibold transition-colors ${state.tool === id ? 'tool-active' : 'bg-zinc-900 border-white/10 text-zinc-300 hover:bg-zinc-800'}">${label}</button>
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-[11px] font-semibold ${state.tool === id ? 'tool-active' : 'bg-[#121318] border-white/10 text-zinc-300 hover:bg-zinc-800'}">
+          <i class="ph ${iconCls} text-xs" aria-hidden="true"></i>
+          <span>${label}</span>
+        </button>
       `;
       bar.innerHTML = `
-        <div class="hud-glass rounded-xl px-3 py-1.5 flex flex-wrap items-center justify-center gap-1.5 text-xs shadow-2xl">
-          ${tBtn('select', '✋ Bouger')}
-          ${tBtn('renfo', '🧱 Renfo')}
-          ${tBtn('rota', '💥 Rota')}
-          ${tBtn('los', '👁️ Ligne')}
-          ${tBtn('push', '🏹 Push')}
-          <button onclick="R6App.toggleTools()" class="px-2.5 py-1 rounded-md border text-[11px] font-semibold transition-colors flex items-center gap-1.5 ${state.tool === 'gadget' ? 'tool-active' : 'bg-zinc-900 border-white/10 text-zinc-200 hover:bg-zinc-800'}">
-            <img src="${esc(state.selectedGadget.icon)}" class="w-3.5 h-3.5 object-contain" />
-            <span>Gadgets ▾</span>
+        <div class="hud-glass rounded-lg px-3 py-1.5 flex flex-wrap items-center justify-center gap-1.5 text-xs shadow-2xl">
+          ${tBtn('select', 'ph-hand', 'Bouger')}
+          ${tBtn('renfo', 'ph-wall', 'Renfo')}
+          ${tBtn('rota', 'ph-arrows-left-right', 'Rota')}
+          ${tBtn('los', 'ph-eye', 'Ligne')}
+          ${tBtn('push', 'ph-arrow-up-right', 'Push')}
+          <button onclick="R6App.toggleTools()" class="px-2.5 py-1 rounded-md border text-[11px] font-semibold flex items-center gap-1.5 ${state.tool === 'gadget' ? 'tool-active' : 'bg-[#121318] border-white/10 text-zinc-200 hover:bg-zinc-800'}">
+            <img src="${esc(state.selectedGadget.icon)}" alt="" class="w-3.5 h-3.5 object-contain" />
+            <span>Gadgets</span>
+            <i class="ph ph-caret-down text-[10px]" aria-hidden="true"></i>
           </button>
           <span class="w-px h-4 bg-white/10 mx-1"></span>
-          <button onclick="R6App.undoLast()" class="px-2 py-1 rounded hover:bg-white/10 text-zinc-200 text-[11px]">↶ Annuler</button>
+          <button onclick="R6App.undoLast()" class="inline-flex items-center gap-1 px-2 py-1 rounded hover:bg-white/10 text-zinc-200 text-[11px]">
+            <i class="ph ph-arrow-u-up-left text-xs" aria-hidden="true"></i>
+            <span>Annuler</span>
+          </button>
           <button onclick="R6App.clearFloor()" class="px-2 py-1 rounded hover:bg-red-950/70 text-red-300 text-[11px]">Effacer</button>
           ${zoomGroup}
         </div>
@@ -782,7 +955,7 @@
             const active = state.tool === 'gadget' && state.selectedGadget.id === g.id;
             return `
               <button onclick="R6App.selectGadget('${esc(g.id)}')" title="${esc(g.label)}"
-                class="flex flex-col items-center gap-0.5 p-1.5 rounded-lg border text-[10px] transition-colors ${active ? 'tool-active' : 'bg-zinc-900 border-white/10 text-zinc-300 hover:bg-zinc-800'}">
+                class="flex flex-col items-center gap-0.5 p-1.5 rounded-lg border text-[10px] ${active ? 'tool-active' : 'bg-[#121318] border-white/10 text-zinc-300 hover:bg-zinc-800'}">
                 <img src="${esc(g.icon)}" alt="${esc(g.label)}" class="w-5 h-5 object-contain" />
                 <span class="truncate w-full text-center">${esc(g.label)}</span>
               </button>
@@ -798,7 +971,7 @@
     const L = state.presetLayers;
     if (it.kind === 'renfo' || it.kind === 'breach') return L.renfo;
     if (it.kind === 'rota') return L.rota;
-    if (it.kind === 'headhole' || it.kind === 'foothole' || it.kind === 'los' || it.kind === 'push') return L.holes;
+    if (it.kind === 'headhole' || it.kind === 'foothole' || it.kind === 'los' || it.kind === 'push' || it.kind === 'vertical') return L.holes;
     if (it.kind === 'hatch' || it.kind === 'hatch_atk') return L.hatch;
     return L.gadget;
   }
@@ -806,78 +979,136 @@
   function renderPresetShapes() {
     const group = document.getElementById('preset-shapes');
     if (!group) return;
+    const site = getSite();
     const allItems = getActiveSetupItems().filter(it => it.floorId === state.floorId && isItemVisible(it));
 
-    // Dynamic badge sizing across zoomed-out blueprints (Kafe, Kanal, Villa, Labs, Consulate)
     const fb = getFloor().focusBounds;
     const bw = fb ? fb.w : 1600;
     const isTiny = bw < 260;
     const isCompact = !isTiny && bw < 480;
     const badgeR = isTiny ? 5 : (isCompact ? 7 : 12);
-    const badgeFont = isTiny ? 6 : (isCompact ? 8 : 13);
-    const hatchR = isTiny ? 8 : (isCompact ? 11 : 19);
-    const iconBox = isTiny ? 12 : (isCompact ? 17 : 28);
+    const badgeFont = isTiny ? 5.5 : (isCompact ? 7.5 : 12);
+    const hatchR = isTiny ? 7.5 : (isCompact ? 11 : 18);
+    const iconBox = isTiny ? 12 : (isCompact ? 17 : 27);
+    const callFont = isTiny ? 5.2 : (isCompact ? 7 : 11);
+    const bombR = isTiny ? 6.5 : (isCompact ? 9 : 14);
+    const bombFont = isTiny ? 6.5 : (isCompact ? 9 : 14);
+
+    const floorBombs = (site && site.bombs ? site.bombs : []).filter(b => b.floorId === state.floorId);
+    const floorCallouts = (site && site.callouts ? site.callouts : []).filter(c => c.floorId === state.floorId);
+
+    // 1) Room Callouts Layer (automatically nudged away if overlapping Bomb A/B badge)
+    let calloutsSvg = '';
+    if (state.presetLayers.callouts && floorCallouts.length > 0) {
+      calloutsSvg = floorCallouts.map(c => {
+        const nearBomb = state.presetLayers.bombs && floorBombs.some(b => Math.hypot(b.x - c.x, b.y - c.y) < (isTiny ? 18 : 30));
+        const cx = c.x;
+        const cy = nearBomb ? c.y - (isTiny ? 11 : (isCompact ? 15 : 22)) : c.y;
+        const approxW = Math.max(24, c.label.length * callFont * 0.62 + (isTiny ? 6 : 12));
+        const approxH = callFont + (isTiny ? 4 : 8);
+        return `
+          <g pointer-events="none">
+            <rect x="${cx - approxW / 2}" y="${cy - approxH / 2}" width="${approxW}" height="${approxH}" rx="${isTiny ? 2 : 4}"
+              fill="#07080a" fill-opacity="0.82" stroke="rgba(255,255,255,0.22)" stroke-width="1" vector-effect="non-scaling-stroke" />
+            <text x="${cx}" y="${cy + callFont * 0.35}" text-anchor="middle" fill="#e4e4e7"
+              font-family="JetBrains Mono, monospace" font-weight="600" font-size="${callFont}">${esc(c.label)}</text>
+          </g>
+        `;
+      }).join('');
+    }
+
+    // 2) Bombs A/B Layer
+    let bombsSvg = '';
+    if (state.presetLayers.bombs && floorBombs.length > 0) {
+      bombsSvg = floorBombs.map(b => `
+        <g pointer-events="none">
+          <circle cx="${b.x}" cy="${b.y}" r="${bombR * 1.35}" fill="rgba(232,79,38,0.18)" />
+          <circle cx="${b.x}" cy="${b.y}" r="${bombR}" fill="#e84f26" stroke="#ffffff" stroke-width="2" vector-effect="non-scaling-stroke" />
+          <text x="${b.x}" y="${b.y + bombFont * 0.36}" text-anchor="middle" fill="#ffffff"
+            font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="${bombFont}">${esc(b.label)}</text>
+        </g>
+      `).join('');
+    }
 
     const clickableCls = state.mode === 'guide' ? 'preset-clickable' : '';
 
-    group.innerHTML = allItems.map(it => {
+    const itemsSvg = allItems.map(it => {
       const active = state.selectedItemId === it.id || state.hoveredItemId === it.id;
       const hasLine = it.x1 != null && it.y1 != null && it.x2 != null && it.y2 != null;
       const cx = it.x != null ? it.x : (it.x1 + it.x2) / 2;
       const cy = it.y != null ? it.y : (it.y1 + it.y2) / 2;
 
       let geom = '';
+      let badgeFill = '#e84f26';
+      let badgeTxtColor = '#ffffff';
+      let badgeLabel = String(it.num);
+
       if (it.kind === 'renfo') {
+        badgeFill = '#38bdf8';
+        badgeTxtColor = '#07080a';
+        if (it.count > 0) badgeLabel = `${it.count}x`;
         geom = `
-          ${active ? `<line x1="${it.x1}" y1="${it.y1}" x2="${it.x2}" y2="${it.y2}" stroke="#fbbf24" stroke-width="11" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity="0.65" />` : ''}
-          <line x1="${it.x1}" y1="${it.y1}" x2="${it.x2}" y2="${it.y2}" stroke="#ffffff" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity="0.95" />
-          <line x1="${it.x1}" y1="${it.y1}" x2="${it.x2}" y2="${it.y2}" stroke="#ef4444" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+          ${active ? `<line x1="${it.x1}" y1="${it.y1}" x2="${it.x2}" y2="${it.y2}" stroke="#ffffff" stroke-width="11" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity="0.7" />` : ''}
+          <line x1="${it.x1}" y1="${it.y1}" x2="${it.x2}" y2="${it.y2}" stroke="#07080a" stroke-width="7.5" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity="0.9" />
+          <line x1="${it.x1}" y1="${it.y1}" x2="${it.x2}" y2="${it.y2}" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" vector-effect="non-scaling-stroke" />
         `;
       } else if (it.kind === 'breach') {
+        badgeFill = '#ef4444';
         geom = `
-          ${active ? `<line x1="${it.x1}" y1="${it.y1}" x2="${it.x2}" y2="${it.y2}" stroke="#ffffff" stroke-width="11" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity="0.6" />` : ''}
-          <line x1="${it.x1}" y1="${it.y1}" x2="${it.x2}" y2="${it.y2}" stroke="#09090b" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity="0.85" />
-          <line x1="${it.x1}" y1="${it.y1}" x2="${it.x2}" y2="${it.y2}" stroke="#f97316" stroke-width="4" stroke-dasharray="10 6" stroke-linecap="butt" vector-effect="non-scaling-stroke" />
+          ${active ? `<line x1="${it.x1}" y1="${it.y1}" x2="${it.x2}" y2="${it.y2}" stroke="#ffffff" stroke-width="11" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity="0.65" />` : ''}
+          <line x1="${it.x1}" y1="${it.y1}" x2="${it.x2}" y2="${it.y2}" stroke="#07080a" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity="0.88" />
+          <line x1="${it.x1}" y1="${it.y1}" x2="${it.x2}" y2="${it.y2}" stroke="#ef4444" stroke-width="4.2" stroke-dasharray="10 6" stroke-linecap="butt" vector-effect="non-scaling-stroke" />
         `;
       } else if (it.kind === 'rota') {
+        badgeFill = '#f59e0b';
+        badgeTxtColor = '#07080a';
+        badgeLabel = 'R';
         geom = `
-          ${active ? `<line x1="${it.x1}" y1="${it.y1}" x2="${it.x2}" y2="${it.y2}" stroke="#ffffff" stroke-width="11" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity="0.55" />` : ''}
-          <line x1="${it.x1}" y1="${it.y1}" x2="${it.x2}" y2="${it.y2}" stroke="#000000" stroke-width="7" stroke-linecap="butt" vector-effect="non-scaling-stroke" opacity="0.75" />
-          <line x1="${it.x1}" y1="${it.y1}" x2="${it.x2}" y2="${it.y2}" stroke="#f59e0b" stroke-width="4.2" stroke-dasharray="10 6" stroke-linecap="butt" vector-effect="non-scaling-stroke" />
+          ${active ? `<line x1="${it.x1}" y1="${it.y1}" x2="${it.x2}" y2="${it.y2}" stroke="#ffffff" stroke-width="11" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity="0.6" />` : ''}
+          <line x1="${it.x1}" y1="${it.y1}" x2="${it.x2}" y2="${it.y2}" stroke="#07080a" stroke-width="7" stroke-linecap="butt" vector-effect="non-scaling-stroke" opacity="0.85" />
+          <line x1="${it.x1}" y1="${it.y1}" x2="${it.x2}" y2="${it.y2}" stroke="#f59e0b" stroke-width="4.2" stroke-dasharray="9 5" stroke-linecap="butt" vector-effect="non-scaling-stroke" />
         `;
       } else if (it.kind === 'headhole' || it.kind === 'foothole') {
-        const col = it.kind === 'headhole' ? '#c084fc' : '#22d3ee';
+        badgeFill = '#22c55e';
+        badgeTxtColor = '#07080a';
+        badgeLabel = it.kind === 'headhole' ? 'H' : 'F';
         geom = `
-          <line x1="${it.x1}" y1="${it.y1}" x2="${it.x2}" y2="${it.y2}" stroke="#000000" stroke-width="6.5" vector-effect="non-scaling-stroke" opacity="0.75" />
-          <line x1="${it.x1}" y1="${it.y1}" x2="${it.x2}" y2="${it.y2}" stroke="${col}" stroke-width="4" stroke-dasharray="6 5" vector-effect="non-scaling-stroke" />
+          <line x1="${it.x1}" y1="${it.y1}" x2="${it.x2}" y2="${it.y2}" stroke="#07080a" stroke-width="6.5" vector-effect="non-scaling-stroke" opacity="0.82" />
+          <line x1="${it.x1}" y1="${it.y1}" x2="${it.x2}" y2="${it.y2}" stroke="#22c55e" stroke-width="4" stroke-dasharray="5 4" vector-effect="non-scaling-stroke" />
         `;
-      } else if (it.kind === 'push' || it.kind === 'los') {
-        const isGreen = it.kind === 'los';
+      } else if (it.kind === 'push' || it.kind === 'los' || it.kind === 'vertical') {
+        const isGreen = it.kind === 'los' || it.kind === 'vertical';
         const col = isGreen ? '#10b981' : '#38bdf8';
+        badgeFill = col;
+        badgeTxtColor = '#07080a';
         const marker = isGreen ? 'url(#preset-arrow-green)' : 'url(#preset-arrow-blue)';
         geom = `
           <line x1="${it.x1}" y1="${it.y1}" x2="${it.x2}" y2="${it.y2}" stroke="${col}" stroke-width="4" stroke-linecap="round" marker-end="${marker}" vector-effect="non-scaling-stroke" opacity="0.92" />
         `;
       } else if (it.kind === 'hatch' || it.kind === 'hatch_atk') {
-        const col = it.kind === 'hatch_atk' ? '#fb923c' : '#facc15';
+        const col = '#a855f7';
+        badgeFill = col;
         geom = `
-          <circle cx="${cx}" cy="${cy}" r="${hatchR}" fill="rgba(0,0,0,0.45)" stroke="${col}" stroke-width="3.5" vector-effect="non-scaling-stroke" ${active ? 'class="preset-highlight-ring"' : ''} />
-          <line x1="${cx - hatchR * 0.6}" y1="${cy - hatchR * 0.6}" x2="${cx + hatchR * 0.6}" y2="${cy + hatchR * 0.6}" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke" opacity="0.65" />
+          <rect x="${cx - hatchR * 0.85}" y="${cy - hatchR * 0.85}" width="${hatchR * 1.7}" height="${hatchR * 1.7}" rx="${isTiny ? 2 : 4}" fill="rgba(168,85,247,0.22)" stroke="${col}" stroke-width="3" vector-effect="non-scaling-stroke" ${active ? 'class="preset-highlight-ring"' : ''} />
+          <line x1="${cx - hatchR * 0.5}" y1="${cy - hatchR * 0.5}" x2="${cx + hatchR * 0.5}" y2="${cy + hatchR * 0.5}" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke" opacity="0.7" />
         `;
       } else if (it.kind === 'plant') {
+        badgeFill = '#10b981';
+        badgeTxtColor = '#07080a';
         geom = `
           <circle cx="${cx}" cy="${cy}" r="${hatchR}" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="3" stroke-dasharray="5 3" vector-effect="non-scaling-stroke" ${active ? 'class="preset-highlight-ring"' : ''} />
           <image href="assets/gadget/Defuser.webp" x="${cx - iconBox * 0.45}" y="${cy - iconBox * 0.45}" width="${iconBox * 0.9}" height="${iconBox * 0.9}" />
         `;
       } else if (it.kind === 'gadget' || it.kind === 'flank') {
+        badgeFill = '#fb7185';
+        badgeTxtColor = '#07080a';
         const iconUrl = it.icon || 'assets/gadget/Drone.webp';
         geom = `
-          <rect x="${cx - iconBox / 2}" y="${cy - iconBox / 2}" width="${iconBox}" height="${iconBox}" rx="${isCompact ? 4 : 6}" fill="#09090b" fill-opacity="0.9" stroke="${active ? '#ffffff' : '#e84f26'}" stroke-width="2" vector-effect="non-scaling-stroke" />
+          <rect x="${cx - iconBox / 2}" y="${cy - iconBox / 2}" width="${iconBox}" height="${iconBox}" rx="${isCompact ? 4 : 6}" fill="#0d0e11" fill-opacity="0.94" stroke="${active ? '#ffffff' : '#fb7185'}" stroke-width="2" vector-effect="non-scaling-stroke" />
           <image href="${esc(iconUrl)}" x="${cx - iconBox * 0.38}" y="${cy - iconBox * 0.38}" width="${iconBox * 0.76}" height="${iconBox * 0.76}" />
         `;
       }
 
-      // Position badge slightly offset if it's a gadget icon so the icon remains legible
       const bx = (it.kind === 'gadget' || it.kind === 'flank' || it.kind === 'plant') ? cx + iconBox * 0.42 : cx;
       const by = (it.kind === 'gadget' || it.kind === 'flank' || it.kind === 'plant') ? cy - iconBox * 0.42 : cy;
 
@@ -893,12 +1124,14 @@
           ${hitArea}
           ${geom}
           <g class="preset-badge-circle">
-            <circle cx="${bx}" cy="${by}" r="${badgeR}" fill="${active ? '#ffffff' : '#e84f26'}" stroke="${active ? '#e84f26' : '#ffffff'}" stroke-width="2" vector-effect="non-scaling-stroke" />
-            <text x="${bx}" y="${by + badgeFont * 0.36}" text-anchor="middle" fill="${active ? '#e84f26' : '#ffffff'}" font-family="JetBrains Mono, monospace" font-weight="700" font-size="${badgeFont}">${it.num}</text>
+            <circle cx="${bx}" cy="${by}" r="${badgeR}" fill="${active ? '#ffffff' : badgeFill}" stroke="${active ? badgeFill : '#07080a'}" stroke-width="2" vector-effect="non-scaling-stroke" />
+            <text x="${bx}" y="${by + badgeFont * 0.36}" text-anchor="middle" fill="${active ? '#07080a' : badgeTxtColor}" font-family="JetBrains Mono, monospace" font-weight="700" font-size="${badgeFont}">${esc(badgeLabel)}</text>
           </g>
         </g>
       `;
     }).join('');
+
+    group.innerHTML = calloutsSvg + itemsSvg + bombsSvg;
   }
 
   // ==================== RENDERING: USER SHAPES & MARKERS ====================
@@ -915,13 +1148,13 @@
     group.innerHTML = all.map(s => {
       if (s.kind === 'renfo') {
         return `
-          <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="#ffffff" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity="0.9" />
-          <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="#ef4444" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+          <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="#07080a" stroke-width="7.5" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity="0.9" />
+          <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" vector-effect="non-scaling-stroke" />
         `;
       }
       if (s.kind === 'rota') {
         return `
-          <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="#000000" stroke-width="7" stroke-linecap="butt" vector-effect="non-scaling-stroke" opacity="0.7" />
+          <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="#07080a" stroke-width="7" stroke-linecap="butt" vector-effect="non-scaling-stroke" opacity="0.7" />
           <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="#f59e0b" stroke-width="4" stroke-dasharray="10 6" stroke-linecap="butt" vector-effect="non-scaling-stroke" />
         `;
       }
@@ -945,8 +1178,8 @@
       const topPct = m.y <= 100 ? m.y : (m.y / 900) * 100;
       return `
         <div class="marker-badge" style="left:${leftPct.toFixed(2)}%; top:${topPct.toFixed(2)}%;" onclick="event.stopPropagation(); R6App.removeCustomMarker(${i})" title="${esc(m.label)} (clic pour supprimer)">
-          <div class="w-7 h-7 rounded-md bg-zinc-950/95 border border-[#e84f26] shadow-lg flex items-center justify-center p-1">
-            <img src="${esc(m.icon)}" class="w-full h-full object-contain" />
+          <div class="w-7 h-7 rounded-md bg-[#0d0e11]/95 border border-[#e84f26] shadow-lg flex items-center justify-center p-1">
+            <img src="${esc(m.icon)}" alt="${esc(m.label)}" class="w-full h-full object-contain" />
           </div>
         </div>
       `;
@@ -958,7 +1191,7 @@
     ['guide', 'agents', 'notes'].forEach(t => {
       const btn = document.getElementById(`ptab-${t}`);
       if (btn) {
-        btn.className = `py-1.5 px-2 rounded-lg border text-xs font-semibold transition-colors ${
+        btn.className = `inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg border text-xs font-semibold ${
           state.panelTab === t ? 'tab-btn-active' : 'border-transparent text-zinc-400 hover:text-white hover:bg-white/5'
         }`;
       }
@@ -968,10 +1201,10 @@
 
   function renderOpAvatar(op, sizeCls = 'w-9 h-9') {
     if (op.icon) {
-      return `<div class="${sizeCls} rounded-lg bg-zinc-950 border border-white/15 flex items-center justify-center p-1 shrink-0"><img src="${esc(op.icon)}" alt="${esc(op.name)}" class="w-full h-full object-contain" /></div>`;
+      return `<div class="${sizeCls} rounded-lg bg-[#07080a] border border-white/15 flex items-center justify-center p-1 shrink-0"><img src="${esc(op.icon)}" alt="${esc(op.name)}" class="w-full h-full object-contain" /></div>`;
     }
     const initials = op.name.slice(0, 2).toUpperCase();
-    return `<div class="${sizeCls} rounded-lg border border-white/15 flex items-center justify-center font-display text-sm font-extrabold text-white shrink-0" style="background: linear-gradient(135deg, ${op.color}33, #18181b); border-color:${op.color}66;">${esc(initials)}</div>`;
+    return `<div class="${sizeCls} rounded-lg border border-white/15 flex items-center justify-center font-display text-sm font-extrabold text-white shrink-0" style="background: linear-gradient(135deg, ${op.color}33, #121318); border-color:${op.color}66;">${esc(initials)}</div>`;
   }
 
   function renderPanelBody() {
@@ -983,37 +1216,29 @@
 
     if (state.panelTab === 'guide') {
       if (!site) {
-        body.innerHTML = `
-          <div class="p-4 rounded-xl bg-zinc-900/80 border border-white/10 space-y-2.5">
-            <div class="text-xs font-bold uppercase tracking-wider text-[#e84f26]">Atlas Libre · ${esc(map.name)}</div>
-            <p class="text-xs text-zinc-300 leading-relaxed">Les plans 2D complets de <strong>${esc(map.name)}</strong> sont prêts pour tracer tes propres strats en mode <strong>✏️ Dessiner</strong>.</p>
-            <p class="text-xs text-zinc-400">Meilleur site conseillé : <strong class="text-white">${esc(map.fallbackMeta ? map.fallbackMeta.topSiteName : 'Standard')}</strong></p>
-            <div class="pt-2 flex gap-2">
-              <button onclick="R6App.setPanelTab('agents')" class="px-3 py-1.5 rounded-lg bg-[#e84f26] text-white text-xs font-bold">Voir mon Top 3 Agents</button>
-              <button onclick="R6App.setMode('draw')" class="px-3 py-1.5 rounded-lg bg-zinc-800 border border-white/10 text-zinc-200 text-xs font-semibold">✏️ Dessiner</button>
-            </div>
-          </div>
-        `;
+        body.innerHTML = `<div class="p-4 rounded-lg bg-[#121318] border border-white/10 text-xs text-zinc-300">Aucun site sélectionné.</div>`;
         return;
       }
 
       const items = getActiveSetupItems();
+      const sc = getSiteSummaryCounts(site);
       const tierBadge = site.tier === 'S'
         ? 'bg-[#e84f26]/20 text-[#e84f26] border-[#e84f26]/50'
         : (site.tier === 'A' ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-zinc-800 text-zinc-300 border-white/10');
 
       const kindPill = (kind) => {
         const mapKind = {
-          renfo: ['Renfo', 'bg-red-500/20 text-red-300 border-red-500/40'],
-          rota: ['Rota', 'bg-amber-500/20 text-amber-300 border-amber-500/40'],
-          headhole: ['Headholes', 'bg-purple-500/20 text-purple-300 border-purple-500/40'],
-          foothole: ['Footholes', 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'],
-          hatch: ['Trappe', 'bg-yellow-500/20 text-yellow-200 border-yellow-500/40'],
-          hatch_atk: ['Trappe', 'bg-orange-500/20 text-orange-300 border-orange-500/40'],
-          breach: ['Breach', 'bg-orange-600/20 text-orange-300 border-orange-500/40'],
-          push: ['Push', 'bg-sky-500/20 text-sky-300 border-sky-500/40'],
-          plant: ['Plant', 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'],
-          gadget: ['Gadget', 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40']
+          renfo: ['Renfo', 'bg-sky-500/15 text-sky-300 border-sky-500/40'],
+          rota: ['Rota', 'bg-amber-500/15 text-amber-300 border-amber-500/40'],
+          headhole: ['Headholes', 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'],
+          foothole: ['Footholes', 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'],
+          hatch: ['Trappe', 'bg-purple-500/15 text-purple-300 border-purple-500/40'],
+          hatch_atk: ['Trappe', 'bg-purple-500/15 text-purple-300 border-purple-500/40'],
+          breach: ['Breach', 'bg-red-500/15 text-red-300 border-red-500/40'],
+          push: ['Push', 'bg-sky-500/15 text-sky-300 border-sky-500/40'],
+          vertical: ['Vertical', 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'],
+          plant: ['Plant', 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'],
+          gadget: ['Gadget', 'bg-rose-500/15 text-rose-300 border-rose-500/40']
         };
         const [lbl, cls] = mapKind[kind] || ['Info', 'bg-zinc-800 text-zinc-300 border-white/10'];
         return `<span class="px-1.5 py-0.5 rounded border text-[10px] font-semibold ${cls}">${lbl}</span>`;
@@ -1021,60 +1246,71 @@
 
       const floorMap = Object.fromEntries(map.floors.map(f => [f.id, f]));
 
+      const groups = state.side === 'def' ? [
+        { title: `Renforcements (${sc ? sc.renfos : 0}/10)`, filter: it => it.kind === 'renfo' },
+        { title: 'Rotations & Lignes (Head / Foot)', filter: it => it.kind === 'rota' || it.kind === 'headhole' || it.kind === 'foothole' },
+        { title: 'Trappes & Étages secondaires', filter: it => it.kind === 'hatch' },
+        { title: 'Gadgets & Positions Clés', filter: it => !['renfo', 'rota', 'headhole', 'foothole', 'hatch'].includes(it.kind) }
+      ] : [
+        { title: 'Brèches & Trappes à ouvrir', filter: it => it.kind === 'breach' || it.kind === 'hatch_atk' },
+        { title: 'Contrôle d’espace & Verticale', filter: it => it.kind === 'push' || it.kind === 'vertical' || it.kind === 'los' },
+        { title: 'Gadgets & Plant', filter: it => !['breach', 'hatch_atk', 'push', 'vertical', 'los'].includes(it.kind) }
+      ];
+
+      const renderCard = (it) => {
+        const fl = floorMap[it.floorId];
+        const isOtherFloor = it.floorId !== state.floorId;
+        const active = state.selectedItemId === it.id;
+        return `
+          <button onclick="R6App.selectPresetItem('${esc(it.id)}', true)"
+            onmouseenter="R6App.hoverPresetItem('${esc(it.id)}')"
+            onmouseleave="R6App.hoverPresetItem(null)"
+            class="w-full text-left p-2.5 rounded-lg border ${active ? 'checklist-card-active' : 'bg-[#121318] border-white/[0.08] hover:border-white/25'}">
+            <div class="flex items-start gap-2.5">
+              <span class="w-6 h-6 rounded-full ${active ? 'bg-white text-[#e84f26]' : 'bg-[#e84f26] text-white'} font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${it.count > 0 && it.kind === 'renfo' ? `${it.count}x` : it.num}</span>
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="text-xs font-bold text-[#f4f4f6] leading-snug">${esc(it.title)}</div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${kindPill(it.kind)}
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-mono ${isOtherFloor ? 'bg-purple-500/20 text-purple-200 border border-purple-500/40' : 'bg-white/5 text-zinc-400'}">
+                    ${isOtherFloor ? 'Voir sur ' : ''}${esc(fl ? fl.label : it.floorId)}
+                  </span>
+                  ${it.priority === 'essentiel' ? `<span class="text-[10px] font-bold text-[#e84f26]">Essentiel</span>` : ''}
+                </div>
+                <p class="text-[11px] text-zinc-300 leading-relaxed">${esc(it.desc)}</p>
+              </div>
+            </div>
+          </button>
+        `;
+      };
+
       body.innerHTML = `
-        <div class="p-3 rounded-xl bg-zinc-900/90 border border-white/10 space-y-2">
+        <div class="p-3 rounded-lg bg-[#121318] border border-white/[0.09] space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="font-display text-base font-extrabold uppercase text-white">${esc(site.name)}</span>
-            <span class="px-2 py-0.5 rounded border font-mono text-[10px] font-bold ${tierBadge}">Site #${site.rank} · Tier ${esc(site.tier)}</span>
+            <span class="font-display text-base font-extrabold uppercase text-[#f4f4f6]">${esc(site.name)}</span>
+            <span class="px-2 py-0.5 rounded border font-mono text-[10px] font-bold ${tierBadge}">Site #${site.rank} | Tier ${esc(site.tier)}</span>
           </div>
           <p class="text-xs text-zinc-300 leading-relaxed">${esc(site.summary)}</p>
-          <div class="p-2 rounded-lg bg-black/40 border border-white/10 text-[11px] text-zinc-200">
-            <span class="font-bold text-amber-400">⏱️ Prep :</span> ${esc(site.prepTip)}
+          <div class="p-2 rounded-lg bg-[#07080a] border border-white/[0.08] text-[11px] text-zinc-200">
+            <span class="font-bold text-amber-400">Prep : </span>${esc(site.prepTip)}
           </div>
           <div class="p-2 rounded-lg bg-red-950/30 border border-red-500/30 text-[11px] text-red-200">
-            <span class="font-bold text-red-400">⚠️ Piège :</span> ${esc(site.watchOut)}
+            <span class="font-bold text-red-400">Piège : </span>${esc(site.watchOut)}
           </div>
         </div>
 
-        <div class="flex flex-wrap gap-1.5 text-[10px] text-zinc-400 px-1">
-          <span class="flex items-center gap-1"><span class="w-3 h-1 rounded bg-red-500 inline-block"></span>Renfo</span>
-          <span class="flex items-center gap-1"><span class="w-3 h-1 border-b-2 border-dashed border-amber-400 inline-block"></span>Rota</span>
-          <span class="flex items-center gap-1"><span class="w-3 h-1 border-b-2 border-dashed border-purple-400 inline-block"></span>Headholes</span>
-          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full border-2 border-yellow-400 inline-block"></span>Trappe</span>
-        </div>
-
-        <div class="space-y-2">
-          <div class="flex items-center justify-between px-1">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">${state.side === 'def' ? 'Plan Défense' : 'Plan Attaque'} (${items.length} points)</span>
-            <span class="text-[10px] text-zinc-500">Clic = localiser sur le plan</span>
-          </div>
-
-          ${items.map(it => {
-            const fl = floorMap[it.floorId];
-            const isOtherFloor = it.floorId !== state.floorId;
-            const active = state.selectedItemId === it.id;
+        <div class="space-y-3">
+          ${groups.map(grp => {
+            const matched = items.filter(grp.filter);
+            if (!matched.length) return '';
             return `
-              <button onclick="R6App.selectPresetItem('${esc(it.id)}', true)"
-                onmouseenter="R6App.hoverPresetItem('${esc(it.id)}')"
-                onmouseleave="R6App.hoverPresetItem(null)"
-                class="w-full text-left p-2.5 rounded-xl border transition-all ${active ? 'checklist-card-active' : 'bg-zinc-900/75 border-white/10 hover:border-white/25'}">
-                <div class="flex items-start gap-2.5">
-                  <span class="w-6 h-6 rounded-full ${active ? 'bg-white text-[#e84f26]' : 'bg-[#e84f26] text-white'} font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${it.num}</span>
-                  <div class="min-w-0 flex-1 space-y-1">
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      <span class="text-xs font-bold text-white leading-snug">${esc(it.title)}</span>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      ${kindPill(it.kind)}
-                      <span class="px-1.5 py-0.5 rounded text-[10px] font-mono ${isOtherFloor ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-white/5 text-zinc-400'}">
-                        ${esc(fl ? fl.label : it.floorId)}${isOtherFloor ? ' ↗' : ''}
-                      </span>
-                      ${it.priority === 'essentiel' ? `<span class="text-[10px] font-bold text-[#e84f26]">★ Essentiel</span>` : ''}
-                    </div>
-                    <p class="text-[11px] text-zinc-300 leading-relaxed">${esc(it.desc)}</p>
-                  </div>
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between px-1 pt-1">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">${esc(grp.title)}</span>
+                  <span class="font-mono text-[10px] text-zinc-500">${matched.length}</span>
                 </div>
-              </button>
+                <div class="space-y-1.5">${matched.map(renderCard).join('')}</div>
+              </div>
             `;
           }).join('')}
         </div>
@@ -1097,29 +1333,29 @@
       };
 
       body.innerHTML = `
-        <div class="p-3 rounded-xl bg-zinc-900/90 border border-white/10 space-y-2">
+        <div class="p-3 rounded-lg bg-[#121318] border border-white/[0.09] space-y-2">
           <div class="flex items-center justify-between gap-2">
             <div>
               <div class="text-[10px] font-bold uppercase tracking-wider text-[#e84f26]">Top 3 pour ${esc(prof.name)}</div>
-              <div class="text-xs font-bold text-white">${esc(map.name)} · ${state.agentScope === 'site' && site ? esc(site.shortName) : 'Toute la map'} (${sideLabel})</div>
+              <div class="text-xs font-bold text-[#f4f4f6]">${esc(map.name)} | ${state.agentScope === 'site' && site ? esc(site.shortName) : 'Toute la map'} (${sideLabel})</div>
             </div>
-            <div class="flex bg-black/50 border border-white/10 rounded-lg p-0.5 text-[11px]">
+            <div class="flex bg-[#07080a] border border-white/10 rounded-lg p-0.5 text-[11px]">
               <button onclick="R6App.setAgentScope('site')" class="px-2 py-0.5 rounded font-semibold ${state.agentScope === 'site' ? 'bg-[#e84f26] text-white' : 'text-zinc-400'}">Ce site</button>
-              <button onclick="R6App.setAgentScope('map')" class="px-2 py-0.5 rounded font-semibold ${state.agentScope === 'map' ? 'bg-[#e84f26] text-white' : 'text-zinc-400'}">Toute la map</button>
+              <button onclick="R6App.setAgentScope('map')" class="px-2 py-0.5 rounded font-semibold ${state.agentScope === 'map' ? 'bg-[#e84f26] text-white' : 'text-zinc-400'}">Map</button>
             </div>
           </div>
         </div>
 
         <div class="space-y-2.5">
           ${top3.map((rec, i) => `
-            <div class="p-3 rounded-xl border ${i === 0 ? 'bg-gradient-to-br from-[#e84f26]/15 to-zinc-900/90 border-[#e84f26]/60' : 'bg-zinc-900/80 border-white/10'} space-y-2">
+            <div class="p-3 rounded-lg border ${i === 0 ? 'bg-[#e84f26]/10 border-[#e84f26]/60' : 'bg-[#121318] border-white/[0.09]'} space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
                   <span class="font-display text-lg font-extrabold ${i === 0 ? 'text-[#e84f26]' : 'text-zinc-400'} w-5">#${i + 1}</span>
                   ${renderOpAvatar(rec.op, 'w-10 h-10')}
                   <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                      <span class="font-display text-base font-extrabold uppercase text-white">${esc(rec.op.name)}</span>
+                      <span class="font-display text-base font-extrabold uppercase text-[#f4f4f6]">${esc(rec.op.name)}</span>
                       <span class="text-[10px] text-zinc-400 uppercase font-semibold">${esc(rec.roleTag)}</span>
                     </div>
                     ${rec.playerStats ? `<div class="font-mono text-[11px] text-emerald-400 font-semibold">${esc(rec.playerStats)}</div>` : `<div class="text-[11px] text-zinc-500">Stats perso non renseignées</div>`}
@@ -1133,22 +1369,22 @@
 
               <div class="flex flex-wrap gap-1">
                 ${rec.badges.map(b => `<span class="px-1.5 py-0.5 rounded border text-[10px] font-semibold ${badgeStyle(b.tone)}">${esc(b.label)}</span>`).join('')}
-                ${rec.playerNote ? `<span class="px-1.5 py-0.5 rounded bg-black/50 border border-white/10 text-[10px] text-zinc-300">${esc(rec.playerNote)}</span>` : ''}
+                ${rec.playerNote ? `<span class="px-1.5 py-0.5 rounded bg-[#07080a] border border-white/10 text-[10px] text-zinc-300">${esc(rec.playerNote)}</span>` : ''}
               </div>
 
               <p class="text-[11px] text-zinc-200 leading-relaxed">${esc(rec.reason)}</p>
-              <div class="p-2 rounded-lg bg-black/45 border border-white/10 text-[11px] text-zinc-300">
-                <span class="font-bold text-[#e84f26]">Ta mission :</span> ${esc(rec.mission)}
+              <div class="p-2 rounded-lg bg-[#07080a] border border-white/[0.08] text-[11px] text-zinc-300">
+                <span class="font-bold text-[#e84f26]">Mission : </span>${esc(rec.mission)}
               </div>
             </div>
           `).join('')}
         </div>
 
-        <div class="p-3 rounded-xl bg-zinc-900/70 border border-white/10 space-y-2">
+        <div class="p-3 rounded-lg bg-[#121318] border border-white/[0.08] space-y-2">
           <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Alternatives solides</div>
           <div class="grid grid-cols-3 gap-1.5">
             ${others.map(rec => `
-              <div class="p-2 rounded-lg bg-black/40 border border-white/10 flex flex-col items-center text-center gap-1">
+              <div class="p-2 rounded-lg bg-[#07080a] border border-white/[0.08] flex flex-col items-center text-center gap-1">
                 ${renderOpAvatar(rec.op, 'w-7 h-7')}
                 <span class="text-[11px] font-bold text-white truncate w-full">${esc(rec.op.name)}</span>
                 <span class="font-mono text-[10px] text-zinc-400">${rec.score}%</span>
@@ -1157,14 +1393,14 @@
           </div>
         </div>
 
-        <div class="p-3 rounded-xl bg-zinc-900/90 border border-white/10 space-y-2">
+        <div class="p-3 rounded-lg bg-[#121318] border border-white/[0.09] space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Compo Squad (Sans doublon)</span>
-            <button onclick="R6App.setView('profiles')" class="text-[10px] text-zinc-400 hover:text-white underline">Éditer potes</button>
+            <button onclick="R6App.setView('profiles')" class="text-[10px] text-zinc-400 hover:text-white underline">Éditer profils</button>
           </div>
           <div class="space-y-1.5">
             ${squad.map(({ profile: p, pick }) => `
-              <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-black/45 border border-white/10">
+              <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#07080a] border border-white/[0.08]">
                 <div class="min-w-0">
                   <div class="text-xs font-bold text-white truncate">${esc(p.name)}</div>
                   <div class="text-[10px] text-zinc-500 truncate">${esc(p.rolePref || 'Flex')}</div>
@@ -1187,29 +1423,34 @@
       const noteKey = `${map.id}:${site ? site.id : 'map'}`;
       const noteVal = state.siteNotes[noteKey] || '';
       body.innerHTML = `
-        <div class="p-3 rounded-xl bg-zinc-900/90 border border-white/10 space-y-2.5">
+        <div class="p-3 rounded-lg bg-[#121318] border border-white/[0.09] space-y-2.5">
           <div class="text-xs font-bold uppercase tracking-wider text-[#e84f26]">Partager ce site sur Discord</div>
-          <p class="text-[11px] text-zinc-400">Envoie le lien direct à tes potes pour qu’ils tombent pile sur <strong>${esc(map.name)}${site ? ` · ${esc(site.shortName)}` : ''}</strong>.</p>
-          <button id="btn-copy-link" onclick="R6App.copyShareLink()" class="w-full py-2 rounded-lg bg-[#e84f26] hover:bg-[#d6421b] text-white text-xs font-bold transition-colors">
-            🔗 Copier le lien du site
+          <p class="text-[11px] text-zinc-400">Envoie le lien direct à ta squad pour ouvrir <strong>${esc(map.name)}${site ? ` (${esc(site.shortName)})` : ''}</strong>.</p>
+          <button id="btn-copy-link" onclick="R6App.copyShareLink()" class="w-full py-2 rounded-lg bg-[#e84f26] hover:bg-[#d6421b] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5">
+            <i class="ph ph-link-simple text-sm" aria-hidden="true"></i>
+            <span>Copier le lien du site</span>
           </button>
         </div>
 
-        <div class="p-3 rounded-xl bg-zinc-900/90 border border-white/10 space-y-2">
+        <div class="p-3 rounded-lg bg-[#121318] border border-white/[0.09] space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-white">Notes de Squad (${esc(site ? site.shortName : map.name)})</span>
+            <label for="site-note-input" class="text-xs font-bold uppercase tracking-wider text-white">Notes de Squad (${esc(site ? site.shortName : map.name)})</label>
             <span class="text-[10px] text-emerald-400">Auto-save</span>
           </div>
-          <textarea rows="5" oninput="R6App.saveSiteNote(this.value)" placeholder="Ex: KanOoO joue Kaid sur trappe Open, Pote #1 hold Server Stairs avec Azami..."
-            class="w-full rounded-lg bg-black/60 border border-white/15 p-2.5 text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-[#e84f26] resize-y">${esc(noteVal)}</textarea>
+          <textarea id="site-note-input" rows="5" oninput="R6App.saveSiteNote(this.value)" placeholder="Ex: KanOoO joue Kaid sur trappe Open, un mate hold Server Stairs avec Azami..."
+            class="w-full rounded-lg bg-[#07080a] border border-white/15 p-2.5 text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-[#e84f26] resize-y">${esc(noteVal)}</textarea>
         </div>
 
-        <div class="p-3 rounded-xl bg-zinc-900/90 border border-white/10 space-y-2">
+        <div class="p-3 rounded-lg bg-[#121318] border border-white/[0.09] space-y-2">
           <div class="text-xs font-bold uppercase tracking-wider text-zinc-300">Sauvegarde complète (Profils + Dessins)</div>
           <div class="flex gap-2">
-            <button onclick="R6App.exportJson()" class="flex-1 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-white/10 text-xs font-semibold text-zinc-200">⬇ Exporter JSON</button>
-            <label class="flex-1 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-white/10 text-xs font-semibold text-zinc-200 text-center cursor-pointer">
-              ⬆ Importer JSON
+            <button onclick="R6App.exportJson()" class="flex-1 py-1.5 rounded-lg bg-[#07080a] hover:bg-zinc-800 border border-white/10 text-xs font-semibold text-zinc-200 inline-flex items-center justify-center gap-1">
+              <i class="ph ph-download-simple text-xs" aria-hidden="true"></i>
+              <span>Exporter JSON</span>
+            </button>
+            <label class="flex-1 py-1.5 rounded-lg bg-[#07080a] hover:bg-zinc-800 border border-white/10 text-xs font-semibold text-zinc-200 inline-flex items-center justify-center gap-1 cursor-pointer">
+              <i class="ph ph-upload-simple text-xs" aria-hidden="true"></i>
+              <span>Importer JSON</span>
               <input type="file" accept=".json" class="hidden" onchange="R6App.importJson(this.files[0]); this.value='';" />
             </label>
           </div>
@@ -1258,37 +1499,28 @@
       const top3 = window.R6Recommender.recommendForMap(prof, m, state.side).slice(0, 3);
 
       return `
-        <div onclick="R6App.selectMap('${esc(m.id)}')" class="group cursor-pointer rounded-2xl overflow-hidden bg-[#121218] border border-white/10 hover:border-[#e84f26]/70 transition-all flex flex-col">
-          <div class="h-36 w-full relative overflow-hidden bg-black">
-            <img src="${esc(m.floors[0].img)}" alt="${esc(m.name)}" class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-300" />
-            <div class="absolute inset-0 bg-gradient-to-t from-[#121218] via-black/25 to-transparent"></div>
-            <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
-              ${m.hasGuide
-                ? `<span class="px-2 py-0.5 rounded bg-[#e84f26] text-white text-[10px] font-bold uppercase tracking-wider shadow">Guide Complet · 4 Sites</span>`
-                : `<span class="px-2 py-0.5 rounded bg-black/75 border border-white/15 text-zinc-300 text-[10px] font-semibold">Atlas Libre</span>`}
-            </div>
-            ${ms && (ms.def || ms.atk) ? `
-              <div class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-black/80 border border-white/10 font-mono text-[10px]">
-                <span class="text-emerald-400">D ${esc(ms.def || '—')}</span> · <span class="text-amber-400">A ${esc(ms.atk || '—')}</span>
-              </div>
-            ` : ''}
-            <div class="absolute bottom-2.5 left-3 right-3 flex items-end justify-between">
-              <h2 class="font-display text-2xl font-extrabold uppercase text-white leading-none">${esc(m.name)}</h2>
-              <span class="text-[11px] font-mono text-zinc-300">${m.floors.length} étages</span>
-            </div>
+        <div onclick="R6App.selectMap('${esc(m.id)}')" class="group cursor-pointer rounded-lg overflow-hidden bg-[#0d0e11] border border-white/[0.09] hover:border-[#e84f26]/70 flex flex-col">
+          <div class="h-36 w-full relative overflow-hidden bg-[#121318]">
+            <img src="${esc(m.floors[0].img)}" alt="${esc(m.name)}" class="w-full h-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-300" />
           </div>
 
-          <div class="p-3.5 space-y-2.5 flex-1 flex flex-col justify-between">
-            <div class="text-xs text-zinc-300">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Top Site #1 : </span>
-              <span class="font-semibold text-white">${esc(topSite ? topSite.shortName : (m.fallbackMeta ? m.fallbackMeta.topSiteName : '—'))}</span>
+          <div class="p-4 space-y-3 flex-1 flex flex-col justify-between">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h2 class="font-display text-2xl font-extrabold uppercase text-[#f4f4f6] leading-none">${esc(m.name)}</h2>
+                <div class="text-xs text-zinc-400 mt-1">Top Site #1 : <span class="font-semibold text-zinc-200">${esc(topSite ? topSite.shortName : '-')}</span></div>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="px-2 py-0.5 rounded bg-[#e84f26]/15 border border-[#e84f26]/40 text-[#e84f26] font-mono text-[10px] font-bold">4 Sites</span>
+                ${ms && (ms.def || ms.atk) ? `<div class="font-mono text-[10px] text-emerald-400 mt-1">D ${esc(ms.def || '-')} | A ${esc(ms.atk || '-')}</div>` : ''}
+              </div>
             </div>
 
-            <div class="space-y-1">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-[#e84f26]">Top 3 ${state.side === 'def' ? 'Défense' : 'Attaque'} (${esc(prof.name)})</div>
+            <div class="space-y-1.5 pt-2 border-t border-white/[0.07]">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Top 3 ${state.side === 'def' ? 'Défense' : 'Attaque'} (${esc(prof.name)})</div>
               <div class="grid grid-cols-3 gap-1.5">
                 ${top3.map((rec, i) => `
-                  <div class="px-2 py-1.5 rounded-lg bg-black/45 border border-white/10 flex items-center gap-1.5 min-w-0">
+                  <div class="px-2 py-1.5 rounded-lg bg-[#121318] border border-white/[0.08] flex items-center gap-1.5 min-w-0">
                     ${renderOpAvatar(rec.op, 'w-5 h-5')}
                     <div class="min-w-0">
                       <div class="text-[11px] font-bold text-white truncate">${i + 1}. ${esc(rec.op.name)}</div>
@@ -1467,30 +1699,34 @@
     const guidedMaps = window.R6_MAPS.filter(m => m.hasGuide);
 
     container.innerHTML = `
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+      <div class="flex flex-wrap items-end justify-between gap-3 border-b border-white/[0.09] pb-4">
         <div>
-          <h1 class="font-display text-2xl font-extrabold uppercase text-white">Profils & Statistiques Agents</h1>
-          <p class="text-xs text-zinc-400">Crée un profil pour toi et chacun de tes potes : le site calcule automatiquement votre Top 3 agents par map et par bomb site.</p>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#f4f4f6]">Profils &amp; Statistiques Agents</h1>
+          <p class="text-xs text-zinc-400">Importe ton profil R6 Tracker ou ajuste tes stats : le Top 3 par site et la Compo Squad se mettent à jour en temps réel.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="R6App.openNewProfilePrompt()" class="px-3 py-1.5 rounded-lg bg-[#e84f26] hover:bg-[#d6421b] text-white text-xs font-bold">+ Ajouter un pote</button>
-          <button onclick="R6App.exportProfileJson()" class="px-3 py-1.5 rounded-lg bg-zinc-900 border border-white/10 hover:bg-zinc-800 text-xs font-semibold text-zinc-200">⬇ Exporter profil</button>
-          <label class="px-3 py-1.5 rounded-lg bg-zinc-900 border border-white/10 hover:bg-zinc-800 text-xs font-semibold text-zinc-200 cursor-pointer">
-            ⬆ Importer profil
+          <button onclick="R6App.openTrackerModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#e84f26] hover:bg-[#d6421b] text-white text-xs font-bold">
+            <i class="ph-bold ph-download-simple text-xs" aria-hidden="true"></i>
+            <span>Importer R6 Tracker</span>
+          </button>
+          <button onclick="R6App.openNewProfilePrompt()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#121318] border border-white/[0.12] hover:bg-zinc-800 text-xs font-semibold text-zinc-200">+ Nouveau joueur</button>
+          <button onclick="R6App.exportProfileJson()" class="px-3 py-1.5 rounded-lg bg-[#121318] border border-white/[0.12] hover:bg-zinc-800 text-xs font-semibold text-zinc-200">Exporter JSON</button>
+          <label class="px-3 py-1.5 rounded-lg bg-[#121318] border border-white/[0.12] hover:bg-zinc-800 text-xs font-semibold text-zinc-200 cursor-pointer">
+            Importer JSON
             <input type="file" accept=".json" class="hidden" onchange="R6App.importProfileJson(this.files[0]); this.value='';" />
           </label>
         </div>
       </div>
 
       ${state.showNewProfileForm ? `
-        <div class="p-4 rounded-xl bg-[#16161f] border border-[#e84f26]/60 flex flex-wrap items-end gap-3">
+        <div class="p-4 rounded-lg bg-[#121318] border border-[#e84f26]/60 flex flex-wrap items-end gap-3">
           <div class="flex-1 min-w-[180px]">
-            <label class="block text-[10px] uppercase font-bold text-zinc-400 mb-1">Pseudo du joueur</label>
-            <input id="new-prof-name" type="text" placeholder="Ex: Sungame" class="w-full px-3 py-1.5 rounded-lg bg-black/60 border border-white/15 text-xs text-white focus:outline-none focus:border-[#e84f26]" />
+            <label for="new-prof-name" class="block text-[11px] font-semibold text-zinc-300 mb-1">Pseudo du joueur</label>
+            <input id="new-prof-name" type="text" placeholder="Ex : Sungame" class="w-full px-3 py-1.5 rounded-lg bg-[#07080a] border border-white/15 text-xs text-white focus:outline-none focus:border-[#e84f26]" />
           </div>
           <div class="flex-1 min-w-[180px]">
-            <label class="block text-[10px] uppercase font-bold text-zinc-400 mb-1">Rôle préféré</label>
-            <input id="new-prof-role" type="text" placeholder="Ex: Entry / Roamer / Support" class="w-full px-3 py-1.5 rounded-lg bg-black/60 border border-white/15 text-xs text-white focus:outline-none focus:border-[#e84f26]" />
+            <label for="new-prof-role" class="block text-[11px] font-semibold text-zinc-300 mb-1">Rôle préféré</label>
+            <input id="new-prof-role" type="text" placeholder="Ex : Entry / Roamer / Support" class="w-full px-3 py-1.5 rounded-lg bg-[#07080a] border border-white/15 text-xs text-white focus:outline-none focus:border-[#e84f26]" />
           </div>
           <div class="flex gap-2">
             <button onclick="R6App.createProfile()" class="px-4 py-1.5 rounded-lg bg-[#e84f26] text-white text-xs font-bold">Créer</button>
@@ -1499,74 +1735,72 @@
         </div>
       ` : ''}
 
-      <!-- PROFILE PILLS -->
       <div class="flex flex-wrap items-center gap-2">
         ${state.profiles.map(prof => `
           <button onclick="R6App.selectProfile('${esc(prof.id)}')"
-            class="px-3 py-1.5 rounded-xl border text-xs font-bold transition-all ${
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold ${
               prof.id === p.id
                 ? 'bg-[#e84f26]/20 border-[#e84f26] text-white'
-                : 'bg-zinc-900 border-white/10 text-zinc-400 hover:text-white'
+                : 'bg-[#121318] border-white/[0.09] text-zinc-400 hover:text-white'
             }">
-            👤 ${esc(prof.name)}
+            <i class="ph ph-user text-xs" aria-hidden="true"></i>
+            <span>${esc(prof.name)}</span>
           </button>
         `).join('')}
       </div>
 
-      <!-- PROFILE HEADER CARD -->
-      <div class="p-4 rounded-2xl bg-[#121218] border border-white/10 grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+      <div class="p-4 rounded-lg bg-[#0d0e11] border border-white/[0.09] grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
         <div>
-          <label class="block text-[10px] uppercase font-bold text-zinc-400 mb-1">Pseudo</label>
-          <input type="text" value="${esc(p.name)}" oninput="R6App.updateProfileField('name', this.value)"
-            class="w-full px-3 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs font-bold text-white focus:outline-none focus:border-[#e84f26]" />
+          <label for="prof-edit-name" class="block text-[11px] font-semibold text-zinc-400 mb-1">Pseudo</label>
+          <input id="prof-edit-name" type="text" value="${esc(p.name)}" oninput="R6App.updateProfileField('name', this.value)"
+            class="w-full px-3 py-1.5 rounded-lg bg-[#121318] border border-white/15 text-xs font-bold text-white focus:outline-none focus:border-[#e84f26]" />
         </div>
         <div>
-          <label class="block text-[10px] uppercase font-bold text-zinc-400 mb-1">Style / Rôle préféré</label>
-          <input type="text" value="${esc(p.rolePref || '')}" oninput="R6App.updateProfileField('rolePref', this.value)"
-            class="w-full px-3 py-1.5 rounded-lg bg-black/50 border border-white/15 text-xs text-zinc-200 focus:outline-none focus:border-[#e84f26]" />
+          <label for="prof-edit-role" class="block text-[11px] font-semibold text-zinc-400 mb-1">Style / Rôle préféré</label>
+          <input id="prof-edit-role" type="text" value="${esc(p.rolePref || '')}" oninput="R6App.updateProfileField('rolePref', this.value)"
+            class="w-full px-3 py-1.5 rounded-lg bg-[#121318] border border-white/15 text-xs text-zinc-200 focus:outline-none focus:border-[#e84f26]" />
         </div>
         <div class="flex gap-2 justify-end">
-          <button onclick="R6App.duplicateProfile()" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-white/10 text-xs font-semibold text-zinc-200">Dupliquer</button>
+          <button onclick="R6App.duplicateProfile()" class="px-3 py-1.5 rounded-lg bg-[#121318] hover:bg-zinc-800 border border-white/10 text-xs font-semibold text-zinc-200">Dupliquer</button>
           ${state.profiles.length > 1 ? `<button onclick="R6App.deleteProfile('${esc(p.id)}')" class="px-3 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/70 border border-red-500/30 text-xs font-semibold text-red-300">Supprimer</button>` : ''}
         </div>
       </div>
 
-      <!-- LIVE TOP 3 PREVIEW ACROSS 6 MAIN MAPS -->
-      <div class="p-4 rounded-2xl bg-[#121218] border border-white/10 space-y-3">
+      <div class="p-4 rounded-lg bg-[#0d0e11] border border-white/[0.09] space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="font-display text-lg font-extrabold uppercase text-white">Aperçu : Top 3 de ${esc(p.name)} sur les 6 maps Ranked</h2>
+          <h2 class="font-display text-lg font-extrabold uppercase text-[#f4f4f6]">Aperçu : Top 3 de ${esc(p.name)} sur les 14 maps</h2>
           <span class="text-[11px] text-zinc-400">Clique une map pour ouvrir le guide</span>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           ${guidedMaps.map(m => {
             const topDef = window.R6Recommender.recommendForMap(p, m, 'def').slice(0, 3);
             const topAtk = window.R6Recommender.recommendForMap(p, m, 'atk').slice(0, 3);
             return `
-              <div onclick="R6App.selectMap('${esc(m.id)}')" class="cursor-pointer p-3 rounded-xl bg-black/45 border border-white/10 hover:border-[#e84f26]/60 transition-colors space-y-1.5">
+              <div onclick="R6App.selectMap('${esc(m.id)}')" class="cursor-pointer p-3 rounded-lg bg-[#121318] border border-white/[0.08] hover:border-[#e84f26]/60 space-y-1.5">
                 <div class="font-display text-base font-extrabold uppercase text-white">${esc(m.name)}</div>
-                <div class="text-[11px] text-sky-300"><span class="font-bold text-zinc-500">DEF:</span> ${topDef.map(r => esc(r.op.name)).join(' · ')}</div>
-                <div class="text-[11px] text-amber-300"><span class="font-bold text-zinc-500">ATK:</span> ${topAtk.map(r => esc(r.op.name)).join(' · ')}</div>
+                <div class="text-[11px] text-sky-300"><span class="font-bold text-zinc-500">DEF :</span> ${topDef.map(r => esc(r.op.name)).join(', ')}</div>
+                <div class="text-[11px] text-amber-300"><span class="font-bold text-zinc-500">ATK :</span> ${topAtk.map(r => esc(r.op.name)).join(', ')}</div>
               </div>
             `;
           }).join('')}
         </div>
       </div>
 
-      <!-- OPERATOR CATALOG & STATS EDITOR -->
-      <div class="p-4 rounded-2xl bg-[#121218] border border-white/10 space-y-3">
+      <div class="p-4 rounded-lg bg-[#0d0e11] border border-white/[0.09] space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <h2 class="font-display text-lg font-extrabold uppercase text-white">Tes Agents & Stats</h2>
-            <div class="flex bg-black/60 border border-white/10 rounded-lg p-0.5 text-xs">
-              <button onclick="R6App.setProfOpSide('def')" class="px-2.5 py-1 rounded-md font-semibold ${state.profOpSide === 'def' ? 'bg-sky-600 text-white' : 'text-zinc-400'}">🛡️ Défense</button>
-              <button onclick="R6App.setProfOpSide('atk')" class="px-2.5 py-1 rounded-md font-semibold ${state.profOpSide === 'atk' ? 'bg-[#e84f26] text-white' : 'text-zinc-400'}">⚔️ Attaque</button>
+            <h2 class="font-display text-lg font-extrabold uppercase text-[#f4f4f6]">Agents &amp; Stats (${window.R6_OPERATORS.length})</h2>
+            <div class="flex bg-[#121318] border border-white/[0.09] rounded-lg p-0.5 text-xs">
+              <button onclick="R6App.setProfOpSide('def')" class="px-2.5 py-1 rounded-md font-semibold ${state.profOpSide === 'def' ? 'bg-sky-600 text-white' : 'text-zinc-400'}">Défense</button>
+              <button onclick="R6App.setProfOpSide('atk')" class="px-2.5 py-1 rounded-md font-semibold ${state.profOpSide === 'atk' ? 'bg-[#e84f26] text-white' : 'text-zinc-400'}">Attaque</button>
             </div>
           </div>
           <div class="flex items-center gap-2">
-            <input type="text" value="${esc(state.profOpSearch)}" oninput="R6App.setProfOpSearch(this.value)" placeholder="Filtrer un agent..."
-              class="px-2.5 py-1 rounded-lg bg-black/50 border border-white/15 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#e84f26]" />
+            <label for="prof-op-search" class="sr-only">Filtrer un agent</label>
+            <input id="prof-op-search" type="text" value="${esc(state.profOpSearch)}" oninput="R6App.setProfOpSearch(this.value)" placeholder="Filtrer un agent..."
+              class="px-2.5 py-1 rounded-lg bg-[#121318] border border-white/15 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#e84f26]" />
             <button onclick="R6App.setProfOpOnlyMine(${!state.profOpOnlyMine})"
-              class="px-2.5 py-1 rounded-lg border text-xs font-semibold ${state.profOpOnlyMine ? 'bg-[#e84f26]/20 border-[#e84f26] text-white' : 'bg-zinc-900 border-white/10 text-zinc-400'}">
+              class="px-2.5 py-1 rounded-lg border text-xs font-semibold ${state.profOpOnlyMine ? 'bg-[#e84f26]/20 border-[#e84f26] text-white' : 'bg-[#121318] border-white/10 text-zinc-400'}">
               Mes picks uniquement
             </button>
           </div>
@@ -1577,13 +1811,13 @@
             const pOp = (p.ops && p.ops[op.id]) || {};
             const aff = pOp.affinity;
             const affBtn = aff === 'main'
-              ? { txt: '★ Main', cls: 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300' }
+              ? { txt: 'Main', cls: 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300' }
               : (aff === 'comfort'
-                ? { txt: '👍 Confort', cls: 'bg-sky-500/20 border-sky-500/50 text-sky-300' }
-                : { txt: '+ Choisir', cls: 'bg-zinc-800 border-white/10 text-zinc-400' });
+                ? { txt: 'Confort', cls: 'bg-sky-500/20 border-sky-500/50 text-sky-300' }
+                : { txt: '+ Ajouter', cls: 'bg-[#07080a] border-white/10 text-zinc-400' });
 
             return `
-              <div class="p-2.5 rounded-xl bg-black/45 border ${aff ? 'border-white/20' : 'border-white/10 opacity-80'} space-y-2">
+              <div class="p-2.5 rounded-lg bg-[#121318] border ${aff ? 'border-white/20' : 'border-white/[0.07] opacity-85'} space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2 min-w-0">
                     ${renderOpAvatar(op, 'w-8 h-8')}
@@ -1592,29 +1826,29 @@
                       <div class="text-[10px] text-zinc-500 truncate">${esc(op.roles.join(', '))}</div>
                     </div>
                   </div>
-                  <button onclick="R6App.cycleOpAffinity('${esc(op.id)}')" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold transition-colors ${affBtn.cls}">${affBtn.txt}</button>
+                  <button onclick="R6App.cycleOpAffinity('${esc(op.id)}')" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold ${affBtn.cls}">${affBtn.txt}</button>
                 </div>
 
                 <div class="grid grid-cols-4 gap-1.5 text-[11px]">
                   <div>
                     <label class="block text-[9px] text-zinc-500 uppercase">K/D</label>
                     <input type="number" step="0.01" value="${pOp.kd != null ? pOp.kd : ''}" onchange="R6App.updateOpStat('${esc(op.id)}', 'kd', this.value)" placeholder="1.35"
-                      class="w-full px-1.5 py-1 rounded bg-zinc-900 border border-white/10 font-mono text-white focus:outline-none focus:border-[#e84f26]" />
+                      class="w-full px-1.5 py-1 rounded bg-[#07080a] border border-white/10 font-mono text-white focus:outline-none focus:border-[#e84f26]" />
                   </div>
                   <div>
                     <label class="block text-[9px] text-zinc-500 uppercase">Win %</label>
                     <input type="number" step="0.1" value="${pOp.wr != null ? pOp.wr : ''}" onchange="R6App.updateOpStat('${esc(op.id)}', 'wr', this.value)" placeholder="58.0"
-                      class="w-full px-1.5 py-1 rounded bg-zinc-900 border border-white/10 font-mono text-white focus:outline-none focus:border-[#e84f26]" />
+                      class="w-full px-1.5 py-1 rounded bg-[#07080a] border border-white/10 font-mono text-white focus:outline-none focus:border-[#e84f26]" />
                   </div>
                   <div>
                     <label class="block text-[9px] text-zinc-500 uppercase">HS %</label>
                     <input type="number" step="0.1" value="${pOp.hs != null ? pOp.hs : ''}" onchange="R6App.updateOpStat('${esc(op.id)}', 'hs', this.value)" placeholder="52.0"
-                      class="w-full px-1.5 py-1 rounded bg-zinc-900 border border-white/10 font-mono text-white focus:outline-none focus:border-[#e84f26]" />
+                      class="w-full px-1.5 py-1 rounded bg-[#07080a] border border-white/10 font-mono text-white focus:outline-none focus:border-[#e84f26]" />
                   </div>
                   <div>
                     <label class="block text-[9px] text-zinc-500 uppercase">Note</label>
-                    <input type="text" value="${esc(pOp.note || '')}" onchange="R6App.updateOpStat('${esc(op.id)}', 'note', this.value)" placeholder="Arme/rôle"
-                      class="w-full px-1.5 py-1 rounded bg-zinc-900 border border-white/10 text-white focus:outline-none focus:border-[#e84f26]" />
+                    <input type="text" value="${esc(pOp.note || '')}" onchange="R6App.updateOpStat('${esc(op.id)}', 'note', this.value)" placeholder="Arme / rôle"
+                      class="w-full px-1.5 py-1 rounded bg-[#07080a] border border-white/10 text-white focus:outline-none focus:border-[#e84f26]" />
                   </div>
                 </div>
               </div>
@@ -1623,20 +1857,25 @@
         </div>
       </div>
 
-      <!-- WINRATES BY MAP -->
-      <div class="p-4 rounded-2xl bg-[#121218] border border-white/10 space-y-3">
-        <h2 class="font-display text-lg font-extrabold uppercase text-white">Winrates par Map (${esc(p.name)})</h2>
+      <div class="p-4 rounded-lg bg-[#0d0e11] border border-white/[0.09] space-y-3">
+        <h2 class="font-display text-lg font-extrabold uppercase text-[#f4f4f6]">Winrates par Map (${esc(p.name)})</h2>
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
           ${window.R6_MAPS.map(m => {
             const ms = (p.mapStats && p.mapStats[m.id]) || { def: '', atk: '' };
             return `
-              <div class="p-2.5 rounded-xl bg-black/45 border border-white/10 space-y-1.5">
+              <div class="p-2.5 rounded-lg bg-[#121318] border border-white/[0.08] space-y-1.5">
                 <div class="text-xs font-bold text-white truncate">${esc(m.name)}</div>
                 <div class="grid grid-cols-2 gap-1.5 text-[11px]">
-                  <input type="text" value="${esc(ms.def || '')}" onchange="R6App.updateMapStat('${esc(m.id)}', 'def', this.value)" placeholder="DEF %"
-                    class="w-full px-1.5 py-1 rounded bg-zinc-900 border border-white/10 font-mono text-emerald-300 focus:outline-none focus:border-[#e84f26]" />
-                  <input type="text" value="${esc(ms.atk || '')}" onchange="R6App.updateMapStat('${esc(m.id)}', 'atk', this.value)" placeholder="ATK %"
-                    class="w-full px-1.5 py-1 rounded bg-zinc-900 border border-white/10 font-mono text-amber-300 focus:outline-none focus:border-[#e84f26]" />
+                  <div>
+                    <label class="block text-[9px] text-zinc-500 uppercase">DEF %</label>
+                    <input type="text" value="${esc(ms.def || '')}" onchange="R6App.updateMapStat('${esc(m.id)}', 'def', this.value)" placeholder="60%"
+                      class="w-full px-1.5 py-1 rounded bg-[#07080a] border border-white/10 font-mono text-emerald-300 focus:outline-none focus:border-[#e84f26]" />
+                  </div>
+                  <div>
+                    <label class="block text-[9px] text-zinc-500 uppercase">ATK %</label>
+                    <input type="text" value="${esc(ms.atk || '')}" onchange="R6App.updateMapStat('${esc(m.id)}', 'atk', this.value)" placeholder="48%"
+                      class="w-full px-1.5 py-1 rounded bg-[#07080a] border border-white/10 font-mono text-amber-300 focus:outline-none focus:border-[#e84f26]" />
+                  </div>
                 </div>
               </div>
             `;
@@ -1651,6 +1890,143 @@
     renderProfilesView();
   }
 
+  // ==================== R6 TRACKER IMPORT MODAL ====================
+  function openTrackerModal(preparsedData) {
+    const modal = document.getElementById('tracker-import-modal');
+    if (!modal) return;
+
+    const targetSel = document.getElementById('tr-target-profile');
+    if (targetSel) {
+      targetSel.innerHTML = [
+        `<option value="__new__">+ Créer un nouveau profil</option>`,
+        ...state.profiles.map(p => `<option value="${esc(p.id)}" ${p.id === state.activeProfileId ? 'selected' : ''}>Mettre à jour : ${esc(p.name)}</option>`)
+      ].join('');
+    }
+
+    const active = getActiveProfile();
+    const userInput = document.getElementById('tr-username');
+    if (userInput && preparsedData && preparsedData.name) {
+      userInput.value = preparsedData.name;
+    } else if (userInput && !userInput.value && active) {
+      userInput.value = active.name;
+    }
+
+    const bmLink = document.getElementById('tr-bookmarklet');
+    if (bmLink && window.R6TrackerImporter) {
+      const origin = window.location.origin && window.location.origin.startsWith('http')
+        ? window.location.origin
+        : 'https://r6.mmage.fr';
+      bmLink.href = window.R6TrackerImporter.buildBookmarkletHref(origin);
+    }
+
+    updateTrackerLinks();
+
+    if (preparsedData) {
+      state.trackerParsed = preparsedData;
+      const pasteEl = document.getElementById('tr-paste');
+      if (pasteEl) pasteEl.value = JSON.stringify({ name: preparsedData.name, ops: preparsedData.ops, mapStats: preparsedData.mapStats }, null, 2);
+      renderTrackerPreview(preparsedData);
+    }
+
+    modal.classList.remove('hidden');
+  }
+
+  function closeTrackerModal() {
+    const modal = document.getElementById('tracker-import-modal');
+    if (modal) modal.classList.add('hidden');
+  }
+
+  function updateTrackerLinks() {
+    if (!window.R6TrackerImporter) return;
+    const username = document.getElementById('tr-username')?.value || '';
+    const platform = document.getElementById('tr-platform')?.value || 'ubi';
+    const urls = window.R6TrackerImporter.buildTrackerUrls(username, platform);
+    const opsA = document.getElementById('tr-link-ops');
+    const mapsA = document.getElementById('tr-link-maps');
+    const statsA = document.getElementById('tr-link-statscc');
+    if (opsA) opsA.href = urls.operatorsUrl;
+    if (mapsA) mapsA.href = urls.mapsUrl;
+    if (statsA) statsA.href = urls.statsCcUrl;
+  }
+
+  function renderTrackerPreview(res) {
+    const prev = document.getElementById('tr-preview');
+    if (!prev) return;
+    if (!res || (res.summary.totalOps === 0 && res.summary.mapsCount === 0)) {
+      prev.innerHTML = `<span class="text-zinc-400">Aucun opérateur ou map détecté pour l'instant. Colle la page Opérateurs complète (Ctrl+A puis Ctrl+C) ou un export JSON.</span>`;
+      return;
+    }
+    const opNames = Object.keys(res.ops || {}).slice(0, 8).map(id => {
+      const op = window.R6Recommender.getOp(id);
+      return op ? op.name : id;
+    });
+    prev.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2 text-emerald-300 font-semibold">
+        <span>Détecté : ${res.summary.totalOps} agents (${res.summary.atkCount} ATK, ${res.summary.defCount} DEF) et ${res.summary.mapsCount} maps</span>
+        <span class="font-mono text-[10px] text-zinc-400">${esc(res.detectedSource)}</span>
+      </div>
+      ${opNames.length ? `<div class="text-[11px] text-zinc-300 mt-1">Exemples : ${esc(opNames.join(', '))}${res.summary.totalOps > 8 ? '...' : ''}</div>` : ''}
+    `;
+  }
+
+  function previewTrackerPaste(val) {
+    if (!window.R6TrackerImporter) return;
+    const res = window.R6TrackerImporter.parseTrackerText(val);
+    state.trackerParsed = res;
+    renderTrackerPreview(res);
+  }
+
+  function copyBookmarklet() {
+    if (!window.R6TrackerImporter) return;
+    const origin = window.location.origin && window.location.origin.startsWith('http')
+      ? window.location.origin
+      : 'https://r6.mmage.fr';
+    const href = window.R6TrackerImporter.buildBookmarkletHref(origin);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(href).then(() => {
+        alert('Script bookmarklet copié ! Crée un favori et colle-le comme URL, ou glisse simplement le bouton vers ta barre de favoris.');
+      }).catch(() => {});
+    }
+  }
+
+  function applyTrackerImport() {
+    const pasteVal = document.getElementById('tr-paste')?.value || '';
+    const parsed = state.trackerParsed || (window.R6TrackerImporter ? window.R6TrackerImporter.parseTrackerText(pasteVal) : null);
+    if (!parsed || (parsed.summary.totalOps === 0 && parsed.summary.mapsCount === 0)) {
+      alert('Colle d’abord le contenu de la page Opérateurs/Maps depuis R6 Tracker.');
+      return;
+    }
+
+    const targetId = document.getElementById('tr-target-profile')?.value || state.activeProfileId;
+    const username = (document.getElementById('tr-username')?.value || parsed.name || 'Joueur R6').trim();
+    let prof;
+    if (targetId === '__new__') {
+      const id = 'prof_' + Date.now().toString(36);
+      prof = {
+        id,
+        name: username,
+        rolePref: 'Import R6 Tracker',
+        isDefault: false,
+        ops: {},
+        mapStats: {}
+      };
+      state.profiles.push(prof);
+      state.activeProfileId = id;
+    } else {
+      prof = state.profiles.find(p => p.id === targetId) || getActiveProfile();
+    }
+
+    prof.ops = { ...(prof.ops || {}), ...(parsed.ops || {}) };
+    prof.mapStats = { ...(prof.mapStats || {}), ...(parsed.mapStats || {}) };
+    saveStorage();
+    renderHeaderProfile();
+    closeTrackerModal();
+    if (state.view === 'profiles') renderProfilesView();
+    else if (state.view === 'game') renderPanel();
+    else if (state.view === 'home') renderHome();
+    else if (state.view === 'maps') renderMapsView();
+  }
+
   // ==================== MAP SHEET NAV ====================
   function renderMapNav() {
     const q = (document.getElementById('map-search')?.value || '').trim().toLowerCase();
@@ -1663,14 +2039,13 @@
       const ms = prof && prof.mapStats && prof.mapStats[m.id];
       return `
         <button onclick="R6App.selectMap('${esc(m.id)}')"
-          class="shrink-0 w-40 rounded-lg overflow-hidden border text-left transition-all ${
+          class="shrink-0 w-40 rounded-lg overflow-hidden border text-left ${
             active
               ? 'border-[#e84f26] ring-1 ring-[#e84f26] bg-[#1a1210]'
-              : 'border-white/10 bg-zinc-900/90 hover:border-white/30'
+              : 'border-white/10 bg-[#121318] hover:border-white/30'
           }">
-          <div class="h-20 w-full bg-black overflow-hidden relative">
+          <div class="h-20 w-full bg-[#07080a] overflow-hidden relative">
             <img src="${esc(m.floors[0].img)}" alt="${esc(m.name)}" class="w-full h-full object-cover opacity-85" />
-            ${m.hasGuide ? `<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-[#e84f26] text-[9px] font-bold uppercase text-white">Guide</span>` : ''}
             <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/80 text-[10px] font-mono text-zinc-200">${m.floors.length} ét.</span>
           </div>
           <div class="p-2 flex items-center justify-between gap-1">
@@ -1803,6 +2178,9 @@
 
   window.R6App = {
     setView,
+    setHomePreview,
+    openFeaturedMap,
+    renderHome,
     selectProfile,
     openNewProfilePrompt,
     stateShowNew,
@@ -1818,6 +2196,12 @@
     updateMapStat,
     exportProfileJson,
     importProfileJson,
+    openTrackerModal,
+    closeTrackerModal,
+    updateTrackerLinks,
+    previewTrackerPaste,
+    copyBookmarklet,
+    applyTrackerImport,
     selectMap,
     selectSite,
     selectFloor,
@@ -1850,7 +2234,7 @@
 
   window.addEventListener('DOMContentLoaded', () => {
     loadStorage();
-    readUrlHash();
+    const { initialView, importToken } = readInitialRoute();
     if (!state.siteId) {
       const setup = getSetup();
       if (setup && setup.sites.length > 0) {
@@ -1859,8 +2243,11 @@
       }
     }
     bindBoardEvents();
-    setView('game');
-    renderAll();
-    requestAnimationFrame(() => focusOnBounds(getFloor().focusBounds));
+    renderHeaderProfile();
+    setView(initialView);
+    if (importToken && window.R6TrackerImporter) {
+      const parsed = window.R6TrackerImporter.decodeImportHash(importToken);
+      if (parsed) openTrackerModal(parsed);
+    }
   });
 })();

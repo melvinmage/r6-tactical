@@ -3,55 +3,258 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>R6 Tactical Hub · r6.mmage.fr — Guides, Setups & Top 3 Agents</title>
+  <title>R6 Tactical Hub | Plans calibres, Setups 10/10 &amp; Top 3 Agents</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="h-screen w-screen overflow-hidden flex flex-col bg-[#09090b] text-zinc-100 select-none">
+<body class="h-[100dvh] w-screen overflow-hidden flex flex-col bg-[#07080a] text-[#f4f4f6] select-none">
 
-  <!-- TOP NAVIGATION HEADER -->
-  <header class="h-12 shrink-0 px-3 bg-[#0d0d13] border-b border-white/10 flex items-center justify-between gap-2 z-40">
-    <div class="flex items-center gap-3 min-w-0">
-      <button onclick="R6App.setView('game')" class="flex items-center gap-2 shrink-0 group">
-        <span class="w-2.5 h-2.5 rounded-sm rotate-45 bg-[#e84f26] shadow-[0_0_10px_#e84f26]"></span>
-        <span class="font-display text-lg font-extrabold uppercase tracking-wider text-white group-hover:text-[#e84f26] transition-colors">R6 Tactical</span>
-        <span class="hidden sm:inline font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-zinc-400">r6.mmage.fr</span>
+  <!-- TOP NAVIGATION HEADER (SINGLE LINE, 64PX MAX) -->
+  <header class="h-14 shrink-0 px-4 bg-[#0d0e11] border-b border-white/[0.09] flex items-center justify-between gap-3 z-40">
+    <div class="flex items-center gap-4 min-w-0">
+      <button onclick="R6App.setView('home')" class="flex items-center gap-2.5 shrink-0 group">
+        <span class="w-7 h-7 rounded-lg bg-[#e84f26]/15 border border-[#e84f26]/40 flex items-center justify-center text-[#e84f26]">
+          <i class="ph-bold ph-crosshair text-sm" aria-hidden="true"></i>
+        </span>
+        <span class="font-display text-lg font-extrabold uppercase tracking-wider text-[#f4f4f6] group-hover:text-[#e84f26] transition-colors">R6 Tactical</span>
       </button>
 
-      <nav class="flex items-center gap-1 ml-1 sm:ml-3">
-        <button id="nav-game" onclick="R6App.setView('game')" class="px-2.5 py-1 rounded-md border border-transparent text-xs font-semibold transition-colors">🎯 En Game</button>
-        <button id="nav-maps" onclick="R6App.setView('maps')" class="px-2.5 py-1 rounded-md border border-transparent text-xs font-semibold transition-colors">🗺️ Maps (14)</button>
-        <button id="nav-profiles" onclick="R6App.setView('profiles')" class="px-2.5 py-1 rounded-md border border-transparent text-xs font-semibold transition-colors">👤 Profils & Stats</button>
+      <nav class="flex items-center gap-1" aria-label="Navigation principale">
+        <button id="nav-home" onclick="R6App.setView('home')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-transparent text-xs font-semibold whitespace-nowrap">
+          <i class="ph ph-house text-sm" aria-hidden="true"></i>
+          <span>Accueil</span>
+        </button>
+        <button id="nav-game" onclick="R6App.setView('game')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-transparent text-xs font-semibold whitespace-nowrap">
+          <i class="ph ph-map-pin text-sm" aria-hidden="true"></i>
+          <span>Board</span>
+        </button>
+        <button id="nav-maps" onclick="R6App.setView('maps')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-transparent text-xs font-semibold whitespace-nowrap">
+          <i class="ph ph-map-trifold text-sm" aria-hidden="true"></i>
+          <span>Atlas (14)</span>
+        </button>
+        <button id="nav-profiles" onclick="R6App.setView('profiles')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-transparent text-xs font-semibold whitespace-nowrap">
+          <i class="ph ph-users-three text-sm" aria-hidden="true"></i>
+          <span>Profils</span>
+        </button>
       </nav>
     </div>
 
     <div class="flex items-center gap-2 shrink-0">
-      <div class="flex items-center gap-1.5 bg-zinc-900/90 border border-white/10 rounded-lg px-2 py-1">
-        <span class="hidden md:inline text-[10px] uppercase tracking-wider text-zinc-400 font-bold">Profil</span>
-        <select id="profile-select" onchange="R6App.selectProfile(this.value)" class="bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer"></select>
+      <div class="hidden sm:flex items-center gap-1.5 bg-[#121318] border border-white/[0.09] rounded-lg px-2.5 py-1">
+        <i class="ph ph-user text-xs text-zinc-400" aria-hidden="true"></i>
+        <label for="profile-select" class="sr-only">Profil actif</label>
+        <select id="profile-select" onchange="R6App.selectProfile(this.value)" class="bg-transparent text-xs font-semibold text-[#f4f4f6] focus:outline-none cursor-pointer"></select>
       </div>
-      <button onclick="R6App.setView('profiles'); R6App.openNewProfilePrompt();" title="Ajouter un pote" class="hidden sm:inline-flex px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-xs font-semibold text-zinc-300">+ Pote</button>
+      <button onclick="R6App.openTrackerModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#121318] hover:bg-[#1a1c24] border border-white/[0.12] text-xs font-semibold text-[#f4f4f6] whitespace-nowrap">
+        <i class="ph ph-download-simple text-sm text-[#e84f26]" aria-hidden="true"></i>
+        <span class="hidden md:inline">Importer R6 Tracker</span>
+        <span class="md:hidden">Tracker</span>
+      </button>
     </div>
   </header>
 
   <!-- ======================================================================== -->
+  <!-- VIEW 0: HOME (LANDING PAGE ANTI-SLOP)                                    -->
+  <!-- ======================================================================== -->
+  <section id="view-home" class="hidden flex-1 overflow-y-auto bg-[#07080a] select-text">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <!-- ASYMMETRIC SPLIT HERO -->
+      <div class="min-h-[calc(100dvh-64px)] pt-8 lg:pt-12 pb-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <div class="lg:col-span-6 space-y-5">
+          <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#e84f26] font-semibold">
+            Compagnon Ranked Rainbow Six Siege
+          </p>
+          <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold uppercase tracking-tight leading-[1.02] text-[#f4f4f6]">
+            Plans calibrés.<br />Setups 10/10 &amp; Top Agents.
+          </h1>
+          <p class="text-base text-zinc-400 leading-relaxed max-w-[54ch]">
+            Choisis ta map et ton bomb site en trois secondes. Visualise chaque renforcement, les callouts propres et ta composition d'équipe.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button onclick="R6App.setView('game')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#f4f4f6] hover:bg-[#e4e4e7] text-[#07080a] text-sm font-bold whitespace-nowrap">
+              <span>Ouvrir le Board</span>
+              <i class="ph-bold ph-arrow-right text-sm" aria-hidden="true"></i>
+            </button>
+            <button onclick="R6App.openTrackerModal()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#121318] hover:bg-[#191b22] border border-white/[0.14] text-[#f4f4f6] text-sm font-semibold whitespace-nowrap">
+              <i class="ph ph-download-simple text-base text-[#e84f26]" aria-hidden="true"></i>
+              <span>Importer R6 Tracker</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- REAL HD MAP PREVIEW (NO FAKE UI DIVS, NO PILLS OVERLAYING IMAGE) -->
+        <div class="lg:col-span-6 space-y-3">
+          <div class="rounded-lg overflow-hidden border border-white/[0.12] bg-[#0d0e11]">
+            <img id="home-preview-img" src="assets/map/bank_b1.webp" alt="Aperçu tactique Bank Sous-sol" class="w-full aspect-video object-cover block" />
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex flex-wrap items-center gap-1.5" id="home-preview-tabs">
+              <button onclick="R6App.setHomePreview('bank')" data-preview="bank" class="px-3 py-1.5 rounded-lg border text-xs font-semibold">Bank</button>
+              <button onclick="R6App.setHomePreview('clubhouse')" data-preview="clubhouse" class="px-3 py-1.5 rounded-lg border text-xs font-semibold">Clubhouse</button>
+              <button onclick="R6App.setHomePreview('border')" data-preview="border" class="px-3 py-1.5 rounded-lg border text-xs font-semibold">Border</button>
+              <button onclick="R6App.setHomePreview('chalet')" data-preview="chalet" class="px-3 py-1.5 rounded-lg border text-xs font-semibold">Chalet</button>
+            </div>
+            <button id="home-preview-cta" onclick="R6App.openFeaturedMap()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#e84f26] hover:bg-[#d6421b] text-white text-xs font-bold whitespace-nowrap">
+              <span id="home-preview-label">Ouvrir Bank #1</span>
+              <i class="ph-bold ph-arrow-up-right text-xs" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUICK RANKED ACCESS STRIP -->
+      <section class="py-10 border-t border-white/[0.09] space-y-4">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase text-[#f4f4f6]">Accès direct aux 14 maps</h2>
+          <div class="w-full md:w-72 space-y-1.5">
+            <label for="home-map-search" class="block text-xs font-medium text-zinc-400">Rechercher une carte</label>
+            <input id="home-map-search" type="text" placeholder="Ex : Oregon, Bank, Consulate..." oninput="R6App.renderHome()" class="w-full px-3 py-2 rounded-lg bg-[#121318] border border-white/[0.12] text-xs text-[#f4f4f6] placeholder-zinc-500 focus:outline-none focus:border-[#e84f26]" />
+          </div>
+        </div>
+        <div id="home-quick-maps" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-7 gap-2"></div>
+      </section>
+
+      <!-- ASYMMETRIC 3-CELL BENTO GRID -->
+      <section class="py-12 border-t border-white/[0.09] space-y-6">
+        <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase text-[#f4f4f6]">Conçu pour décider vite entre deux manches</h2>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- CELL 1: 7 COLS -->
+          <div class="lg:col-span-7 rounded-lg border border-white/[0.09] bg-[#0d0e11] p-6 flex flex-col justify-between gap-6">
+            <div class="space-y-2">
+              <div class="flex items-center gap-2 text-[#e84f26]">
+                <i class="ph-bold ph-shield-check text-lg" aria-hidden="true"></i>
+                <h3 class="font-display text-xl font-bold uppercase text-[#f4f4f6]">Setups 10/10 sur plans nettoyés</h3>
+              </div>
+              <p class="text-sm text-zinc-400 leading-relaxed max-w-[55ch]">
+                Blueprints débarrassés des hachures rouges agressives. Chaque site Ranked affiche les 10 renforcements comptés, les rotations, les headholes, les trappes d'étage et les callouts clés.
+              </p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-white/[0.07]">
+              <div class="flex items-center gap-2.5 bg-[#121318] border border-white/[0.08] rounded-lg p-2.5">
+                <img src="assets/gadget/Reinforcement.webp" alt="Renforcement" class="w-7 h-7 object-contain" />
+                <div>
+                  <div class="font-mono text-sm font-bold text-sky-400">10 / 10</div>
+                  <div class="text-[11px] text-zinc-400">Renfos comptées</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2.5 bg-[#121318] border border-white/[0.08] rounded-lg p-2.5">
+                <img src="assets/gadget/Rotation.webp" alt="Rotation" class="w-7 h-7 object-contain" />
+                <div>
+                  <div class="font-mono text-sm font-bold text-amber-400">Rotas</div>
+                  <div class="text-[11px] text-zinc-400">Accroupi / Debout</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2.5 bg-[#121318] border border-white/[0.08] rounded-lg p-2.5">
+                <img src="assets/gadget/Kaid.webp" alt="Kaid" class="w-7 h-7 object-contain" />
+                <div>
+                  <div class="font-mono text-sm font-bold text-purple-400">Trappes</div>
+                  <div class="text-[11px] text-zinc-400">Lien multi-étage</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2.5 bg-[#121318] border border-white/[0.08] rounded-lg p-2.5">
+                <img src="assets/gadget/Defuser.webp" alt="Plant" class="w-7 h-7 object-contain" />
+                <div>
+                  <div class="font-mono text-sm font-bold text-emerald-400">56 Sites</div>
+                  <div class="text-[11px] text-zinc-400">Défense &amp; Attaque</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CELL 2: 5 COLS -->
+          <div class="lg:col-span-5 rounded-lg border border-white/[0.09] bg-[#121318] p-6 flex flex-col justify-between gap-5">
+            <div class="space-y-2">
+              <div class="flex items-center gap-2 text-emerald-400">
+                <i class="ph-bold ph-trophy text-lg" aria-hidden="true"></i>
+                <h3 class="font-display text-xl font-bold uppercase text-[#f4f4f6]">Top 3 Agents &amp; Compo Squad</h3>
+              </div>
+              <p class="text-sm text-zinc-400 leading-relaxed">
+                Le moteur croise la méta exacte du bomb site avec tes Mains, ton K/D et ton Win Rate. Jusqu'à 5 profils pour générer une compo d'équipe sans doublons.
+              </p>
+            </div>
+            <div class="flex items-center justify-between gap-2 bg-[#0d0e11] border border-white/[0.08] rounded-lg p-3">
+              <div class="flex items-center gap-2">
+                <img src="assets/gadget/HardBreach.webp" alt="Thermite" class="w-7 h-7 object-contain" />
+                <img src="assets/gadget/EMP.webp" alt="Thatcher" class="w-7 h-7 object-contain" />
+                <img src="assets/gadget/Azami.webp" alt="Azami" class="w-7 h-7 object-contain" />
+                <img src="assets/gadget/Smoke.webp" alt="Smoke" class="w-7 h-7 object-contain" />
+              </div>
+              <button onclick="R6App.setView('profiles')" class="text-xs font-semibold text-[#e84f26] hover:underline whitespace-nowrap">Gérer la squad</button>
+            </div>
+          </div>
+
+          <!-- CELL 3: 12 COLS HORIZONTAL SPLIT -->
+          <div class="lg:col-span-12 rounded-lg border border-white/[0.09] bg-[#0d0e11] overflow-hidden grid grid-cols-1 md:grid-cols-12 items-center">
+            <div class="md:col-span-7 p-6 space-y-3">
+              <div class="flex items-center gap-2 text-sky-400">
+                <i class="ph-bold ph-link-simple text-lg" aria-hidden="true"></i>
+                <h3 class="font-display text-xl font-bold uppercase text-[#f4f4f6]">Import R6 Tracker &amp; Partage Discord</h3>
+              </div>
+              <p class="text-sm text-zinc-400 leading-relaxed max-w-[60ch]">
+                Entre ton pseudo Ubisoft pour ouvrir ton profil R6 Tracker, colle les stats de tes opérateurs et maps en 10 secondes ou glisse le Bookmarklet 1-clic. Toutes tes données restent en local dans ton navigateur, et chaque strat se partage par lien direct.
+              </p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button onclick="R6App.openTrackerModal()" class="px-3.5 py-2 rounded-lg bg-[#e84f26] hover:bg-[#d6421b] text-white text-xs font-bold">Importer depuis R6 Tracker</button>
+                <button onclick="R6App.setView('maps')" class="px-3.5 py-2 rounded-lg bg-[#121318] hover:bg-[#1a1c24] border border-white/[0.12] text-zinc-200 text-xs font-semibold">Parcourir l'Atlas</button>
+              </div>
+            </div>
+            <div class="md:col-span-5 h-full">
+              <img src="assets/map/club_2f.webp" alt="Clubhouse 1er étage vue tactique" class="w-full h-full min-h-[190px] max-h-[250px] object-cover block" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RANKED SPOTLIGHT CARDS -->
+      <section class="py-12 border-t border-white/[0.09] space-y-5">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase text-[#f4f4f6]">Maps Ranked prioritaires</h2>
+          <button onclick="R6App.setView('maps')" class="text-xs font-semibold text-zinc-300 hover:text-[#e84f26] inline-flex items-center gap-1">
+            <span>Voir les 14 maps</span>
+            <i class="ph ph-arrow-right text-xs" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div id="home-spotlight" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- FOOTER -->
+      <footer class="py-8 border-t border-white/[0.09] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-zinc-500">
+        <div>
+          <span class="font-semibold text-zinc-300">R6 Tactical Hub</span>
+          <span class="mx-2 text-zinc-700">|</span>
+          <span>Zéro backend, stockage 100% local dans votre navigateur. Projet communautaire non affilié à Ubisoft.</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <button onclick="R6App.setView('game')" class="hover:text-zinc-200">Board</button>
+          <button onclick="R6App.setView('maps')" class="hover:text-zinc-200">Atlas</button>
+          <button onclick="R6App.setView('profiles')" class="hover:text-zinc-200">Profils</button>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ======================================================================== -->
   <!-- VIEW 1: EN GAME (BLUEPRINT + RIGHT TACTICAL PANEL)                       -->
   <!-- ======================================================================== -->
-  <main id="view-game" class="flex-1 flex min-h-0 relative">
+  <main id="view-game" class="hidden flex-1 flex min-h-0 relative">
 
     <!-- LEFT / CENTER: INTERACTIVE MAP & CONTROLS -->
-    <section class="flex-1 flex flex-col min-w-0 min-h-0 relative bg-[#07070a]">
+    <section class="flex-1 flex flex-col min-w-0 min-h-0 relative bg-[#07080a]">
 
       <!-- TACTICAL CONTEXT STRIP (MAP + RANKED SITES + SIDE + MODE) -->
-      <div class="shrink-0 px-3 py-2 bg-[#0c0c11]/95 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 z-20">
+      <div class="shrink-0 px-3 py-2 bg-[#0d0e11] border-b border-white/[0.09] flex flex-wrap items-center justify-between gap-2 z-20">
         <div class="flex flex-wrap items-center gap-2 min-w-0">
-          <button onclick="R6App.toggleMapSheet()" class="chamfer-btn bg-zinc-900 hover:bg-zinc-800 border border-white/15 hover:border-[#e84f26]/70 px-3 py-1.5 flex items-center gap-2 transition-colors">
-            <span class="w-2 h-2 rounded-full bg-[#e84f26]"></span>
-            <span id="current-map-title" class="font-display text-base font-extrabold uppercase text-white leading-none"></span>
-            <span class="text-[10px] text-zinc-400">▾</span>
+          <button onclick="R6App.toggleMapSheet()" class="rounded-lg bg-[#121318] hover:bg-[#1a1c24] border border-white/[0.14] hover:border-[#e84f26]/70 px-3 py-1.5 flex items-center gap-2">
+            <i class="ph-bold ph-map-trifold text-xs text-[#e84f26]" aria-hidden="true"></i>
+            <span id="current-map-title" class="font-display text-base font-extrabold uppercase text-[#f4f4f6] leading-none"></span>
+            <i class="ph ph-caret-down text-xs text-zinc-400" aria-hidden="true"></i>
           </button>
 
-          <span id="map-winrate-pill" class="hidden lg:inline-flex items-center gap-1.5 px-2 py-1 rounded bg-zinc-900/90 border border-white/10 font-mono text-[11px] text-zinc-300"></span>
+          <span id="map-winrate-pill" class="hidden xl:inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#121318] border border-white/[0.09] font-mono text-[11px] text-zinc-300"></span>
 
           <!-- Ranked Sites Ranked #1..#4 -->
           <div id="site-pills" class="flex flex-wrap items-center gap-1"></div>
@@ -59,25 +262,37 @@
 
         <div class="flex items-center gap-1.5 shrink-0">
           <!-- Side Switch (DEF / ATK) -->
-          <div class="flex items-center bg-zinc-900 border border-white/10 rounded-lg p-0.5 text-xs">
-            <button id="side-def" onclick="R6App.setSide('def')" class="px-2.5 py-1 rounded-md font-semibold transition-colors">🛡️ Défense</button>
-            <button id="side-atk" onclick="R6App.setSide('atk')" class="px-2.5 py-1 rounded-md font-semibold transition-colors">⚔️ Attaque</button>
+          <div class="flex items-center bg-[#121318] border border-white/[0.09] rounded-lg p-0.5 text-xs">
+            <button id="side-def" onclick="R6App.setSide('def')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-semibold">
+              <i class="ph-bold ph-shield text-xs" aria-hidden="true"></i>
+              <span>Défense</span>
+            </button>
+            <button id="side-atk" onclick="R6App.setSide('atk')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-semibold">
+              <i class="ph-bold ph-sword text-xs" aria-hidden="true"></i>
+              <span>Attaque</span>
+            </button>
           </div>
 
           <!-- Mode Switch (Guide / Dessiner) -->
-          <div class="flex items-center bg-zinc-900 border border-white/10 rounded-lg p-0.5 text-xs">
-            <button id="mode-guide" onclick="R6App.setMode('guide')" class="px-2.5 py-1 rounded-md font-semibold transition-colors">📖 Guide</button>
-            <button id="mode-draw" onclick="R6App.setMode('draw')" class="px-2.5 py-1 rounded-md font-semibold transition-colors">✏️ Dessiner</button>
+          <div class="flex items-center bg-[#121318] border border-white/[0.09] rounded-lg p-0.5 text-xs">
+            <button id="mode-guide" onclick="R6App.setMode('guide')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-semibold">
+              <i class="ph ph-book-open text-xs" aria-hidden="true"></i>
+              <span>Guide</span>
+            </button>
+            <button id="mode-draw" onclick="R6App.setMode('draw')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-semibold">
+              <i class="ph ph-pencil-simple text-xs" aria-hidden="true"></i>
+              <span>Dessiner</span>
+            </button>
           </div>
 
-          <button onclick="R6App.togglePanel()" id="btn-panel-toggle" class="md:hidden px-2.5 py-1.5 rounded-lg bg-[#e84f26] text-white text-xs font-bold">Guide ▾</button>
+          <button onclick="R6App.togglePanel()" id="btn-panel-toggle" class="md:hidden px-2.5 py-1.5 rounded-lg bg-[#e84f26] text-white text-xs font-bold">Guide</button>
         </div>
       </div>
 
       <!-- INTERACTIVE BLUEPRINT VIEWPORT -->
-      <div id="board-viewport" class="relative flex-1 overflow-hidden flex items-center justify-center bg-[#060608]">
+      <div id="board-viewport" class="relative flex-1 overflow-hidden flex items-center justify-center bg-[#07080a]">
         <div id="board-stage" class="relative origin-center transition-transform duration-100 ease-out">
-          <img id="map-image" src="" alt="" class="w-full h-full block pointer-events-none select-none" />
+          <img id="map-image" src="" alt="Plan tactique" class="w-full h-full block pointer-events-none select-none" />
           <svg id="preset-svg" viewBox="0 0 1600 900" class="absolute inset-0 w-full h-full z-10 pointer-events-none">
             <defs>
               <marker id="preset-arrow-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse">
@@ -103,19 +318,20 @@
           <div id="markers-layer" class="absolute inset-0 z-30 pointer-events-none"></div>
         </div>
 
-        <!-- ACTIVE FLOOR BADGE (TOP-LEFT INSIDE VIEWPORT) -->
-        <div class="absolute top-3 left-3 z-20 pointer-events-none flex items-center gap-2">
+        <!-- ACTIVE FLOOR & SITE SUMMARY (TOP-LEFT INSIDE VIEWPORT) -->
+        <div class="absolute top-3 left-3 z-20 pointer-events-none flex flex-wrap items-center gap-2">
           <div class="hud-glass rounded-lg px-2.5 py-1.5 flex items-center gap-2">
             <span class="text-[10px] font-bold uppercase tracking-widest text-[#e84f26]">Étage</span>
             <span id="active-floor-badge" class="font-display text-sm font-bold uppercase text-white leading-none"></span>
           </div>
+          <div id="site-counts-badge" class="hidden sm:flex hud-glass rounded-lg px-2.5 py-1.5 font-mono text-[11px] text-zinc-300"></div>
           <div id="draw-mode-hint" class="hidden hud-glass rounded-lg px-2.5 py-1 text-[11px] text-amber-300 font-medium">
-            Mode Dessin actif · Trace par-dessus ou en libre
+            Mode Dessin actif : trace par-dessus ou en libre
           </div>
         </div>
 
         <!-- FLOATING BLUEPRINT ITEM TOOLTIP -->
-        <div id="blueprint-tooltip" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-30 hud-glass rounded-xl p-3 max-w-sm w-[90%] border-[#e84f26]/60 shadow-2xl">
+        <div id="blueprint-tooltip" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-30 hud-glass rounded-lg p-3 max-w-sm w-[90%] border-[#e84f26]/60 shadow-2xl">
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-center gap-2">
               <span id="tt-num" class="w-6 h-6 rounded-full bg-[#e84f26] text-white font-mono text-xs font-bold flex items-center justify-center shrink-0"></span>
@@ -124,7 +340,9 @@
                 <div id="tt-meta" class="text-[10px] text-zinc-400 uppercase tracking-wider mt-0.5"></div>
               </div>
             </div>
-            <button onclick="R6App.selectPresetItem(null)" class="text-zinc-400 hover:text-white text-xs px-1">✕</button>
+            <button onclick="R6App.selectPresetItem(null)" aria-label="Fermer" class="text-zinc-400 hover:text-white text-xs px-1">
+              <i class="ph ph-x" aria-hidden="true"></i>
+            </button>
           </div>
           <p id="tt-desc" class="text-xs text-zinc-200 mt-2 leading-relaxed select-text"></p>
         </div>
@@ -136,10 +354,12 @@
         <div id="bottom-bar" class="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 max-w-[96%]"></div>
 
         <!-- FLOATING GADGETS TRAY (DRAW MODE) -->
-        <div id="tools-panel" class="hidden absolute bottom-16 left-1/2 -translate-x-1/2 z-30 hud-glass rounded-xl p-3 w-[440px] max-w-[94%] max-h-[55vh] overflow-y-auto space-y-2.5 shadow-2xl">
+        <div id="tools-panel" class="hidden absolute bottom-16 left-1/2 -translate-x-1/2 z-30 hud-glass rounded-lg p-3 w-[440px] max-w-[94%] max-h-[55vh] overflow-y-auto space-y-2.5 shadow-2xl">
           <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
             <span class="font-display text-sm font-bold uppercase tracking-wider text-white">Poser un Gadget / Opérateur (40)</span>
-            <button onclick="R6App.toggleTools(false)" class="text-xs text-zinc-400 hover:text-white px-1.5">✕</button>
+            <button onclick="R6App.toggleTools(false)" aria-label="Fermer" class="text-xs text-zinc-400 hover:text-white px-1.5">
+              <i class="ph ph-x" aria-hidden="true"></i>
+            </button>
           </div>
           <div id="gadget-tray" class="space-y-2.5"></div>
         </div>
@@ -147,11 +367,20 @@
     </section>
 
     <!-- RIGHT TACTICAL PANEL -->
-    <aside id="tactical-panel" class="hidden md:flex w-full md:w-[385px] lg:w-[410px] shrink-0 bg-[#0c0c11] border-l border-white/10 flex-col min-h-0 z-30">
-      <div class="shrink-0 p-2 border-b border-white/10 grid grid-cols-3 gap-1 bg-zinc-950/60">
-        <button id="ptab-guide" onclick="R6App.setPanelTab('guide')" class="py-1.5 px-2 rounded-lg border border-transparent text-xs font-semibold transition-colors">📋 Guide Site</button>
-        <button id="ptab-agents" onclick="R6App.setPanelTab('agents')" class="py-1.5 px-2 rounded-lg border border-transparent text-xs font-semibold transition-colors">🏆 Top 3 Agents</button>
-        <button id="ptab-notes" onclick="R6App.setPanelTab('notes')" class="py-1.5 px-2 rounded-lg border border-transparent text-xs font-semibold transition-colors">📝 Notes & Lien</button>
+    <aside id="tactical-panel" class="hidden md:flex w-full md:w-[385px] lg:w-[415px] shrink-0 bg-[#0d0e11] border-l border-white/[0.09] flex-col min-h-0 z-30">
+      <div class="shrink-0 p-2 border-b border-white/[0.09] grid grid-cols-3 gap-1 bg-[#07080a]">
+        <button id="ptab-guide" onclick="R6App.setPanelTab('guide')" class="inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg border border-transparent text-xs font-semibold">
+          <i class="ph ph-list-checks text-xs" aria-hidden="true"></i>
+          <span>Guide Site</span>
+        </button>
+        <button id="ptab-agents" onclick="R6App.setPanelTab('agents')" class="inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg border border-transparent text-xs font-semibold">
+          <i class="ph ph-trophy text-xs" aria-hidden="true"></i>
+          <span>Top 3 Agents</span>
+        </button>
+        <button id="ptab-notes" onclick="R6App.setPanelTab('notes')" class="inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg border border-transparent text-xs font-semibold">
+          <i class="ph ph-note-pencil text-xs" aria-hidden="true"></i>
+          <span>Notes &amp; Lien</span>
+        </button>
       </div>
       <div id="panel-body" class="flex-1 overflow-y-auto p-3.5 space-y-3 select-text"></div>
     </aside>
@@ -160,33 +389,36 @@
   <!-- ======================================================================== -->
   <!-- VIEW 2: ALL MAPS OVERVIEW (14 MAPS)                                      -->
   <!-- ======================================================================== -->
-  <section id="view-maps" class="hidden flex-1 overflow-y-auto p-4 sm:p-6 bg-[#09090b] select-text">
+  <section id="view-maps" class="hidden flex-1 overflow-y-auto p-4 sm:p-6 bg-[#07080a] select-text">
     <div class="max-w-7xl mx-auto space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+      <div class="flex flex-wrap items-end justify-between gap-3 border-b border-white/[0.09] pb-4">
         <div>
-          <h1 class="font-display text-2xl font-extrabold uppercase text-white">Atlas Ranked & Top Agents par Map</h1>
-          <p class="text-xs text-zinc-400">Clique sur une map pour ouvrir directement son meilleur site (#1), le schéma exact des renfos/rotas et ton Top 3 agents.</p>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#f4f4f6]">Atlas Ranked &amp; Top Agents par Map</h1>
+          <p class="text-xs text-zinc-400">Clique sur une map pour ouvrir directement son site #1, les 10 renfos calibrées et ton Top 3 agents.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <input id="maps-view-search" type="text" placeholder="Rechercher une map (ex: Bank)..." oninput="R6App.renderMapsView()" class="px-3 py-1.5 rounded-lg bg-zinc-900 border border-white/15 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#e84f26]" />
-          <div class="flex bg-zinc-900 border border-white/10 rounded-lg p-0.5 text-xs">
+          <div>
+            <label for="maps-view-search" class="sr-only">Rechercher une map</label>
+            <input id="maps-view-search" type="text" placeholder="Rechercher une map..." oninput="R6App.renderMapsView()" class="px-3 py-1.5 rounded-lg bg-[#121318] border border-white/[0.14] text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#e84f26]" />
+          </div>
+          <div class="flex bg-[#121318] border border-white/[0.09] rounded-lg p-0.5 text-xs">
             <button id="mv-filter-all" onclick="R6App.setMapsFilter('all')" class="px-2.5 py-1 rounded-md font-semibold">Toutes (14)</button>
             <button id="mv-filter-guided" onclick="R6App.setMapsFilter('guided')" class="px-2.5 py-1 rounded-md font-semibold">Pool Ranked (13)</button>
           </div>
-          <div class="flex bg-zinc-900 border border-white/10 rounded-lg p-0.5 text-xs">
-            <button id="mv-side-def" onclick="R6App.setSide('def')" class="px-2.5 py-1 rounded-md font-semibold">🛡️ DEF</button>
-            <button id="mv-side-atk" onclick="R6App.setSide('atk')" class="px-2.5 py-1 rounded-md font-semibold">⚔️ ATK</button>
+          <div class="flex bg-[#121318] border border-white/[0.09] rounded-lg p-0.5 text-xs">
+            <button id="mv-side-def" onclick="R6App.setSide('def')" class="px-2.5 py-1 rounded-md font-semibold">DEF</button>
+            <button id="mv-side-atk" onclick="R6App.setSide('atk')" class="px-2.5 py-1 rounded-md font-semibold">ATK</button>
           </div>
         </div>
       </div>
-      <div id="maps-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="maps-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
     </div>
   </section>
 
   <!-- ======================================================================== -->
-  <!-- VIEW 3: PROFILES & STATS MANAGER (MULTI-PROFILES FOR FRIENDS)            -->
+  <!-- VIEW 3: PROFILES & STATS MANAGER                                         -->
   <!-- ======================================================================== -->
-  <section id="view-profiles" class="hidden flex-1 overflow-y-auto p-4 sm:p-6 bg-[#09090b] select-text">
+  <section id="view-profiles" class="hidden flex-1 overflow-y-auto p-4 sm:p-6 bg-[#07080a] select-text">
     <div id="profiles-container" class="max-w-6xl mx-auto space-y-5"></div>
   </section>
 
@@ -195,14 +427,100 @@
     <div class="flex items-center justify-between gap-3 max-w-6xl mx-auto">
       <div class="flex items-center gap-3">
         <span class="font-display text-lg font-extrabold uppercase text-white">Changer de carte</span>
-        <input id="map-search" type="text" placeholder="Rechercher..." oninput="R6App.renderMapNav()" class="px-3 py-1.5 rounded-lg bg-zinc-900 border border-white/15 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#e84f26]" />
+        <label for="map-search" class="sr-only">Rechercher une carte</label>
+        <input id="map-search" type="text" placeholder="Rechercher..." oninput="R6App.renderMapNav()" class="px-3 py-1.5 rounded-lg bg-[#121318] border border-white/[0.14] text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#e84f26]" />
       </div>
-      <button onclick="R6App.toggleMapSheet(false)" class="px-3 py-1 rounded-lg bg-zinc-900 border border-white/10 text-xs text-zinc-300 hover:text-white">Fermer ✕</button>
+      <button onclick="R6App.toggleMapSheet(false)" class="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#121318] border border-white/[0.1] text-xs text-zinc-300 hover:text-white">
+        <span>Fermer</span>
+        <i class="ph ph-x text-xs" aria-hidden="true"></i>
+      </button>
     </div>
     <div id="map-nav" class="flex gap-2.5 overflow-x-auto pb-1 max-w-6xl mx-auto"></div>
   </div>
 
+  <!-- R6 TRACKER IMPORT MODAL -->
+  <div id="tracker-import-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 select-text">
+    <div class="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-lg bg-[#0d0e11] border border-white/[0.14] shadow-2xl p-5 space-y-4">
+      <div class="flex items-start justify-between gap-3 border-b border-white/[0.09] pb-3">
+        <div>
+          <h2 class="font-display text-xl font-extrabold uppercase text-[#f4f4f6]">Importer un profil R6 Tracker</h2>
+          <p class="text-xs text-zinc-400 mt-0.5">Récupère automatiquement les K/D, Win%, HS% et Mains d'un joueur sans aucune API payante.</p>
+        </div>
+        <button onclick="R6App.closeTrackerModal()" aria-label="Fermer le modal" class="p-1.5 rounded-lg bg-[#121318] hover:bg-zinc-800 border border-white/[0.1] text-zinc-400 hover:text-white">
+          <i class="ph ph-x text-sm" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+        <div class="sm:col-span-5 space-y-1">
+          <label for="tr-username" class="block text-xs font-semibold text-zinc-300">Pseudo R6 (Ubisoft / PSN / Xbox)</label>
+          <input id="tr-username" type="text" value="KanOoO." oninput="R6App.updateTrackerLinks()" placeholder="Ex : KanOoO." class="w-full px-3 py-2 rounded-lg bg-[#121318] border border-white/[0.14] text-xs text-white focus:outline-none focus:border-[#e84f26]" />
+        </div>
+        <div class="sm:col-span-3 space-y-1">
+          <label for="tr-platform" class="block text-xs font-semibold text-zinc-300">Plateforme</label>
+          <select id="tr-platform" onchange="R6App.updateTrackerLinks()" class="w-full px-3 py-2 rounded-lg bg-[#121318] border border-white/[0.14] text-xs text-white focus:outline-none focus:border-[#e84f26]">
+            <option value="ubi">PC (Ubisoft)</option>
+            <option value="psn">PlayStation</option>
+            <option value="xbl">Xbox</option>
+          </select>
+        </div>
+        <div class="sm:col-span-4 space-y-1">
+          <label for="tr-target-profile" class="block text-xs font-semibold text-zinc-300">Destination</label>
+          <select id="tr-target-profile" class="w-full px-3 py-2 rounded-lg bg-[#121318] border border-white/[0.14] text-xs text-white focus:outline-none focus:border-[#e84f26]"></select>
+        </div>
+      </div>
+
+      <!-- STEP 1: OPEN R6 TRACKER -->
+      <div class="rounded-lg bg-[#121318] border border-white/[0.08] p-3.5 space-y-2.5">
+        <div class="text-xs font-bold text-[#f4f4f6]">Méthode 1 (Rapide) : Ouvrir R6 Tracker puis copier la page (Ctrl+A puis Ctrl+C)</div>
+        <div class="flex flex-wrap gap-2">
+          <a id="tr-link-ops" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#e84f26] hover:bg-[#d6421b] text-white text-xs font-bold">
+            <i class="ph-bold ph-arrow-square-out text-xs" aria-hidden="true"></i>
+            <span>Ouvrir R6 Tracker (Opérateurs)</span>
+          </a>
+          <a id="tr-link-maps" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0d0e11] hover:bg-zinc-800 border border-white/[0.12] text-zinc-200 text-xs font-semibold">
+            <i class="ph ph-arrow-square-out text-xs" aria-hidden="true"></i>
+            <span>Ouvrir onglet Maps</span>
+          </a>
+          <a id="tr-link-statscc" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0d0e11] hover:bg-zinc-800 border border-white/[0.12] text-zinc-200 text-xs font-semibold">
+            <i class="ph ph-arrow-square-out text-xs" aria-hidden="true"></i>
+            <span>Stats.cc</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- STEP 2: PASTE BOX -->
+      <div class="space-y-1.5">
+        <label for="tr-paste" class="block text-xs font-semibold text-zinc-300">Coller ici le contenu copié depuis R6 Tracker (Opérateurs, Maps ou JSON)</label>
+        <textarea id="tr-paste" rows="5" oninput="R6App.previewTrackerPaste(this.value)" placeholder="Exemple :&#10;Thermite  1.41  54.2%  49.0%  240 matches&#10;Hibana    1.37  52.8%  51.2%  190 matches&#10;Oregon    61.0%" class="w-full p-3 rounded-lg bg-[#121318] border border-white/[0.14] text-xs font-mono text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-[#e84f26]"></textarea>
+        <div id="tr-preview" class="rounded-lg bg-[#121318] border border-white/[0.08] p-2.5 text-xs text-zinc-400">
+          Colle les données ci-dessus pour détecter automatiquement tes Mains, K/D, WR% et winrates par map.
+        </div>
+      </div>
+
+      <!-- BOOKMARKLET 1-CLICK -->
+      <div class="rounded-lg bg-[#121318] border border-white/[0.08] p-3.5 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-bold text-[#f4f4f6]">Méthode 2 (Favori navigateur) : Bookmarklet 1-clic sur R6 Tracker</div>
+          <a id="tr-bookmarklet" href="#" onclick="event.preventDefault(); R6App.copyBookmarklet();" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/40 text-sky-300 text-[11px] font-bold cursor-grab">
+            <i class="ph-bold ph-bookmark-simple text-xs" aria-hidden="true"></i>
+            <span>Importer vers R6 Tactical</span>
+          </a>
+        </div>
+        <p class="text-[11px] text-zinc-400 leading-relaxed">
+          Glisse le bouton bleu dans ta barre de favoris (ou clique dessus pour copier le script). Ensuite, sur ta page R6 Tracker Operators, clique sur le favori pour tout envoyer ici d'un seul clic.
+        </p>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-white/[0.09]">
+        <button onclick="R6App.closeTrackerModal()" class="px-4 py-2 rounded-lg bg-[#121318] hover:bg-zinc-800 border border-white/[0.12] text-xs font-semibold text-zinc-300">Annuler</button>
+        <button id="tr-apply-btn" onclick="R6App.applyTrackerImport()" class="px-4 py-2 rounded-lg bg-[#e84f26] hover:bg-[#d6421b] text-white text-xs font-bold">Appliquer au profil</button>
+      </div>
+    </div>
+  </div>
+
   <script src="data/operators.js"></script>
+  <script src="data/tracker_import.js"></script>
   <script src="data/maps.js"></script>
   <script src="data/setups.js"></script>
   <script src="data/setups_extra.js"></script>

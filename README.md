@@ -14,15 +14,15 @@ Compagnon tactique interactif pour **Rainbow Six Siege** : plans 2D calibrés, g
 
 ## Fonctionnalités
 
-### 1. Guides tactiques calibrés sur plans 2D (14 maps · 56 sites)
-- **Plans vectoriels alignés (`1600×900`)** : chaque renforcement, rotation, headhole, trappe, brèche, ligne de tir et zone de plant est positionné sur les blueprints officiels avec repérage bidirectionnel entre la checklist et le schéma.
-- **Classement des sites (`#1` à `#4`)** : priorité compétitive des bomb sites pour préparer la défense ou anticiper les picks adverses.
-- **Défense & Attaque** : conseils tactiques en français par site, compteurs d'actions par étage (trappes, verticaux, renfos) et changement d'étage automatique lors de la sélection d'une instruction.
+### 1. Page d'accueil & Guides tactiques calibrés (14 maps · 56 sites)
+- **Page d'accueil & Atlas** : recherche instantanée des 14 maps Ranked et accès direct aux bomb sites priorisés (`#1` à `#4`).
+- **Blueprints nettoyés (`1600×900`)** : plans 2D traités pour supprimer les zones hachurées rouges gênantes tout en conservant les murs destructibles et trappes lisibles.
+- **Setups Défense & Attaque complets** : pool de renforcements calibré à `10/10` sur les sites principaux, marqueurs Bombes `A`/`B`, callouts de salles affichables sur le plan et filtres de calques interactifs (Renfos, Rotas, Lignes, Trappes, Gadgets).
 
-### 2. Recommandation d'opérateurs & Compo Squad
-- **Multi-profils locaux** : création et édition de profils joueurs avec *Mains*, agents de confort, K/D, Win Rate (WR%) et Headshot Rate (HS%).
-- **Top 3 Agents par site & par map** : algorithme client (`R6Recommender`) qui croise les rôles clés du site avec les statistiques et affinités du joueur actif.
-- **Compo Squad sans doublons** : proposition automatique d'une composition d'équipe équilibrée à partir de l'ensemble des profils enregistrés.
+### 2. Recommandation d'opérateurs (75 agents) & Import R6 Tracker
+- **Catalogue complet (75 opérateurs)** : prise en charge de l'ensemble du roster Attaque & Défense pour construire des profils précis (*Mains*, confort, K/D, Win Rate, HS%).
+- **Import R6 Tracker intégré** : saisie directe du pseudo et plateforme (PC/Ubisoft, PlayStation, Xbox) pour ouvrir la page R6 Tracker correspondante, coller les stats Opérateurs & Maps (`Ctrl+A → Ctrl+C` ou JSON) ou utiliser le **bookmarklet en 1 clic** via `#import=...`.
+- **Top 3 Agents & Compo Squad** : algorithme client (`R6Recommender`) qui croise les rôles clés du site ou de la map avec les stats importées du joueur et propose une squad complète sans doublons.
 
 ### 3. Tableau tactique libre & partage instantané
 - **Mode Dessin SVG** : tracés à main levée/lignes, flèches, zones et **40 icônes de gadgets/opérateurs** (`assets/gadget/`), avec annulation chronologique, zoom/pan fluide et auto-focus intelligent sur le bâtiment.
@@ -85,17 +85,18 @@ Le dépôt inclut déjà le workflow [deploy-pages.yml](.github/workflows/deploy
 │   ├── map/                    # Rendus orthographiques complémentaires (.webp)
 │   └── map2d/                  # Blueprints 2D 1600×900 (.jpg) + manifest.json
 ├── data/
-│   ├── operators.js            # Catalogue des opérateurs, profils par défaut & R6Recommender
+│   ├── operators.js            # Catalogue des 75 opérateurs, profils par défaut & R6Recommender
 │   ├── maps.js                 # Métadonnées des 14 maps, étages, focusBounds & catalogue d'icônes
+│   ├── tracker_import.js       # Génération d'URLs R6 Tracker, parseur texte/JSON & bookmarklet
 │   ├── setups.js               # Setups calibrés (Bank, Oregon, Clubhouse, Chalet, Border, Consulate)
 │   └── setups_extra.js         # Setups calibrés (Villa, Kafe, Kanal, Coastline, Labs, Outback, Fortress, Lair)
 ├── .gitignore
 ├── .nojekyll
-├── app.js                      # Contrôleur SPA, moteur SVG 1600×900, profils, dessin & URL hash
+├── app.js                      # Contrôleur SPA (4 vues), moteur SVG 1600×900, profils, dessin & hash URL
 ├── CNAME                       # Domaine personnalisé GitHub Pages
-├── index.html                  # Interface 3 vues (En Game / Maps / Profils & Stats)
+├── index.html                  # Interface 4 vues (Accueil / Board / Atlas Maps / Profils) + modal Tracker
 ├── README.md
-└── styles.css                  # Thème sombre & animations tactiques
+└── styles.css                  # Thème sombre & design system (tokens, micro-interactions, accessibilité)
 ```
 
 ---
