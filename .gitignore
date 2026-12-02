@@ -1,4 +1,18 @@
+# Secrets & local env
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.secret
+
+# OS & Editors
 Thumbs.db
 .DS_Store
 desktop.ini
+.vscode/
+.idea/
+
+# Logs & dependencies
 *.log
+node_modules/
