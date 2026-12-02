@@ -30,7 +30,11 @@ window.R6TrackerImporter = (() => {
     thermy: 'thermite',
     hibi: 'hibana',
     mav: 'maverick',
-    solis: 'solis'
+    solis: 'solis',
+    solidsnake: 'solidsnake',
+    snake: 'solidsnake',
+    denari: 'denari',
+    noor: 'noor'
   };
   Object.keys(EXTRA_ALIASES).forEach(k => {
     const target = EXTRA_ALIASES[k];
@@ -73,9 +77,9 @@ window.R6TrackerImporter = (() => {
     const enc = encodeURIComponent(cleanUser || 'KanOoO.');
     const base = `https://r6.tracker.network/r6siege/profile/${plat}/${enc}`;
     return {
-      operatorsUrl: `${base}/operators`,
-      mapsUrl: `${base}/maps`,
-      overviewUrl: `${base}/overview`,
+      operatorsUrl: `${base}/operators?playlist=ranked`,
+      mapsUrl: `${base}/maps?playlist=ranked`,
+      overviewUrl: `${base}/overview?playlist=ranked`,
       statsCcUrl: `https://stats.cc/siege/${enc}`
     };
   }
@@ -95,22 +99,25 @@ window.R6TrackerImporter = (() => {
     if (explicitHs) hs = parseFloat(explicitHs[1]);
 
     if (wr === null && pctMatches.length >= 1) {
-      const cand = pctMatches.find(v => v >= 5 && v <= 98);
-      if (cand !== undefined) wr = cand;
+      const cand = pctMatches[0];
+      if (cand >= 0 && cand <= 100) wr = cand;
     }
     if (hs === null && pctMatches.length >= 2) {
-      const cand = pctMatches.filter(v => v !== wr).find(v => v >= 5 && v <= 95);
-      if (cand !== undefined) hs = cand;
+      const cand = pctMatches[1];
+      if (cand >= 0 && cand <= 100) hs = cand;
     }
 
     let rounds = 0;
-    const roundsMatch = clean.match(/(\d{2,5})\s*(?:rounds?|matches?|games?)/i);
+    const roundsMatch = clean.match(/(\d{1,5})\s*(?:rounds?|matches?|games?)/i);
     const hoursMatch = clean.match(/(\d+(?:\.\d+)?)\s*(?:h|hrs|hours|heures)/i);
     if (roundsMatch) rounds = parseInt(roundsMatch[1], 10);
     else if (hoursMatch) rounds = Math.round(parseFloat(hoursMatch[1]) * 18);
     else {
-      const bareInts = [...clean.matchAll(/(?:^|\s|\t)(\d{2,4})(?=\s|$|\t)/g)].map(m => parseInt(m[1], 10));
-      if (bareInts.length) rounds = Math.max(...bareInts);
+      // Strip decimals and percentages before reading bare integer counts (e.g. R6 Tracker Rounds Played is column #1)
+      const noPctOrDec = clean.replace(/\d+(?:\.\d+)?\s*%/g, ' ').replace(/\b\d+\.\d+\b/g, ' ');
+      const bareInts = [...noPctOrDec.matchAll(/\b(\d{1,5})\b/g)].map(m => parseInt(m[1], 10));
+      if (bareInts.length >= 4) rounds = bareInts[0];
+      else if (bareInts.length) rounds = Math.max(...bareInts);
     }
 
     const kd = kdMatch ? parseFloat(kdMatch[1]) : null;
@@ -159,7 +166,10 @@ window.R6TrackerImporter = (() => {
         } else if (typeof v === 'object') {
           mapStats[mapId] = {
             def: v.def ? String(v.def) : '',
-            atk: v.atk ? String(v.atk) : ''
+            atk: v.atk ? String(v.atk) : '',
+            ...(v.wr ? { wr: String(v.wr) } : {}),
+            ...(v.matches != null ? { matches: Number(v.matches) } : {}),
+            ...(v.kd != null ? { kd: Number(v.kd) } : {})
           };
         }
       });
@@ -178,7 +188,7 @@ window.R6TrackerImporter = (() => {
         defCount,
         mapsCount: Object.keys(mapStats).length
       },
-      detectedSource: 'JSON'
+      detectedSource: obj.playlist ? `JSON (${obj.playlist})` : 'JSON (Classé)'
     };
   }
 
@@ -217,16 +227,16 @@ window.R6TrackerImporter = (() => {
       const line = lines[i];
       const parts = line.split(/\t+|\s{2,}|\s*\|\s*|;/).map(p => p.trim()).filter(Boolean);
 
-      // 1) Check operator on single line ("Hibana 1.37 54.2% 48%") or standalone line ("Hibana\n...")
+      // 1) Check operator on single line ("Kaid\t334\t59.6%\t1.18\t46.4%...") or standalone line ("Kaid\n334\n...")
       const opMatch = matchLeading(line, parts, OP_ALIASES);
       const op = opMatch ? opMatch.hit : null;
       if (op && !seenOps.has(op.id)) {
         let block = opMatch.rest;
-        if (!block || !/[0-4]\.\d|\d+%/.test(block)) {
+        if (!block || !/\d+%/.test(block)) {
           const lookahead = [];
-          for (let j = i + 1; j < Math.min(lines.length, i + 7); j++) {
-            const nextKey = normKey(lines[j].split(/\t+|\s{2,}/)[0]);
-            if (OP_ALIASES[nextKey] || MAP_ALIASES[nextKey]) break;
+          for (let j = i + 1; j < Math.min(lines.length, i + 12); j++) {
+            const probe = lines[j].split(/\t+|\s{2,}/)[0];
+            if (matchLeading(lines[j], [probe], OP_ALIASES) || matchLeading(lines[j], [probe], MAP_ALIASES)) break;
             lookahead.push(lines[j]);
           }
           block = `${block} ${lookahead.join(' ')}`.trim();
@@ -239,21 +249,34 @@ window.R6TrackerImporter = (() => {
         }
       }
 
-      // 2) Check map winrates ("Oregon 58.4%" or "Oregon\n58.4%")
+      // 2) Check map winrates (R6 Tracker Maps table: Matches | Win% | Wins | Losses | K/D | Atk Win% | Def Win% | HS% | ESR)
       const mapMatch = matchLeading(line, parts, MAP_ALIASES);
       const mapId = mapMatch ? mapMatch.hit : null;
       if (mapId && !mapStats[mapId]) {
-        const windowText = [
-          mapMatch.rest,
-          lines[i + 1] || '',
-          lines[i + 2] || ''
-        ].join(' ').replace(/,/g, '.');
-        const pct = windowText.match(/(\d{1,3}(?:\.\d+)?)\s*%/);
-        if (pct) {
-          const val = parseFloat(pct[1]);
-          if (val >= 0 && val <= 100) {
-            mapStats[mapId] = { def: `${val.toFixed(1)}%`, atk: `${val.toFixed(1)}%` };
-          }
+        const winLines = [mapMatch.rest];
+        for (let j = i + 1; j < Math.min(lines.length, i + 10); j++) {
+          const probe = lines[j].split(/\t+|\s{2,}/)[0];
+          if (matchLeading(lines[j], [probe], MAP_ALIASES) || matchLeading(lines[j], [probe], OP_ALIASES)) break;
+          winLines.push(lines[j]);
+        }
+        const windowText = winLines.join(' ').replace(/,/g, '.');
+        const pcts = [...windowText.matchAll(/(\d{1,3}(?:\.\d+)?)\s*%/g)].map(m => parseFloat(m[1])).filter(v => v >= 0 && v <= 100);
+        const kds = [...windowText.matchAll(/\b([0-4]\.\d{2})\b/g)].map(m => parseFloat(m[1]));
+        const bareInts = [...windowText.replace(/\d+(?:\.\d+)?\s*%/g, ' ').replace(/\b\d+\.\d+\b/g, ' ').matchAll(/\b(\d{1,5})\b/g)].map(m => parseInt(m[1], 10));
+
+        if (pcts.length >= 3) {
+          // Format: Win%, Atk Win%, Def Win% (, HS%)
+          mapStats[mapId] = {
+            def: `${pcts[2].toFixed(1)}%`,
+            atk: `${pcts[1].toFixed(1)}%`,
+            wr: `${pcts[0].toFixed(1)}%`,
+            ...(bareInts.length ? { matches: bareInts[0] } : {}),
+            ...(kds.length ? { kd: kds[0] } : {})
+          };
+        } else if (pcts.length === 2) {
+          mapStats[mapId] = { def: `${pcts[0].toFixed(1)}%`, atk: `${pcts[1].toFixed(1)}%` };
+        } else if (pcts.length === 1) {
+          mapStats[mapId] = { def: `${pcts[0].toFixed(1)}%`, atk: `${pcts[0].toFixed(1)}%` };
         }
       }
     }
@@ -317,7 +340,7 @@ window.R6TrackerImporter = (() => {
 
   function buildBookmarkletHref(targetOrigin) {
     const dest = targetOrigin && targetOrigin.startsWith('http') ? targetOrigin : 'https://r6.mmage.fr';
-    const script = `(function(){try{var t=document.body.innerText||'';var h=document.querySelector('h1');var u=h?h.innerText.trim():'';var b=btoa(unescape(encodeURIComponent(JSON.stringify({name:u,raw:t.slice(0,12000)})))).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');window.open('${dest}/#import='+b,'_blank');}catch(e){alert('Copie la page avec Ctrl+A puis Ctrl+C et colle-la sur ${dest}');}})();`;
+    const script = `(function(){try{if(!location.hostname.includes('tracker.network')){alert('Ouvre d\\'abord ta page R6 Tracker (Operateurs ou Maps).');return;}var act=[].slice.call(document.querySelectorAll('button.v3-button--primary')).map(function(b){return (b.innerText||'').trim().toLowerCase();});if(act.indexOf('ranked')===-1||act.indexOf('all seasons')===-1||/season=\\d+/i.test(location.search)){if(confirm('R6 Tactical importe uniquement tes stats Classe (Toutes saisons). Basculer vers Classe + Toutes saisons maintenant ?')){location.href=location.origin+location.pathname+'?playlist=ranked';}return;}var h=document.querySelector('h1');var u=h?h.innerText.trim().replace(/^@/,''):'';var tbl=document.querySelector('table');if(!tbl){var b0=btoa(unescape(encodeURIComponent(JSON.stringify({name:u,raw:document.body.innerText.slice(0,14000)})))).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');window.open('${dest}/#import='+b0,'_blank');return;}var ths=[].slice.call(tbl.querySelectorAll('thead th')).map(function(c){return (c.innerText||'').trim().toLowerCase();});var ops={},maps={},isMap=ths.some(function(x){return x==='map'||x.includes('atk win');});var rows=[].slice.call(tbl.querySelectorAll('tbody tr'));var idx=function(k){return ths.findIndex(function(x){return x.includes(k);});};var iName=0,iRds=idx('round'),iMat=idx('match'),iWr=ths.findIndex(function(x){return x==='win %'||x==='win%';}),iKd=idx('k/d'),iHs=idx('hs'),iAtk=idx('atk'),iDef=idx('def');rows.forEach(function(tr,ri){var tds=[].slice.call(tr.querySelectorAll('td')).map(function(td){return (td.innerText||'').trim();});var nm=(tds[iName]||'').split(/\\n/)[0].trim();if(!nm)return;var num=function(ix){if(ix<0||!tds[ix])return null;var v=parseFloat(tds[ix].replace(/[^0-9.\\-]/g,''));return isNaN(v)?null:v;};if(isMap){var wr=num(iWr),atk=num(iAtk),def=num(iDef),mt=num(iMat),kd=num(iKd);maps[nm]={def:(def!=null?def.toFixed(1):(wr!=null?wr.toFixed(1):''))+'%',atk:(atk!=null?atk.toFixed(1):(wr!=null?wr.toFixed(1):''))+'%',wr:wr!=null?wr.toFixed(1)+'%':'',matches:mt,kd:kd};}else{ops[nm]={affinity:ri<10?'main':'comfort',rounds:num(iRds),wr:num(iWr),kd:num(iKd),hs:num(iHs),note:num(iRds)?'Ranked ('+num(iRds)+' rds)':'Ranked (Toutes saisons)'};}});var payload={name:u,playlist:'Ranked (Toutes saisons)',ops:ops,mapStats:maps};var tok=btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');window.open('${dest}/#import='+tok,'_blank');}catch(e){alert('Copie la page avec Ctrl+A puis Ctrl+C et colle-la sur ${dest}');}})();`;
     return `javascript:${script}`;
   }
 

@@ -50,9 +50,24 @@ window.R6_GADGETS = [
 
 window.R6_MAPS = [
   {
+    id: 'oregon',
+    name: 'Oregon',
+    hasGuide: true,
+    calibrated: true,
+    rankedPool: true,
+    fallbackMeta: { topSiteName: '1er étage · Kids / Dorms', atk: ['ace', 'hibana', 'dokkaebi', 'nomad'], def: ['kaid', 'azami', 'smoke', 'mira'] },
+    floors: [
+      { id: 'b1', short: '-1', label: 'Sous-sol', img: 'assets/map2d/oregon-b1.jpg', focusBounds: { x: 650, y: 50, w: 720, h: 770 } },
+      { id: '1f', short: '0', label: 'Rez-de-chaussée', img: 'assets/map2d/oregon-1f.jpg', focusBounds: { x: 245, y: 55, w: 1080, h: 770 } },
+      { id: '2f', short: '1', label: '1er étage', img: 'assets/map2d/oregon-2f.jpg', focusBounds: { x: 245, y: 55, w: 1080, h: 770 } },
+      { id: '3f', short: '2', label: 'Tour / Toit', img: 'assets/map2d/oregon-3f.jpg', focusBounds: { x: 245, y: 55, w: 1080, h: 770 } }
+    ]
+  },
+  {
     id: 'bank',
     name: 'Bank',
     hasGuide: true,
+    calibrated: false,
     rankedPool: true,
     fallbackMeta: { topSiteName: 'Sous-sol · Lockers / CCTV', atk: ['thermite', 'thatcher', 'hibana', 'osa'], def: ['kaid', 'mira', 'azami', 'smoke'] },
     floors: [
@@ -63,23 +78,10 @@ window.R6_MAPS = [
     ]
   },
   {
-    id: 'oregon',
-    name: 'Oregon',
-    hasGuide: true,
-    rankedPool: true,
-    fallbackMeta: { topSiteName: '1er étage · Dortoirs / Enfants', atk: ['hibana', 'thermite', 'osa', 'nomad'], def: ['mira', 'mute', 'kaid', 'azami'] },
-    floors: [
-      { id: 'b1', short: '-1', label: 'Sous-sol', img: 'assets/map2d/oregon-1.jpg', focusBounds: { x: 242, y: 214, w: 776, h: 466 } },
-      { id: '1f', short: '0', label: 'Rez-de-chaussée', img: 'assets/map2d/oregon-2.jpg', focusBounds: { x: 242, y: 212, w: 794, h: 478 } },
-      { id: '2f', short: '1', label: '1er étage', img: 'assets/map2d/oregon-3.jpg', focusBounds: { x: 242, y: 210, w: 808, h: 476 } },
-      { id: '3f', short: '2', label: 'Tour / 2ème', img: 'assets/map2d/oregon-4.jpg', focusBounds: { x: 240, y: 180, w: 840, h: 520 } },
-      { id: 'roof', short: '3', label: 'Toit', img: 'assets/map2d/oregon-5.jpg', focusBounds: { x: 220, y: 160, w: 860, h: 560 } }
-    ]
-  },
-  {
     id: 'clubhouse',
     name: 'Clubhouse',
     hasGuide: true,
+    calibrated: false,
     rankedPool: true,
     fallbackMeta: { topSiteName: '1er étage · CCTV / Cash Room', atk: ['hibana', 'ace', 'maverick', 'thatcher'], def: ['kaid', 'bandit', 'aruni', 'azami'] },
     floors: [
@@ -93,6 +95,7 @@ window.R6_MAPS = [
     id: 'chalet',
     name: 'Chalet',
     hasGuide: true,
+    calibrated: false,
     rankedPool: true,
     fallbackMeta: { topSiteName: '1er étage · Bureau / Suite', atk: ['thermite', 'ace', 'thatcher', 'buck'], def: ['bandit', 'kaid', 'azami', 'mute'] },
     floors: [
@@ -106,6 +109,7 @@ window.R6_MAPS = [
     id: 'border',
     name: 'Border',
     hasGuide: true,
+    calibrated: false,
     rankedPool: true,
     fallbackMeta: { topSiteName: '1er étage · Armurerie / Archives', atk: ['thermite', 'osa', 'nomad', 'thatcher'], def: ['bandit', 'azami', 'mute', 'valkyrie'] },
     floors: [
@@ -118,6 +122,7 @@ window.R6_MAPS = [
     id: 'consulate',
     name: 'Consulate',
     hasGuide: true,
+    calibrated: false,
     rankedPool: true,
     fallbackMeta: { topSiteName: '1er étage · Bureau Consul / Réunion', atk: ['thermite', 'osa', 'thatcher', 'ace'], def: ['kaid', 'bandit', 'mira', 'azami'] },
     floors: [
@@ -128,11 +133,12 @@ window.R6_MAPS = [
     ]
   },
 
-  // ==================== 8 MAPS CALIBRÉES SUPPLÉMENTAIRES ====================
+  // ==================== 8 MAPS DU POOL RANKED ====================
   {
     id: 'villa',
     name: 'Villa',
     hasGuide: true,
+    calibrated: false,
     rankedPool: true,
     fallbackMeta: { topSiteName: '1er étage · Aviator / Games', atk: ['hibana', 'osa', 'nomad', 'buck'], def: ['mira', 'azami', 'mute', 'valkyrie'] },
     floors: [
@@ -146,6 +152,7 @@ window.R6_MAPS = [
     id: 'kafe',
     name: 'Kafe Dostoyevsky',
     hasGuide: true,
+    calibrated: false,
     rankedPool: true,
     fallbackMeta: { topSiteName: '2ème étage · Bar / Cocktail', atk: ['hibana', 'osa', 'capitao', 'ace'], def: ['azami', 'aruni', 'kaid', 'smoke'] },
     floors: [
@@ -159,6 +166,7 @@ window.R6_MAPS = [
     id: 'kanal',
     name: 'Kanal',
     hasGuide: true,
+    calibrated: false,
     rankedPool: true,
     fallbackMeta: { topSiteName: '2ème étage · Serveurs / Radar', atk: ['thatcher', 'thermite', 'osa', 'ace'], def: ['kaid', 'bandit', 'mute', 'azami'] },
     floors: [
@@ -173,6 +181,7 @@ window.R6_MAPS = [
     id: 'coastline',
     name: 'Coastline',
     hasGuide: true,
+    calibrated: false,
     rankedPool: true,
     fallbackMeta: { topSiteName: '1er étage · Hookah / Billard', atk: ['osa', 'nomad', 'capitao', 'buck'], def: ['mute', 'thunderbird', 'castle', 'smoke'] },
     floors: [
@@ -185,6 +194,7 @@ window.R6_MAPS = [
     id: 'labs',
     name: 'Nighthaven Labs',
     hasGuide: true,
+    calibrated: false,
     rankedPool: true,
     fallbackMeta: { topSiteName: 'Sous-sol · Tank / Assembly', atk: ['ace', 'thatcher', 'osa', 'hibana'], def: ['kaid', 'aruni', 'thunderbird', 'azami'] },
     floors: [
@@ -198,6 +208,7 @@ window.R6_MAPS = [
     id: 'outback',
     name: 'Outback',
     hasGuide: true,
+    calibrated: false,
     rankedPool: true,
     fallbackMeta: { topSiteName: '1er étage · Buanderie / Games', atk: ['ace', 'thatcher', 'nomad', 'osa'], def: ['kaid', 'azami', 'thunderbird', 'mute'] },
     floors: [
@@ -210,7 +221,8 @@ window.R6_MAPS = [
     id: 'fortress',
     name: 'Fortress',
     hasGuide: true,
-    rankedPool: false,
+    calibrated: false,
+    rankedPool: true,
     fallbackMeta: { topSiteName: '1er étage · Dortoirs / Briefing', atk: ['nomad', 'ace', 'osa', 'buck'], def: ['doc', 'kaid', 'castle', 'mute'] },
     floors: [
       { id: '1f', short: '0', label: 'Rez-de-chaussée', img: 'assets/map2d/fortress-1.jpg', focusBounds: { x: 842, y: 386, w: 204, h: 206 } },
@@ -222,6 +234,7 @@ window.R6_MAPS = [
     id: 'lair',
     name: 'Lair',
     hasGuide: true,
+    calibrated: false,
     rankedPool: true,
     fallbackMeta: { topSiteName: 'Sous-sol · Lab / Lab Support', atk: ['nomad', 'ace', 'osa', 'hibana'], def: ['mute', 'doc', 'azami', 'kaid'] },
     floors: [

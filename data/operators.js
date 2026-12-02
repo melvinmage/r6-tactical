@@ -37,6 +37,8 @@ window.R6_OPERATORS = [
   { id: 'oryx', name: 'Oryx', side: 'def', roles: ['roamer'], icon: null, color: '#f87171', shortTip: 'Monte les trappes pour flank rapidement et contre les boucliers.' },
   { id: 'skopos', name: 'Skopós', side: 'def', roles: ['roamer', 'anchor', 'intel'], icon: null, color: '#38bdf8', shortTip: 'Double coque V10 pour tenir site et roam simultanément.' },
   { id: 'sentry', name: 'Sentry', side: 'def', roles: ['flex', 'denial'], icon: null, color: '#94a3b8', shortTip: 'Polyvalent avec double utilitaire défensif (C4, bouclier, prox).' },
+  { id: 'denari', name: 'Denari', side: 'def', roles: ['denial', 'trap', 'anchor'], icon: null, color: '#fbbf24', shortTip: 'Contrôle de zone défensif pour ralentir le push sur site.' },
+  { id: 'noor', name: 'Noor', side: 'def', roles: ['intel', 'anchor', 'flex'], icon: null, color: '#38bdf8', shortTip: 'Prise d’info et tenue d’angles stratégiques sur site.' },
 
   // ==================== ATTAQUE ====================
   { id: 'thermite', name: 'Thermite', side: 'atk', roles: ['hard_breach'], icon: 'assets/gadget/HardBreach.webp', color: '#fb923c', shortTip: 'Ouvre les grands murs extérieurs en un coup.' },
@@ -76,7 +78,8 @@ window.R6_OPERATORS = [
   { id: 'amaru', name: 'Amaru', side: 'atk', roles: ['entry'], icon: null, color: '#34d399', shortTip: 'Grappin Garra pour entrer instantanément par fenêtre ou trappe.' },
   { id: 'sens', name: 'Sens', side: 'atk', roles: ['support', 'plant'], icon: null, color: '#38bdf8', shortTip: 'Mur holographique R.O.U. pour couper les lignes et planter.' },
   { id: 'striker', name: 'Striker', side: 'atk', roles: ['hard_breach', 'anti_gadget', 'flex'], icon: null, color: '#94a3b8', shortTip: 'Combo EMP + Hard Breach autonome pour ouvrir un mur seul.' },
-  { id: 'rauora', name: 'Rauora', side: 'atk', roles: ['plant', 'support'], icon: null, color: '#38bdf8', shortTip: 'Panneaux D.O.M. sur portes pour sécuriser le contrôle après plant.' }
+  { id: 'rauora', name: 'Rauora', side: 'atk', roles: ['plant', 'support'], icon: null, color: '#38bdf8', shortTip: 'Panneaux D.O.M. sur portes pour sécuriser le contrôle après plant.' },
+  { id: 'solidsnake', name: 'Solid Snake', side: 'atk', roles: ['intel', 'flank_watch', 'flex'], icon: null, color: '#38bdf8', shortTip: 'Infiltration furtive, prise d’info et surveillance des flanks.' }
 ];
 
 window.R6_DEFAULT_PROFILES = [
@@ -136,10 +139,19 @@ window.R6_DEFAULT_PROFILES = [
 
 window.R6Recommender = (() => {
   const opMap = {};
-  window.R6_OPERATORS.forEach(op => { opMap[op.id] = op; });
+  window.R6_OPERATORS.forEach(op => {
+    op.icon = `assets/operators/${op.id}.png`;
+    opMap[op.id] = op;
+  });
 
   function getOp(id) {
     return opMap[id] || null;
+  }
+
+  function getOpIcon(opOrId) {
+    const id = typeof opOrId === 'string' ? opOrId : (opOrId && opOrId.id);
+    if (!id) return '';
+    return (opMap[id] && opMap[id].icon) || `assets/operators/${id}.png`;
   }
 
   function formatPlayerStats(pOp) {
@@ -281,6 +293,7 @@ window.R6Recommender = (() => {
 
   return {
     getOp,
+    getOpIcon,
     formatPlayerStats,
     recommendForSite,
     recommendForMap,

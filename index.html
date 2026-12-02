@@ -74,13 +74,13 @@
             Choisis ta map et ton bomb site en trois secondes. Visualise chaque renforcement, les callouts propres et ta composition d'équipe.
           </p>
           <div class="flex flex-wrap items-center gap-3 pt-1">
-            <button onclick="R6App.setView('game')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#f4f4f6] hover:bg-[#e4e4e7] text-[#07080a] text-sm font-bold whitespace-nowrap">
-              <span>Ouvrir le Board</span>
+            <button onclick="R6App.selectMap('oregon', 'kids-dorms')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#f4f4f6] hover:bg-[#e4e4e7] text-[#07080a] text-sm font-bold whitespace-nowrap">
+              <span>Ouvrir Oregon (Calibrée)</span>
               <i class="ph-bold ph-arrow-right text-sm" aria-hidden="true"></i>
             </button>
             <button onclick="R6App.openTrackerModal()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#121318] hover:bg-[#191b22] border border-white/[0.14] text-[#f4f4f6] text-sm font-semibold whitespace-nowrap">
               <i class="ph ph-download-simple text-base text-[#e84f26]" aria-hidden="true"></i>
-              <span>Importer R6 Tracker</span>
+              <span>Importer R6 Tracker (Classé)</span>
             </button>
           </div>
         </div>
@@ -88,17 +88,17 @@
         <!-- REAL HD MAP PREVIEW (NO FAKE UI DIVS, NO PILLS OVERLAYING IMAGE) -->
         <div class="lg:col-span-6 space-y-3">
           <div class="rounded-lg overflow-hidden border border-white/[0.12] bg-[#0d0e11]">
-            <img id="home-preview-img" src="assets/map/bank_b1.webp" alt="Aperçu tactique Bank Sous-sol" class="w-full aspect-video object-cover block" />
+            <img id="home-preview-img" src="assets/map2d/oregon-2f.jpg" alt="Aperçu tactique Oregon 1er étage vierge" class="w-full aspect-video object-cover block" />
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
             <div class="flex flex-wrap items-center gap-1.5" id="home-preview-tabs">
+              <button onclick="R6App.setHomePreview('oregon2f')" data-preview="oregon2f" class="px-3 py-1.5 rounded-lg border text-xs font-semibold">Oregon 2F (Kids)</button>
+              <button onclick="R6App.setHomePreview('oregonb1')" data-preview="oregonb1" class="px-3 py-1.5 rounded-lg border text-xs font-semibold">Oregon SS (Laundry)</button>
+              <button onclick="R6App.setHomePreview('oregon1f')" data-preview="oregon1f" class="px-3 py-1.5 rounded-lg border text-xs font-semibold">Oregon RDC</button>
               <button onclick="R6App.setHomePreview('bank')" data-preview="bank" class="px-3 py-1.5 rounded-lg border text-xs font-semibold">Bank</button>
-              <button onclick="R6App.setHomePreview('clubhouse')" data-preview="clubhouse" class="px-3 py-1.5 rounded-lg border text-xs font-semibold">Clubhouse</button>
-              <button onclick="R6App.setHomePreview('border')" data-preview="border" class="px-3 py-1.5 rounded-lg border text-xs font-semibold">Border</button>
-              <button onclick="R6App.setHomePreview('chalet')" data-preview="chalet" class="px-3 py-1.5 rounded-lg border text-xs font-semibold">Chalet</button>
             </div>
             <button id="home-preview-cta" onclick="R6App.openFeaturedMap()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#e84f26] hover:bg-[#d6421b] text-white text-xs font-bold whitespace-nowrap">
-              <span id="home-preview-label">Ouvrir Bank #1</span>
+              <span id="home-preview-label">Ouvrir Oregon #1 (Kids)</span>
               <i class="ph-bold ph-arrow-up-right text-xs" aria-hidden="true"></i>
             </button>
           </div>
@@ -130,7 +130,7 @@
                 <h3 class="font-display text-xl font-bold uppercase text-[#f4f4f6]">Setups 10/10 sur plans nettoyés</h3>
               </div>
               <p class="text-sm text-zinc-400 leading-relaxed max-w-[55ch]">
-                Blueprints débarrassés des hachures rouges agressives. Chaque site Ranked affiche les 10 renforcements comptés, les rotations, les headholes, les trappes d'étage et les callouts clés.
+                Plans vierges sans hachurages rouges. Oregon est calibrée pixel par pixel avec 10/10 renforcements, Bombes A/B et callouts officiels. Les 13 autres maps Ranked arrivent une par une.
               </p>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-white/[0.07]">
@@ -158,8 +158,8 @@
               <div class="flex items-center gap-2.5 bg-[#121318] border border-white/[0.08] rounded-lg p-2.5">
                 <img src="assets/gadget/Defuser.webp" alt="Plant" class="w-7 h-7 object-contain" />
                 <div>
-                  <div class="font-mono text-sm font-bold text-emerald-400">56 Sites</div>
-                  <div class="text-[11px] text-zinc-400">Défense &amp; Attaque</div>
+                  <div class="font-mono text-sm font-bold text-emerald-400">78 Agents</div>
+                  <div class="text-[11px] text-zinc-400">Badges Ubisoft</div>
                 </div>
               </div>
             </div>
@@ -178,10 +178,10 @@
             </div>
             <div class="flex items-center justify-between gap-2 bg-[#0d0e11] border border-white/[0.08] rounded-lg p-3">
               <div class="flex items-center gap-2">
-                <img src="assets/gadget/HardBreach.webp" alt="Thermite" class="w-7 h-7 object-contain" />
-                <img src="assets/gadget/EMP.webp" alt="Thatcher" class="w-7 h-7 object-contain" />
-                <img src="assets/gadget/Azami.webp" alt="Azami" class="w-7 h-7 object-contain" />
-                <img src="assets/gadget/Smoke.webp" alt="Smoke" class="w-7 h-7 object-contain" />
+                <img src="assets/operators/thermite.png" alt="Thermite" class="w-7 h-7 object-contain" />
+                <img src="assets/operators/thatcher.png" alt="Thatcher" class="w-7 h-7 object-contain" />
+                <img src="assets/operators/azami.png" alt="Azami" class="w-7 h-7 object-contain" />
+                <img src="assets/operators/smoke.png" alt="Smoke" class="w-7 h-7 object-contain" />
               </div>
               <button onclick="R6App.setView('profiles')" class="text-xs font-semibold text-[#e84f26] hover:underline whitespace-nowrap">Gérer la squad</button>
             </div>
@@ -444,7 +444,7 @@
       <div class="flex items-start justify-between gap-3 border-b border-white/[0.09] pb-3">
         <div>
           <h2 class="font-display text-xl font-extrabold uppercase text-[#f4f4f6]">Importer un profil R6 Tracker</h2>
-          <p class="text-xs text-zinc-400 mt-0.5">Récupère automatiquement les K/D, Win%, HS% et Mains d'un joueur sans aucune API payante.</p>
+          <p class="text-xs text-zinc-400 mt-0.5">Mode forcé : <span class="text-[#e84f26] font-semibold">Classé uniquement · Toutes saisons</span> <code class="font-mono text-[11px] text-zinc-300">?playlist=ranked</code>.</p>
         </div>
         <button onclick="R6App.closeTrackerModal()" aria-label="Fermer le modal" class="p-1.5 rounded-lg bg-[#121318] hover:bg-zinc-800 border border-white/[0.1] text-zinc-400 hover:text-white">
           <i class="ph ph-x text-sm" aria-hidden="true"></i>
@@ -476,11 +476,11 @@
         <div class="flex flex-wrap gap-2">
           <a id="tr-link-ops" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#e84f26] hover:bg-[#d6421b] text-white text-xs font-bold">
             <i class="ph-bold ph-arrow-square-out text-xs" aria-hidden="true"></i>
-            <span>Ouvrir R6 Tracker (Opérateurs)</span>
+            <span>Opérateurs Classé (Toutes saisons)</span>
           </a>
           <a id="tr-link-maps" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0d0e11] hover:bg-zinc-800 border border-white/[0.12] text-zinc-200 text-xs font-semibold">
             <i class="ph ph-arrow-square-out text-xs" aria-hidden="true"></i>
-            <span>Ouvrir onglet Maps</span>
+            <span>Maps Classé (ATK% / DEF%)</span>
           </a>
           <a id="tr-link-statscc" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0d0e11] hover:bg-zinc-800 border border-white/[0.12] text-zinc-200 text-xs font-semibold">
             <i class="ph ph-arrow-square-out text-xs" aria-hidden="true"></i>

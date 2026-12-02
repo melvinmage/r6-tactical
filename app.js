@@ -18,20 +18,20 @@
   };
 
   const HOME_PREVIEWS = {
-    bank: { img: 'assets/map/bank_b1.webp', alt: 'Bank Sous-sol Lockers / CCTV', label: 'Ouvrir Bank #1', mapId: 'bank', siteId: 'lockers-cctv' },
-    clubhouse: { img: 'assets/map/club_2f.webp', alt: 'Clubhouse 1er étage CCTV / Cash', label: 'Ouvrir Clubhouse #1', mapId: 'clubhouse', siteId: 'cctv-cash' },
-    border: { img: 'assets/map/border_2f.webp', alt: 'Border 1er étage Armory / Archives', label: 'Ouvrir Border #1', mapId: 'border', siteId: 'armory-archives' },
-    chalet: { img: 'assets/map/chalet_2f.webp', alt: 'Chalet 1er étage Office / Master', label: 'Ouvrir Chalet #1', mapId: 'chalet', siteId: 'office-master' }
+    oregon2f: { img: 'assets/map2d/oregon-2f.jpg', alt: 'Oregon 1er étage Kids / Dorms vierge', label: 'Ouvrir Oregon #1 (Kids)', mapId: 'oregon', siteId: 'kids-dorms' },
+    oregonb1: { img: 'assets/map2d/oregon-b1.jpg', alt: 'Oregon Sous-sol Laundry / Supply vierge', label: 'Ouvrir Oregon #2 (Laundry)', mapId: 'oregon', siteId: 'laundry-supply' },
+    oregon1f: { img: 'assets/map2d/oregon-1f.jpg', alt: 'Oregon RDC Kitchen / Dining vierge', label: 'Ouvrir Oregon #3 (Kitchen)', mapId: 'oregon', siteId: 'kitchen-dining' },
+    bank: { img: 'assets/map/bank_b1.webp', alt: 'Bank Sous-sol vue tactique', label: 'Voir Bank (À calibrer)', mapId: 'bank', siteId: 'lockers-cctv' }
   };
 
-  const SPOTLIGHT_MAP_IDS = ['bank', 'oregon', 'clubhouse', 'chalet', 'border', 'consulate'];
+  const SPOTLIGHT_MAP_IDS = ['oregon', 'bank', 'clubhouse', 'chalet', 'border', 'consulate'];
 
   const state = {
     view: 'home', // home | game | maps | profiles
-    homePreviewId: 'bank',
-    mapId: 'bank',
+    homePreviewId: 'oregon2f',
+    mapId: 'oregon',
     siteId: null,
-    floorId: 'b1',
+    floorId: '2f',
     side: 'def', // def | atk
     mode: 'guide', // guide | draw
     panelTab: 'guide', // guide | agents | notes
@@ -510,7 +510,7 @@
   }
 
   function openFeaturedMap() {
-    const p = HOME_PREVIEWS[state.homePreviewId] || HOME_PREVIEWS.bank;
+    const p = HOME_PREVIEWS[state.homePreviewId] || HOME_PREVIEWS.oregon2f;
     selectMap(p.mapId, p.siteId);
   }
 
@@ -518,60 +518,69 @@
     setHomePreview(state.homePreviewId);
     const prof = getActiveProfile();
 
-    // Quick 14 map pills
+    // Quick 14 Ranked map pills
     const q = (document.getElementById('home-map-search')?.value || '').trim().toLowerCase();
     const quickEl = document.getElementById('home-quick-maps');
     if (quickEl) {
-      const filtered = window.R6_MAPS.filter(m => !q || m.name.toLowerCase().includes(q));
+      const filtered = window.R6_MAPS.filter(m => m.rankedPool && (!q || m.name.toLowerCase().includes(q)));
       quickEl.innerHTML = filtered.map(m => {
         const ms = prof && prof.mapStats && prof.mapStats[m.id];
         return `
           <button onclick="R6App.selectMap('${esc(m.id)}')"
-            class="px-3 py-2 rounded-lg bg-[#0d0e11] hover:bg-[#151720] border border-white/[0.09] hover:border-[#e84f26]/60 text-left flex items-center justify-between gap-2">
+            class="px-3 py-2 rounded-lg bg-[#0d0e11] hover:bg-[#151720] border ${m.calibrated ? 'border-emerald-500/40' : 'border-white/[0.09]'} hover:border-[#e84f26]/60 text-left flex items-center justify-between gap-2">
             <span class="font-display text-sm font-bold uppercase text-[#f4f4f6] truncate">${esc(m.name)}</span>
-            ${ms && ms.def
-              ? `<span class="font-mono text-[10px] text-emerald-400 shrink-0">${esc(ms.def)}</span>`
-              : `<i class="ph ph-caret-right text-[11px] text-zinc-500 shrink-0" aria-hidden="true"></i>`}
+            ${m.calibrated
+              ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-mono text-[9px] font-bold shrink-0">OK</span>`
+              : (ms && ms.def
+                ? `<span class="font-mono text-[10px] text-zinc-400 shrink-0">${esc(ms.def)}</span>`
+                : `<span class="font-mono text-[9px] text-zinc-500 shrink-0">WIP</span>`)}
           </button>
         `;
       }).join('');
     }
 
-    // Spotlight 6 priority maps
+    // Spotlight 6 priority Ranked maps
     const spotEl = document.getElementById('home-spotlight');
     if (spotEl) {
       const spotMaps = SPOTLIGHT_MAP_IDS.map(id => window.R6_MAPS.find(m => m.id === id)).filter(Boolean);
       spotEl.innerHTML = spotMaps.map(m => {
         const setup = getSetup(m.id);
-        const s1 = setup && setup.sites[0];
-        const s2 = setup && setup.sites[1];
+        const sites = (setup && setup.sites) || [];
         const topDef = window.R6Recommender.recommendForMap(prof, m, 'def').slice(0, 3);
+        const previewImg = m.id === 'oregon' ? 'assets/map2d/oregon-2f.jpg' : m.floors[0].img;
         return `
-          <div class="rounded-lg border border-white/[0.09] bg-[#0d0e11] overflow-hidden flex flex-col">
-            <div class="h-32 w-full bg-[#121318] overflow-hidden">
-              <img src="${esc(m.floors[0].img)}" alt="${esc(m.name)}" class="w-full h-full object-cover" />
+          <div class="rounded-lg border ${m.calibrated ? 'border-emerald-500/40' : 'border-white/[0.09]'} bg-[#0d0e11] overflow-hidden flex flex-col">
+            <div class="h-32 w-full bg-[#121318] overflow-hidden relative">
+              <img src="${esc(previewImg)}" alt="${esc(m.name)}" class="w-full h-full object-cover" />
+              <span class="absolute top-2 right-2 px-2 py-0.5 rounded font-mono text-[10px] font-bold ${m.calibrated ? 'bg-emerald-500/90 text-[#07080a]' : 'bg-[#07080a]/85 text-zinc-300 border border-white/15'}">
+                ${m.calibrated ? 'Calibrée · Vérifiée' : 'À calibrer'}
+              </span>
             </div>
             <div class="p-4 space-y-3 flex-1 flex flex-col justify-between">
               <div class="flex items-center justify-between gap-2">
                 <h3 class="font-display text-xl font-extrabold uppercase text-[#f4f4f6]">${esc(m.name)}</h3>
                 <span class="font-mono text-[11px] text-zinc-400">${m.floors.length} étages</span>
               </div>
-              <div class="space-y-1.5">
-                ${s1 ? `
-                  <button onclick="R6App.selectMap('${esc(m.id)}', '${esc(s1.id)}')" class="w-full px-2.5 py-1.5 rounded-lg bg-[#121318] hover:bg-[#1a1d26] border border-white/[0.09] text-left flex items-center justify-between gap-2 text-xs">
-                    <span class="font-semibold text-[#f4f4f6] truncate">#1 ${esc(s1.shortName)}</span>
-                    <span class="font-mono text-[10px] text-[#e84f26] shrink-0">Tier ${esc(s1.tier)}</span>
-                  </button>
-                ` : ''}
-                ${s2 ? `
-                  <button onclick="R6App.selectMap('${esc(m.id)}', '${esc(s2.id)}')" class="w-full px-2.5 py-1.5 rounded-lg bg-[#121318] hover:bg-[#1a1d26] border border-white/[0.09] text-left flex items-center justify-between gap-2 text-xs">
-                    <span class="text-zinc-300 truncate">#2 ${esc(s2.shortName)}</span>
-                    <span class="font-mono text-[10px] text-zinc-400 shrink-0">Tier ${esc(s2.tier)}</span>
-                  </button>
-                ` : ''}
-              </div>
-              <div class="pt-2 border-t border-white/[0.07] flex items-center justify-between text-[11px] text-zinc-400">
-                <span>Top DEF : ${topDef.map(r => esc(r.op.name)).join(', ')}</span>
+              ${m.calibrated ? `
+                <div class="grid grid-cols-2 gap-1.5">
+                  ${sites.slice(0, 4).map(s => `
+                    <button onclick="R6App.selectMap('${esc(m.id)}', '${esc(s.id)}')" class="px-2 py-1.5 rounded-lg bg-[#121318] hover:bg-[#1a1d26] border border-white/[0.09] text-left flex items-center justify-between gap-1.5 text-[11px]">
+                      <span class="font-semibold text-[#f4f4f6] truncate">#${s.rank} ${esc(s.shortName)}</span>
+                      <span class="font-mono text-[10px] text-[#e84f26] shrink-0">${esc(s.tier)}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              ` : `
+                <button onclick="R6App.selectMap('${esc(m.id)}')" class="w-full px-3 py-2 rounded-lg bg-[#121318] hover:bg-[#1a1d26] border border-white/[0.09] text-left flex items-center justify-between gap-2 text-xs text-zinc-300">
+                  <span>Top Agents &amp; Dessin libre</span>
+                  <i class="ph ph-arrow-right text-xs text-zinc-500" aria-hidden="true"></i>
+                </button>
+              `}
+              <div class="pt-2 border-t border-white/[0.07] flex items-center justify-between gap-2 text-[11px] text-zinc-400">
+                <span class="shrink-0">Top DEF :</span>
+                <div class="flex items-center gap-1.5 min-w-0 truncate">
+                  ${topDef.map(r => `<span class="inline-flex items-center gap-1 text-zinc-200 font-medium">${renderOpAvatar(r.op, 'w-4 h-4')}<span class="truncate">${esc(r.op.name)}</span></span>`).join('')}
+                </div>
               </div>
             </div>
           </div>
@@ -582,6 +591,7 @@
 
   // ==================== PRESET ITEM SELECTION ====================
   function getActiveSetupItems() {
+    if (!getMap().calibrated) return [];
     const site = getSite();
     if (!site) return [];
     const sd = site[state.side === 'def' ? 'defense' : 'attack'];
@@ -777,7 +787,9 @@
       if (ms && (ms.def || ms.atk)) {
         wrPill.innerHTML = `<span class="text-emerald-400">DEF ${esc(ms.def || '-')}</span><span class="text-zinc-600">|</span><span class="text-amber-400">ATK ${esc(ms.atk || '-')}</span>`;
       } else {
-        wrPill.innerHTML = `<span class="text-zinc-300">Setup Calibré</span>`;
+        wrPill.innerHTML = m.calibrated
+          ? `<span class="text-emerald-400">Calibrée · Vérifiée</span>`
+          : `<span class="text-zinc-400">À calibrer</span>`;
       }
     }
 
@@ -808,12 +820,16 @@
     }
 
     const countsBadge = document.getElementById('site-counts-badge');
-    if (countsBadge && site) {
-      const sc = getSiteSummaryCounts(site);
-      if (state.side === 'def' && sc) {
-        countsBadge.textContent = `${sc.renfos}/10 Renfos | ${sc.rotas} Rotas | ${sc.holes} Lignes | ${sc.hatches} Trappes`;
-      } else if (sc) {
-        countsBadge.textContent = `${sc.breaches} Brèches | ${sc.pushes} Axes Push | ${sc.gadgets} Util & Plant`;
+    if (countsBadge) {
+      if (!m.calibrated) {
+        countsBadge.textContent = 'Pool Ranked | À calibrer';
+      } else if (site) {
+        const sc = getSiteSummaryCounts(site);
+        if (state.side === 'def' && sc) {
+          countsBadge.textContent = `${sc.renfos}/10 Renfos | ${sc.rotas} Rotas | ${sc.holes} Lignes | ${sc.hatches} Trappes`;
+        } else if (sc) {
+          countsBadge.textContent = `${sc.breaches} Brèches | ${sc.pushes} Axes Push | ${sc.gadgets} Util & Plant`;
+        }
       }
     }
 
@@ -979,6 +995,10 @@
   function renderPresetShapes() {
     const group = document.getElementById('preset-shapes');
     if (!group) return;
+    if (!getMap().calibrated) {
+      group.innerHTML = '';
+      return;
+    }
     const site = getSite();
     const allItems = getActiveSetupItems().filter(it => it.floorId === state.floorId && isItemVisible(it));
 
@@ -1001,9 +1021,11 @@
     let calloutsSvg = '';
     if (state.presetLayers.callouts && floorCallouts.length > 0) {
       calloutsSvg = floorCallouts.map(c => {
-        const nearBomb = state.presetLayers.bombs && floorBombs.some(b => Math.hypot(b.x - c.x, b.y - c.y) < (isTiny ? 18 : 30));
+        const thresh = isTiny ? 18 : 30;
+        const nearBomb = state.presetLayers.bombs ? floorBombs.find(b => Math.hypot(b.x - c.x, b.y - c.y) < thresh) : null;
         const cx = c.x;
-        const cy = nearBomb ? c.y - (isTiny ? 11 : (isCompact ? 15 : 22)) : c.y;
+        const step = isTiny ? 11 : (isCompact ? 15 : 22);
+        const cy = nearBomb ? (c.y < nearBomb.y ? c.y - step : c.y + step) : c.y;
         const approxW = Math.max(24, c.label.length * callFont * 0.62 + (isTiny ? 6 : 12));
         const approxH = callFont + (isTiny ? 4 : 8);
         return `
@@ -1200,11 +1222,9 @@
   }
 
   function renderOpAvatar(op, sizeCls = 'w-9 h-9') {
-    if (op.icon) {
-      return `<div class="${sizeCls} rounded-lg bg-[#07080a] border border-white/15 flex items-center justify-center p-1 shrink-0"><img src="${esc(op.icon)}" alt="${esc(op.name)}" class="w-full h-full object-contain" /></div>`;
-    }
-    const initials = op.name.slice(0, 2).toUpperCase();
-    return `<div class="${sizeCls} rounded-lg border border-white/15 flex items-center justify-center font-display text-sm font-extrabold text-white shrink-0" style="background: linear-gradient(135deg, ${op.color}33, #121318); border-color:${op.color}66;">${esc(initials)}</div>`;
+    if (!op) return '';
+    const iconSrc = op.icon || `assets/operators/${op.id}.png`;
+    return `<div class="${sizeCls} rounded-lg bg-[#0d0e11] border border-white/15 flex items-center justify-center p-0.5 shrink-0 overflow-hidden"><img src="${esc(iconSrc)}" alt="${esc(op.name)}" class="op-badge-img w-full h-full object-contain" loading="lazy" /></div>`;
   }
 
   function renderPanelBody() {
@@ -1215,6 +1235,27 @@
     const prof = getActiveProfile();
 
     if (state.panelTab === 'guide') {
+      if (!map.calibrated) {
+        body.innerHTML = `
+          <div class="p-4 rounded-lg bg-[#121318] border border-white/[0.12] space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-display text-lg font-extrabold uppercase text-[#f4f4f6]">${esc(map.name)}</span>
+              <span class="px-2 py-0.5 rounded bg-zinc-800 border border-white/10 font-mono text-[10px] font-bold text-zinc-300">À calibrer</span>
+            </div>
+            <p class="text-xs text-zinc-300 leading-relaxed">
+              Map du pool Ranked en attente de calibration pixel par pixel. Pour tester la méthode complète (plans vierges, callouts officiels et 10/10 renfos vérifiés), ouvre <strong>Oregon</strong>.
+            </p>
+            <button onclick="R6App.selectMap('oregon', 'kids-dorms')" class="w-full py-2 px-3 rounded-lg bg-[#e84f26] hover:bg-[#d6421b] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5">
+              <span>Ouvrir Oregon (Calibrée)</span>
+              <i class="ph-bold ph-arrow-right text-xs" aria-hidden="true"></i>
+            </button>
+            <p class="text-[11px] text-zinc-400">
+              Les onglets <strong>Agents (Top 3)</strong> et le <strong>Mode Dessin libre</strong> restent 100% utilisables sur cette map.
+            </p>
+          </div>
+        `;
+        return;
+      }
       if (!site) {
         body.innerHTML = `<div class="p-4 rounded-lg bg-[#121318] border border-white/10 text-xs text-zinc-300">Aucun site sélectionné.</div>`;
         return;
@@ -1261,6 +1302,7 @@
         const fl = floorMap[it.floorId];
         const isOtherFloor = it.floorId !== state.floorId;
         const active = state.selectedItemId === it.id;
+        const linkedOp = it.opId && window.R6Recommender ? window.R6Recommender.getOp(it.opId) : null;
         return `
           <button onclick="R6App.selectPresetItem('${esc(it.id)}', true)"
             onmouseenter="R6App.hoverPresetItem('${esc(it.id)}')"
@@ -1272,6 +1314,7 @@
                 <div class="text-xs font-bold text-[#f4f4f6] leading-snug">${esc(it.title)}</div>
                 <div class="flex flex-wrap items-center gap-1.5">
                   ${kindPill(it.kind)}
+                  ${linkedOp ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#07080a] border border-white/15 text-[10px] font-semibold text-zinc-200">${renderOpAvatar(linkedOp, 'w-3.5 h-3.5')}${esc(linkedOp.name)}</span>` : ''}
                   <span class="px-1.5 py-0.5 rounded text-[10px] font-mono ${isOtherFloor ? 'bg-purple-500/20 text-purple-200 border border-purple-500/40' : 'bg-white/5 text-zinc-400'}">
                     ${isOtherFloor ? 'Voir sur ' : ''}${esc(fl ? fl.label : it.floorId)}
                   </span>
@@ -1497,11 +1540,12 @@
       const topSite = setup && setup.sites ? setup.sites[0] : null;
       const ms = prof && prof.mapStats && prof.mapStats[m.id];
       const top3 = window.R6Recommender.recommendForMap(prof, m, state.side).slice(0, 3);
+      const previewImg = m.id === 'oregon' ? 'assets/map2d/oregon-2f.jpg' : m.floors[0].img;
 
       return `
-        <div onclick="R6App.selectMap('${esc(m.id)}')" class="group cursor-pointer rounded-lg overflow-hidden bg-[#0d0e11] border border-white/[0.09] hover:border-[#e84f26]/70 flex flex-col">
+        <div onclick="R6App.selectMap('${esc(m.id)}')" class="group cursor-pointer rounded-lg overflow-hidden bg-[#0d0e11] border ${m.calibrated ? 'border-emerald-500/45' : 'border-white/[0.09]'} hover:border-[#e84f26]/70 flex flex-col">
           <div class="h-36 w-full relative overflow-hidden bg-[#121318]">
-            <img src="${esc(m.floors[0].img)}" alt="${esc(m.name)}" class="w-full h-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-300" />
+            <img src="${esc(previewImg)}" alt="${esc(m.name)}" class="w-full h-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-300" />
           </div>
 
           <div class="p-4 space-y-3 flex-1 flex flex-col justify-between">
@@ -1511,7 +1555,9 @@
                 <div class="text-xs text-zinc-400 mt-1">Top Site #1 : <span class="font-semibold text-zinc-200">${esc(topSite ? topSite.shortName : '-')}</span></div>
               </div>
               <div class="text-right shrink-0">
-                <span class="px-2 py-0.5 rounded bg-[#e84f26]/15 border border-[#e84f26]/40 text-[#e84f26] font-mono text-[10px] font-bold">4 Sites</span>
+                ${m.calibrated
+                  ? `<span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-mono text-[10px] font-bold">Calibrée · 4 Sites</span>`
+                  : `<span class="px-2 py-0.5 rounded bg-zinc-800 border border-white/10 text-zinc-300 font-mono text-[10px] font-bold">Pool Ranked · À calibrer</span>`}
                 ${ms && (ms.def || ms.atk) ? `<div class="font-mono text-[10px] text-emerald-400 mt-1">D ${esc(ms.def || '-')} | A ${esc(ms.atk || '-')}</div>` : ''}
               </div>
             </div>
@@ -1953,19 +1999,24 @@
     const prev = document.getElementById('tr-preview');
     if (!prev) return;
     if (!res || (res.summary.totalOps === 0 && res.summary.mapsCount === 0)) {
-      prev.innerHTML = `<span class="text-zinc-400">Aucun opérateur ou map détecté pour l'instant. Colle la page Opérateurs complète (Ctrl+A puis Ctrl+C) ou un export JSON.</span>`;
+      prev.innerHTML = `<span class="text-zinc-400">Aucun opérateur ou map détecté pour l'instant. Ouvre R6 Tracker en Classé (Toutes saisons), copie la page (Ctrl+A puis Ctrl+C) ou utilise le bookmarklet.</span>`;
       return;
     }
-    const opNames = Object.keys(res.ops || {}).slice(0, 8).map(id => {
+    const opCards = Object.entries(res.ops || {}).slice(0, 6).map(([id, st]) => {
       const op = window.R6Recommender.getOp(id);
-      return op ? op.name : id;
-    });
+      if (!op) return '';
+      return `<span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#121318] border border-white/10 text-[11px] text-zinc-200">${renderOpAvatar(op, 'w-4 h-4')}<span>${esc(op.name)}</span>${st.kd ? `<span class="font-mono text-[10px] text-emerald-400">${Number(st.kd).toFixed(2)}</span>` : ''}</span>`;
+    }).filter(Boolean).join('');
+    const mapCards = Object.entries(res.mapStats || {}).slice(0, 4).map(([id, ms]) => {
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#0d0e11] border border-white/10 font-mono text-[10px] text-zinc-300"><strong class="text-white uppercase">${esc(id)}</strong> D ${esc(ms.def || '-')} | A ${esc(ms.atk || '-')}</span>`;
+    }).join('');
     prev.innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-2 text-emerald-300 font-semibold">
         <span>Détecté : ${res.summary.totalOps} agents (${res.summary.atkCount} ATK, ${res.summary.defCount} DEF) et ${res.summary.mapsCount} maps</span>
         <span class="font-mono text-[10px] text-zinc-400">${esc(res.detectedSource)}</span>
       </div>
-      ${opNames.length ? `<div class="text-[11px] text-zinc-300 mt-1">Exemples : ${esc(opNames.join(', '))}${res.summary.totalOps > 8 ? '...' : ''}</div>` : ''}
+      ${opCards ? `<div class="flex flex-wrap gap-1.5 mt-2">${opCards}</div>` : ''}
+      ${mapCards ? `<div class="flex flex-wrap gap-1.5 mt-1.5">${mapCards}</div>` : ''}
     `;
   }
 

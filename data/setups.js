@@ -1261,16 +1261,140 @@ window.R6_SETUPS = {
         "id": "kids-dorms",
         "rank": 1,
         "tier": "S",
-        "name": "1er étage · Dortoirs / Chambre Enfants (Kids)",
-        "shortName": "Dortoirs / Kids",
+        "name": "1er étage · Kids / Dorms",
+        "shortName": "Kids / Dorms",
         "primaryFloorId": "2f",
-        "summary": "Site le plus populaire d’Oregon. La clé est de tenir Attic (grenier), faire une bonne rota entre Kids et Dorms, et renforcer les murs face aux fenêtres.",
-        "prepTip": "Renforce les murs face à Big Window (Dorms) et ceux d’Attic, puis ouvre la rota entre Kids et Dorms Main.",
-        "watchOut": "Ne renforce pas le mur entre Kids et Attic complètement : garde des headholes ou une ligne pour défendre Attic !",
+        "summary": "Le site #1 d’Oregon. Toute la défense repose sur le contrôle d’Attic (grenier) pour couper la pression depuis Big Tower et les fenêtres Ouest.",
+        "prepTip": "Renforce les 2 murs Attic face à Big Tower, les 2 murs Trophy/Low Attic, Master Corridor, Gaming/Walk-In, puis ouvre les rotas Kids/Dorms et Kids/Low Attic.",
+        "watchOut": "Ne ferme jamais complètement Kids <-> Attic et pense à ouvrir la trappe Attic pour éviter qu’un attaquant ne prenne le contrôle du grenier.",
+        "bombs": [
+          {
+            "label": "A",
+            "floorId": "2f",
+            "x": 772,
+            "y": 691
+          },
+          {
+            "label": "B",
+            "floorId": "2f",
+            "x": 864,
+            "y": 493
+          }
+        ],
+        "callouts": [
+          {
+            "label": "Kids",
+            "x": 783,
+            "y": 483,
+            "floorId": "2f"
+          },
+          {
+            "label": "Dorm",
+            "x": 800,
+            "y": 645,
+            "floorId": "2f"
+          },
+          {
+            "label": "Attic",
+            "x": 1053,
+            "y": 301,
+            "floorId": "2f"
+          },
+          {
+            "label": "Low Attic",
+            "x": 999,
+            "y": 461,
+            "floorId": "2f"
+          },
+          {
+            "label": "Trophy",
+            "x": 1064,
+            "y": 567,
+            "floorId": "2f"
+          },
+          {
+            "label": "Master",
+            "x": 1065,
+            "y": 674,
+            "floorId": "2f"
+          },
+          {
+            "label": "Walk In",
+            "x": 972,
+            "y": 743,
+            "floorId": "2f"
+          },
+          {
+            "label": "Gaming",
+            "x": 942,
+            "y": 675,
+            "floorId": "2f"
+          },
+          {
+            "label": "Middle",
+            "x": 949,
+            "y": 578,
+            "floorId": "2f"
+          },
+          {
+            "label": "White Stairs",
+            "x": 782,
+            "y": 736,
+            "floorId": "2f"
+          },
+          {
+            "label": "Armory",
+            "x": 1232,
+            "y": 654,
+            "floorId": "2f"
+          },
+          {
+            "label": "Armory Corridor",
+            "x": 1143,
+            "y": 600,
+            "floorId": "2f"
+          },
+          {
+            "label": "Armory Stairs",
+            "x": 1145,
+            "y": 742,
+            "floorId": "2f"
+          },
+          {
+            "label": "Balcony",
+            "x": 1041,
+            "y": 802,
+            "floorId": "2f"
+          },
+          {
+            "label": "Small Tower",
+            "x": 317,
+            "y": 589,
+            "floorId": "2f"
+          },
+          {
+            "label": "Office",
+            "x": 500,
+            "y": 560,
+            "floorId": "2f"
+          },
+          {
+            "label": "Dining Roof",
+            "x": 620,
+            "y": 589,
+            "floorId": "2f"
+          },
+          {
+            "label": "Tower Stairs",
+            "x": 1047,
+            "y": 101,
+            "floorId": "2f"
+          }
+        ],
         "defense": {
           "roleWeights": {
             "anchor": 28,
-            "anti_breach": 24,
+            "anti_utility": 24,
             "denial": 24,
             "intel": 18
           },
@@ -1279,726 +1403,938 @@ window.R6_SETUPS = {
               "id": "o_kd_1",
               "num": 1,
               "floorId": "2f",
-              "kind": "rota",
-              "x1": 665,
-              "y1": 534,
-              "x2": 706,
-              "y2": 534,
+              "kind": "renfo",
+              "x1": 1030,
+              "y1": 226,
+              "x2": 1098,
+              "y2": 226,
               "priority": "essentiel",
-              "title": "Rota Kids <-> Dorms Main",
-              "desc": "Rota accroupie entre les deux bombes pour tourner à couvert des fenêtres Big Window et Kids."
+              "count": 2,
+              "title": "Renfo mur Attic face à Big Tower",
+              "desc": "Double mur Nord d’Attic : bloque l’entrée directe depuis Tower Stairs vers le grenier."
             },
             {
               "id": "o_kd_2",
               "num": 2,
               "floorId": "2f",
               "kind": "renfo",
-              "count": 1,
-              "x1": 712,
-              "y1": 534,
-              "x2": 745,
-              "y2": 534,
+              "x1": 1023,
+              "y1": 508,
+              "x2": 1097,
+              "y2": 508,
               "priority": "essentiel",
-              "title": "Renfo 1x mur Kids <-> Dorms (droite)",
-              "desc": "Renforce le panneau de droite pour offrir un couvert solide au joueur qui tient Big Window / White."
+              "count": 2,
+              "title": "Renfo double mur Trophy / Low Attic",
+              "desc": "Protège Trophy et Master si les attaquants finissent par prendre le contrôle d’Attic."
             },
             {
               "id": "o_kd_3",
               "num": 3,
               "floorId": "2f",
               "kind": "renfo",
-              "count": 2,
-              "x1": 867,
-              "y1": 314,
-              "x2": 911,
-              "y2": 314,
+              "x1": 1127,
+              "y1": 627,
+              "x2": 1127,
+              "y2": 687,
               "priority": "essentiel",
-              "title": "Renfo 2x mur Attic <-> Small Tower",
-              "desc": "OBLIGATOIRE : empêche Thermite ou Ace d’ouvrir directement dans Attic depuis Small Tower."
+              "count": 2,
+              "title": "Renfo mur Master / Armory Corridor",
+              "desc": "Ferme les deux panneaux face à Armory Stairs pour empêcher le breach depuis Armory."
             },
             {
               "id": "o_kd_4",
               "num": 4,
               "floorId": "2f",
-              "kind": "headhole",
-              "x1": 785,
-              "y1": 448,
-              "x2": 785,
-              "y2": 474,
+              "kind": "renfo",
+              "x1": 943,
+              "y1": 717,
+              "x2": 1015,
+              "y2": 717,
               "priority": "essentiel",
-              "title": "Headholes Kids <-> Attic",
-              "desc": "Garde ce mur soft avec des headholes pour que le joueur d’Attic couvre la fenêtre de Kids."
+              "count": 2,
+              "title": "Renfo mur Gaming / Walk-In",
+              "desc": "Coupe les lignes depuis Balcony et la fenêtre Master vers Gaming et White Stairs."
             },
             {
               "id": "o_kd_5",
               "num": 5,
               "floorId": "2f",
               "kind": "renfo",
+              "x1": 703,
+              "y1": 563,
+              "x2": 746,
+              "y2": 563,
+              "priority": "essentiel",
               "count": 1,
-              "x1": 785,
-              "y1": 476,
-              "x2": 785,
-              "y2": 495,
-              "priority": "recommande",
-              "title": "Renfo 1x bas du mur Kids <-> Attic",
-              "desc": "Renforce le panneau près de la porte Attic pour bloquer le wallbang depuis la porte Armory."
+              "title": "Renfo panneau Ouest Kids / Dorms",
+              "desc": "Panneau gauche côté couloir : bloque la ligne directe depuis Big Window vers le fond de Kids."
             },
             {
               "id": "o_kd_6",
               "num": 6,
               "floorId": "2f",
               "kind": "renfo",
-              "count": 2,
-              "x1": 865,
-              "y1": 498,
-              "x2": 912,
-              "y2": 498,
+              "x1": 901,
+              "y1": 426,
+              "x2": 901,
+              "y2": 452,
               "priority": "essentiel",
-              "title": "Renfo 2x mur Armory <-> Trophy",
-              "desc": "Coupe la poussée depuis Trophy / Master Bedroom vers Attic."
+              "count": 1,
+              "title": "Renfo panneau Nord Kids / Low Attic",
+              "desc": "Coupe la ligne longue depuis Attic directement vers les lits de Kids."
             },
             {
               "id": "o_kd_7",
               "num": 7,
               "floorId": "2f",
-              "kind": "renfo",
-              "count": 2,
-              "x1": 770,
-              "y1": 592,
-              "x2": 770,
-              "y2": 632,
+              "kind": "rota",
+              "opId": "smoke",
+              "x1": 746,
+              "y1": 563,
+              "x2": 788,
+              "y2": 563,
               "priority": "essentiel",
-              "title": "Renfo 2x mur Dorms <-> Walk-in / White",
-              "desc": "Protège les anchors derrière les lits de Dorms contre les tirs depuis Master et White Stairs."
+              "title": "Rota principale Kids <-> Dorms",
+              "desc": "Rotation côté Est du mur séparant Kids (B) et Dorms (A), protégée de Big Window."
             },
             {
               "id": "o_kd_8",
               "num": 8,
               "floorId": "2f",
-              "kind": "renfo",
-              "count": 2,
-              "x1": 825,
-              "y1": 635,
-              "x2": 862,
-              "y2": 635,
+              "kind": "rota",
+              "opId": "mute",
+              "x1": 901,
+              "y1": 452,
+              "x2": 901,
+              "y2": 478,
               "priority": "essentiel",
-              "title": "Renfo 2x mur Walk-in <-> Master / White",
-              "desc": "Verrouille l’arrivée depuis White Stairs et Master Bedroom (total 10/10 renfos)."
+              "title": "Rota Kids <-> Low Attic",
+              "desc": "Permet de soutenir le joueur d’Attic et de lui laisser un repli vers Kids ou Middle."
             },
             {
               "id": "o_kd_9",
               "num": 9,
               "floorId": "2f",
               "kind": "headhole",
-              "x1": 945,
-              "y1": 545,
-              "x2": 945,
-              "y2": 595,
+              "x1": 879,
+              "y1": 677,
+              "x2": 879,
+              "y2": 713,
               "priority": "recommande",
-              "title": "Headholes Master <-> Games",
-              "desc": "Permet de contester la montée White Stairs / Games depuis Trophy et Master."
+              "title": "Headholes Gaming <-> Dorms",
+              "desc": "Ligne à hauteur de tête pour surveiller White Stairs et Bomb A depuis Gaming / Middle."
             },
             {
               "id": "o_kd_10",
               "num": 10,
               "floorId": "2f",
               "kind": "hatch",
-              "count": 0,
-              "x": 656,
-              "y": 492,
+              "x": 1028,
+              "y": 333,
               "priority": "recommande",
-              "title": "Trappe Kids (laisser soft)",
-              "desc": "NE PAS RENFORCER : casse-la en fin de round pour flanquer par Kitchen ou descendre vite."
+              "count": 0,
+              "title": "Ouvrir Trappe Attic (au pompe)",
+              "desc": "Garde une sortie rapide vers 1F Meeting et empêche les attaquants de tenir Attic en sécurité."
             },
             {
               "id": "o_kd_11",
               "num": 11,
               "floorId": "2f",
               "kind": "gadget",
-              "x": 835,
-              "y": 468,
-              "icon": "assets/gadget/Jager.webp",
+              "icon": "Shield",
+              "opId": "smoke",
+              "x": 1055,
+              "y": 375,
               "priority": "essentiel",
-              "title": "ADS Jäger / Wamai dans Attic",
-              "desc": "Protège le joueur Attic contre les grenades de Small Tower et Big Window."
+              "title": "Bouclier Smoke / Anchor dans Attic",
+              "desc": "Bouclier orienté Nord pour tenir Tower Wall et la porte Attic avec gaz toxiques."
             },
             {
               "id": "o_kd_12",
               "num": 12,
               "floorId": "2f",
               "kind": "gadget",
-              "x": 755,
-              "y": 505,
-              "icon": "assets/gadget/Azami.webp",
+              "icon": "Jager",
+              "opId": "jager",
+              "x": 1020,
+              "y": 390,
               "priority": "recommande",
-              "title": "Kiba sur lits Kids & White Stairs",
-              "desc": "Coupe la ligne des fenêtres et sécurise la rotation dans Kids."
+              "title": "ADS Jäger / Wamai pour Attic",
+              "desc": "Protège le bouclier Attic contre les grenades, Ash et flashes lancées depuis Tower."
             }
           ],
           "recommendedOps": [
             {
-              "opId": "mira",
-              "tier": "S",
-              "roleTag": "Anchor",
-              "reason": "Un miroir sur le mur d’Attic ou face à White Stairs verrouille tout l’étage.",
-              "mission": "Pose une Mira vers White Stairs / Trophy et tiens Dorms."
-            },
-            {
               "opId": "azami",
               "tier": "S",
-              "roleTag": "Cover",
-              "reason": "Kiba sur la fenêtre de Kids, Attic et les lits = cauchemar pour les attaquants.",
-              "mission": "Tiens Attic ou Kids avec tes Kiba."
+              "roleTag": "Zone / Pixel",
+              "reason": "Les barrières Kiba ferment les lignes de Big Window et renforcent le hold Attic/Middle.",
+              "mission": "Poser Kiba sur les angles Kids/Trophy et couper la ligne Trophy Window."
             },
             {
-              "opId": "mute",
+              "opId": "smoke",
               "tier": "S",
-              "roleTag": "Anti-Intel",
-              "reason": "Bloque les drones sur White Stairs et le mur Attic ↔ Small Tower.",
-              "mission": "Brouilleurs en haut des escaliers + mur Attic."
+              "roleTag": "Anchor / Pompe",
+              "reason": "Ouvre toutes les rotas (Kids, Attic, Gaming) et tient le bouclier Attic contre les executes.",
+              "mission": "Faire les rotas puis tenir Attic ou Middle jusqu’en fin de manche."
             },
             {
               "opId": "jager",
               "tier": "A",
-              "roleTag": "Anti-Grenade",
-              "reason": "Vital pour que le joueur dans Attic survive aux frags.",
-              "mission": "Pose 2 ADS dans Attic et 1 dans Kids."
-            },
-            {
-              "opId": "smoke",
-              "tier": "A",
-              "roleTag": "Denial",
-              "reason": "Pompe pour la rota Kids/Dorms + gaz pour stopper le plant fenêtre.",
-              "mission": "Joue sous les lits et gaz la fenêtre Kids."
-            }
-          ]
-        },
-        "attack": {
-          "roleWeights": {
-            "hard_breach": 26,
-            "support": 25,
-            "entry": 24,
-            "flank_watch": 22
-          },
-          "items": [
-            {
-              "id": "o_kd_a1",
-              "num": 1,
-              "floorId": "2f",
-              "kind": "breach",
-              "x1": 867,
-              "y1": 314,
-              "x2": 911,
-              "y2": 314,
-              "priority": "essentiel",
-              "title": "Ouvrir le mur Small Tower → Attic",
-              "desc": "Prends Small Tower et ouvre le mur d’Attic avec Ace/Thermite pour chasser le défenseur d’Attic."
-            },
-            {
-              "id": "o_kd_a2",
-              "num": 2,
-              "floorId": "2f",
-              "kind": "push",
-              "x1": 995,
-              "y1": 590,
-              "x2": 785,
-              "y2": 590,
-              "priority": "essentiel",
-              "title": "Prise de Master / Trophy → Games",
-              "desc": "Prends Master/Armory pour couper les rotations et pincer les anchors."
-            },
-            {
-              "id": "o_kd_a3",
-              "num": 3,
-              "floorId": "2f",
-              "kind": "gadget",
-              "x": 795,
-              "y": 640,
-              "icon": "assets/gadget/Nomad.webp",
-              "priority": "recommande",
-              "title": "Airjab White Stairs",
-              "desc": "Bloque les retours depuis le RDC par les escaliers blancs."
-            },
-            {
-              "id": "o_kd_a4",
-              "num": 4,
-              "floorId": "2f",
-              "kind": "plant",
-              "x": 675,
-              "y": 485,
-              "priority": "essentiel",
-              "title": "Plant rapide sous fenêtre Kids / Dorms",
-              "desc": "Avec Osa ou smoke depuis la fenêtre Big Window une fois Attic vidé."
-            }
-          ],
-          "recommendedOps": [
-            {
-              "opId": "osa",
-              "tier": "S",
-              "roleTag": "Window/Plant",
-              "reason": "Parfaite sur la fenêtre Kids/Dorms ou dans Attic pour prendre la ligne.",
-              "mission": "Pose ton bouclier devant l’entrée de Kids/Attic et plante."
-            },
-            {
-              "opId": "ace",
-              "tier": "S",
-              "roleTag": "Hard Breach",
-              "reason": "Ouvre le mur d’Attic à distance depuis Small Tower.",
-              "mission": "Ouvre Attic puis prends la ligne sur Kids."
-            },
-            {
-              "opId": "hibana",
-              "tier": "A",
-              "roleTag": "Breach/Ligne",
-              "reason": "Ouvre les murs de Trophy/Attic et garde une bonne cadence de tir.",
-              "mission": "Ouvre Attic ou les murs d’Armory."
-            },
-            {
-              "opId": "nomad",
-              "tier": "A",
-              "roleTag": "Anti-Flank",
-              "reason": "Empêche les flanqueurs de remonter par White Stairs ou Main.",
-              "mission": "Airjabs sur White Stairs et Armory."
-            },
-            {
-              "opId": "ying",
-              "tier": "A",
-              "roleTag": "Entry",
-              "reason": "Idéale pour flasher Kids/Dorms et sauter par la fenêtre.",
-              "mission": "Candela Attic + Kids et pousse."
-            }
-          ]
-        },
-        "bombs": [
-          {
-            "label": "A",
-            "x": 700,
-            "y": 482,
-            "floorId": "2f"
-          },
-          {
-            "label": "B",
-            "x": 690,
-            "y": 585,
-            "floorId": "2f"
-          }
-        ],
-        "callouts": [
-          {
-            "label": "Kids",
-            "x": 715,
-            "y": 488,
-            "floorId": "2f"
-          },
-          {
-            "label": "Dorms Main",
-            "x": 695,
-            "y": 585,
-            "floorId": "2f"
-          },
-          {
-            "label": "Big Window",
-            "x": 630,
-            "y": 575,
-            "floorId": "2f"
-          },
-          {
-            "label": "Attic",
-            "x": 842,
-            "y": 472,
-            "floorId": "2f"
-          },
-          {
-            "label": "Small Tower",
-            "x": 902,
-            "y": 262,
-            "floorId": "2f"
-          },
-          {
-            "label": "Armory",
-            "x": 888,
-            "y": 528,
-            "floorId": "2f"
-          },
-          {
-            "label": "Trophy",
-            "x": 892,
-            "y": 595,
-            "floorId": "2f"
-          },
-          {
-            "label": "Master Bed",
-            "x": 905,
-            "y": 640,
-            "floorId": "2f"
-          },
-          {
-            "label": "Games",
-            "x": 992,
-            "y": 585,
-            "floorId": "2f"
-          },
-          {
-            "label": "White Stairs",
-            "x": 945,
-            "y": 635,
-            "floorId": "2f"
-          }
-        ]
-      },
-      {
-        "id": "laundry-supply",
-        "rank": 2,
-        "tier": "S",
-        "name": "Sous-sol · Buanderie / Réserve (Laundry)",
-        "shortName": "Buanderie / Supply",
-        "primaryFloorId": "b1",
-        "summary": "Site mythique d’Oregon. Contrôle le couloir Construction/Bunker (Blue), renforce la trappe Meeting (1F) et tiens les escaliers Freezer.",
-        "prepTip": "Monte immédiatement au RDC pour renforcer la trappe Meeting Hall ! En bas, fais la rota Laundry ↔ Supply et tiens Construction.",
-        "watchOut": "Si les attaquants prennent Construction/Blue et ouvrent le mur Supply/Pillar, la défense s’effondre vite.",
-        "defense": {
-          "roleWeights": {
-            "anti_breach": 28,
-            "anchor": 26,
-            "denial": 24,
-            "intel": 16
-          },
-          "items": [
-            {
-              "id": "o_ls_1",
-              "num": 1,
-              "floorId": "b1",
-              "kind": "renfo",
-              "count": 2,
-              "x1": 883,
-              "y1": 346,
-              "x2": 917,
-              "y2": 346,
-              "priority": "essentiel",
-              "title": "Renfo 2x mur Laundry <-> Freezer Stairs",
-              "desc": "Bloque le push direct depuis Freezer Stairs vers les machines à laver."
-            },
-            {
-              "id": "o_ls_2",
-              "num": 2,
-              "floorId": "b1",
-              "kind": "renfo",
-              "count": 2,
-              "x1": 932,
-              "y1": 344,
-              "x2": 932,
-              "y2": 386,
-              "priority": "essentiel",
-              "title": "Renfo 2x mur Closet Laundry <-> Freezer",
-              "desc": "Évite que l’attaque prenne un angle sur la rota Laundry/Supply depuis Freezer."
-            },
-            {
-              "id": "o_ls_3",
-              "num": 3,
-              "floorId": "b1",
-              "kind": "rota",
-              "x1": 842,
-              "y1": 392,
-              "x2": 888,
-              "y2": 392,
-              "priority": "essentiel",
-              "title": "Rota Laundry <-> Supply",
-              "desc": "Rota centrale indispensable pour tourner entre les deux sites sans passer par le couloir."
-            },
-            {
-              "id": "o_ls_4",
-              "num": 4,
-              "floorId": "b1",
-              "kind": "renfo",
-              "count": 2,
-              "x1": 791,
-              "y1": 525,
-              "x2": 791,
-              "y2": 576,
-              "priority": "essentiel",
-              "title": "Renfo 2x mur Construction -> Pillar",
-              "desc": "Mur clé face à Construction / Big Tower : à renforcer et couvrir (Mute/Kaid/Mira)."
-            },
-            {
-              "id": "o_ls_5",
-              "num": 5,
-              "floorId": "b1",
-              "kind": "renfo",
-              "count": 2,
-              "x1": 850,
-              "y1": 520,
-              "x2": 906,
-              "y2": 520,
-              "priority": "essentiel",
-              "title": "Renfo 2x mur Supply <-> Pillar / Main Stairs",
-              "desc": "Protège Supply depuis Pillar et Main Stairs."
-            },
-            {
-              "id": "o_ls_6",
-              "num": 6,
-              "floorId": "b1",
-              "kind": "renfo",
-              "count": 1,
-              "x1": 935,
-              "y1": 444,
-              "x2": 935,
-              "y2": 462,
-              "priority": "essentiel",
-              "title": "Renfo 1x mur Supply <-> Blue (haut)",
-              "desc": "Offre un abri solide dans Supply contre la descente de Blue."
-            },
-            {
-              "id": "o_ls_7",
-              "num": 7,
-              "floorId": "b1",
-              "kind": "headhole",
-              "x1": 935,
-              "y1": 464,
-              "x2": 935,
-              "y2": 492,
-              "priority": "recommande",
-              "title": "Headholes Supply <-> Blue (bas)",
-              "desc": "Lignes pour surveiller la porte de Blue / Bunker depuis Supply."
-            },
-            {
-              "id": "o_ls_8",
-              "num": 8,
-              "floorId": "1f",
-              "kind": "hatch",
-              "count": 1,
-              "x": 896,
-              "y": 374,
-              "priority": "essentiel",
-              "title": "Trappe Meeting Hall (1F)",
-              "desc": "CRUCIAL : monte au RDC en prep pour la renforcer + griffe Kaid (total 10/10 renfos)."
-            },
-            {
-              "id": "o_ls_9",
-              "num": 9,
-              "floorId": "b1",
-              "kind": "gadget",
-              "x": 820,
-              "y": 545,
-              "icon": "assets/gadget/Shield.webp",
-              "priority": "recommande",
-              "title": "Point fort Pillar / Construction",
-              "desc": "Bouclier ou Kiba dans Pillar face à Construction pour brûler le temps et les utilitaires."
-            }
-          ],
-          "recommendedOps": [
-            {
-              "opId": "mute",
-              "tier": "S",
-              "roleTag": "Anti-Breach",
-              "reason": "Brouille Construction, Freezer et les escaliers ; pompe parfait pour le bas.",
-              "mission": "Pose tes brouilleurs contre les murs Laundry et Construction."
-            },
-            {
-              "opId": "kaid",
-              "tier": "S",
-              "roleTag": "Anti-Breach",
-              "reason": "Électrifie la trappe de Meeting Hall (1F) et le mur Construction.",
-              "mission": "Renforce + Kaid la trappe Meeting Hall puis tiens Supply."
+              "roleTag": "Anti-Utility",
+              "reason": "Indispensable pour protéger le joueur d’Attic contre les projectiles depuis Big Tower.",
+              "mission": "Placer 2 ADS autour du bouclier Attic et 1 vers White Stairs / Gaming."
             },
             {
               "opId": "mira",
-              "tier": "S",
+              "tier": "A",
               "roleTag": "Anchor",
-              "reason": "Une Mira sur le mur Supply/Pillar ou Laundry verrouille Construction.",
-              "mission": "Tiens la ligne sur Construction/Blue et punis au C4."
+              "reason": "Miroir fort vers Attic ou Kids pour contrôler les accès en fin de round.",
+              "mission": "Tenir le cross Trophy / Attic et jouer au C4 sous le plant Kids."
             },
             {
-              "opId": "smoke",
+              "opId": "wamai",
               "tier": "A",
-              "roleTag": "Denial",
-              "reason": "Arrête le plant défaut dans Laundry (sous les escaliers) et Supply.",
-              "mission": "Joue autour des machines à laver et garde tes gaz."
+              "roleTag": "Anti-Utility",
+              "reason": "Complète Jäger ou le remplace quand celui-ci est banni, avec fusil stable sur site.",
+              "mission": "Dissimuler les Mag-NET en Attic et Gaming pour absorber les flashes."
             },
             {
-              "opId": "azami",
+              "opId": "mute",
               "tier": "A",
-              "roleTag": "Cover",
-              "reason": "Excellente dans Blue/Bunker pour bloquer la descente de Construction.",
-              "mission": "Tiens Blue/Construction avec tes barrières Kiba."
+              "roleTag": "Anti-Intel",
+              "reason": "Pompe pour les rotas + brouilleurs pour bloquer les drones sur White Stairs et Trophy.",
+              "mission": "Couper le dronage des escaliers White/Armory et back-up Attic."
             }
           ]
         },
         "attack": {
           "roleWeights": {
             "hard_breach": 28,
-            "vertical": 24,
-            "anti_gadget": 24,
-            "plant": 20
+            "intel": 24,
+            "plant": 22,
+            "flank_watch": 18
           },
           "items": [
             {
-              "id": "o_ls_a1",
+              "id": "o_kd_atk_1",
+              "num": 1,
+              "floorId": "2f",
+              "kind": "breach",
+              "opId": "ace",
+              "x1": 1030,
+              "y1": 226,
+              "x2": 1098,
+              "y2": 226,
+              "priority": "essentiel",
+              "title": "Ouvrir Attic Wall depuis Big Tower",
+              "desc": "Force le repli du joueur Attic pour libérer l’accès vers Low Attic et Trophy."
+            },
+            {
+              "id": "o_kd_atk_2",
+              "num": 2,
+              "floorId": "2f",
+              "kind": "breach",
+              "opId": "thermite",
+              "x1": 1127,
+              "y1": 627,
+              "x2": 1127,
+              "y2": 687,
+              "priority": "essentiel",
+              "title": "Ouvrir Master Wall depuis Armory",
+              "desc": "Pince la défense en coupant les rotations entre Master, Trophy et Gaming."
+            },
+            {
+              "id": "o_kd_atk_3",
+              "num": 3,
+              "floorId": "2f",
+              "kind": "push",
+              "opId": "osa",
+              "x1": 625,
+              "y1": 540,
+              "x2": 735,
+              "y2": 515,
+              "priority": "essentiel",
+              "title": "Pression Big Window / Dining Roof",
+              "desc": "Maintient les anchors sous pression sur Dorms et Kids pendant l’execute Attic."
+            },
+            {
+              "id": "o_kd_atk_4",
+              "num": 4,
+              "floorId": "2f",
+              "kind": "push",
+              "opId": "dokkaebi",
+              "x1": 782,
+              "y1": 736,
+              "x2": 800,
+              "y2": 645,
+              "priority": "recommande",
+              "title": "Prise White Stairs -> Dorms (Bomb A)",
+              "desc": "Clear les escaliers Blancs au drone et appelle pour isoler le joueur Dorms."
+            },
+            {
+              "id": "o_kd_atk_5",
+              "num": 5,
+              "floorId": "2f",
+              "kind": "plant",
+              "opId": "ying",
+              "x": 745,
+              "y": 470,
+              "priority": "essentiel",
+              "title": "Plant default Kids (couvert Big Window)",
+              "desc": "Plante dans l’angle du lit sous smokes/candelas puis tiens le post-plant depuis Dining Roof."
+            }
+          ],
+          "recommendedOps": [
+            {
+              "opId": "ace",
+              "tier": "S",
+              "roleTag": "Hard Breach",
+              "reason": "Ouvre Attic Wall ou Master Wall à distance en sécurité avec l’AK-12.",
+              "mission": "Brèche Attic ou Master dès que les gadgets électriques sont tombés."
+            },
+            {
+              "opId": "dokkaebi",
+              "tier": "S",
+              "roleTag": "Roam Clear",
+              "reason": "Appels redoutables pour nettoyer Armory, White Stairs et reprendre Attic.",
+              "mission": "Lancer le 1er appel sur la prise d’étage puis pirater les cams."
+            },
+            {
+              "opId": "osa",
+              "tier": "S",
+              "roleTag": "Support / Plant",
+              "reason": "Bouclier Talon-8 ultra fort sur Big Window, Armory Balcony et pour couvrir le plant Kids.",
+              "mission": "Fixer la ligne Big Window ou couvrir le defuser dans Kids."
+            },
+            {
+              "opId": "ying",
+              "tier": "A",
+              "roleTag": "Entry / Plant",
+              "reason": "Candelas idéales pour déloger les anchors de Kids et lancer un execute rapide.",
+              "mission": "Aveugler Kids / Low Attic juste avant le plant Bomb B."
+            },
+            {
+              "opId": "nomad",
+              "tier": "A",
+              "roleTag": "Flank Watch",
+              "reason": "Airjabs indispensables sur White Stairs, Armory Stairs et Tower Stairs.",
+              "mission": "Verrouiller tous les flanks pendant la prise d’Attic."
+            },
+            {
+              "opId": "buck",
+              "tier": "A",
+              "roleTag": "Vertical / Soft",
+              "reason": "Jeu vertical depuis Dining / Kitchen en dessous pour faire sortir les anchors Dorms.",
+              "mission": "Casser le sol sous Dorms ou les boucliers depuis 1F."
+            }
+          ]
+        }
+      },
+      {
+        "id": "laundry-supply",
+        "rank": 2,
+        "tier": "S",
+        "name": "Sous-sol · Laundry / Supply",
+        "shortName": "Laundry / Supply",
+        "primaryFloorId": "b1",
+        "summary": "La forteresse souterraine d’Oregon. Toute la défense repose sur la fermeture des 3 trappes 1F et le contrôle strict du couloir Blue / Bunker.",
+        "prepTip": "Envoie 1 ou 2 défenseurs dès la phase de prep au RDC (1F) pour renforcer les trappes Lobby, Meeting et Security, pendant que le reste prépare Blue et Supply.",
+        "watchOut": "Si la trappe Lobby -> Laundry reste ouverte ou n’est pas électrifiée, les attaquants contrôlent le plant derrière les machines.",
+        "bombs": [
+          {
+            "label": "A",
+            "floorId": "b1",
+            "x": 928,
+            "y": 634
+          },
+          {
+            "label": "B",
+            "floorId": "b1",
+            "x": 1060,
+            "y": 437
+          }
+        ],
+        "callouts": [
+          {
+            "label": "Laundry",
+            "x": 1015,
+            "y": 569,
+            "floorId": "b1"
+          },
+          {
+            "label": "Supply",
+            "x": 1045,
+            "y": 403,
+            "floorId": "b1"
+          },
+          {
+            "label": "Closet",
+            "x": 1016,
+            "y": 513,
+            "floorId": "b1"
+          },
+          {
+            "label": "Freezer",
+            "x": 792,
+            "y": 588,
+            "floorId": "b1"
+          },
+          {
+            "label": "Freezer Stairs",
+            "x": 731,
+            "y": 716,
+            "floorId": "b1"
+          },
+          {
+            "label": "Basement Corridor",
+            "x": 945,
+            "y": 452,
+            "floorId": "b1"
+          },
+          {
+            "label": "Pillar",
+            "x": 994,
+            "y": 246,
+            "floorId": "b1"
+          },
+          {
+            "label": "Electric",
+            "x": 1080,
+            "y": 292,
+            "floorId": "b1"
+          },
+          {
+            "label": "Blue",
+            "x": 1191,
+            "y": 309,
+            "floorId": "b1"
+          },
+          {
+            "label": "Bunker",
+            "x": 1301,
+            "y": 314,
+            "floorId": "b1"
+          },
+          {
+            "label": "Laundry Stairs",
+            "x": 1109,
+            "y": 709,
+            "floorId": "b1"
+          },
+          {
+            "label": "Storage",
+            "x": 1034,
+            "y": 725,
+            "floorId": "b1"
+          },
+          {
+            "label": "Tower Stairs",
+            "x": 1018,
+            "y": 105,
+            "floorId": "b1"
+          },
+          {
+            "label": "Lobby",
+            "x": 1053,
+            "y": 639,
+            "floorId": "1f"
+          },
+          {
+            "label": "Meeting",
+            "x": 1033,
+            "y": 410,
+            "floorId": "1f"
+          },
+          {
+            "label": "Stage",
+            "x": 1073,
+            "y": 260,
+            "floorId": "1f"
+          },
+          {
+            "label": "Security",
+            "x": 762,
+            "y": 599,
+            "floorId": "1f"
+          },
+          {
+            "label": "Kitchen",
+            "x": 790,
+            "y": 519,
+            "floorId": "1f"
+          }
+        ],
+        "defense": {
+          "roleWeights": {
+            "anti_breach": 30,
+            "anchor": 26,
+            "denial": 24,
+            "anti_utility": 16
+          },
+          "items": [
+            {
+              "id": "o_ls_1",
+              "num": 1,
+              "floorId": "1f",
+              "kind": "hatch",
+              "opId": "kaid",
+              "x": 1068,
+              "y": 694,
+              "priority": "essentiel",
+              "count": 1,
+              "title": "Renfo Trappe Lobby -> Laundry",
+              "desc": "LA trappe prioritaire au RDC : à renforcer et électrifier avec Kaid pour empêcher le drop sur Laundry."
+            },
+            {
+              "id": "o_ls_2",
+              "num": 2,
+              "floorId": "1f",
+              "kind": "hatch",
+              "x": 1071,
+              "y": 318,
+              "priority": "essentiel",
+              "count": 1,
+              "title": "Renfo Trappe Meeting / Stage -> Electric",
+              "desc": "Empêche les attaquants de prendre la verticale au-dessus de Pillar et Electric."
+            },
+            {
+              "id": "o_ls_3",
+              "num": 3,
+              "floorId": "1f",
+              "kind": "hatch",
+              "x": 840,
+              "y": 620,
+              "priority": "recommande",
+              "count": 1,
+              "title": "Renfo Trappe Security -> Freezer",
+              "desc": "Bloque l’accès vertical rapide vers Freezer pour ralentir la pince sur Bomb A."
+            },
+            {
+              "id": "o_ls_4",
+              "num": 4,
+              "floorId": "b1",
+              "kind": "renfo",
+              "opId": "kaid",
+              "x1": 1134,
+              "y1": 281,
+              "x2": 1134,
+              "y2": 339,
+              "priority": "essentiel",
+              "count": 2,
+              "title": "Renfo double mur Electric / Blue",
+              "desc": "Ferme l’angle depuis Bunker / Construction vers Electric et Pillar."
+            },
+            {
+              "id": "o_ls_5",
+              "num": 5,
+              "floorId": "b1",
+              "kind": "renfo",
+              "x1": 1134,
+              "y1": 424,
+              "x2": 1134,
+              "y2": 488,
+              "priority": "essentiel",
+              "count": 2,
+              "title": "Renfo double mur Supply / Blue (Elbow)",
+              "desc": "Protège Bomb B et l’anchor Supply face au couloir Blue."
+            },
+            {
+              "id": "o_ls_6",
+              "num": 6,
+              "floorId": "b1",
+              "kind": "renfo",
+              "x1": 911,
+              "y1": 548,
+              "x2": 911,
+              "y2": 632,
+              "priority": "essentiel",
+              "count": 2,
+              "title": "Renfo double mur Laundry / Freezer",
+              "desc": "Sécurise Bomb A et l’abri derrière les machines contre un push Freezer."
+            },
+            {
+              "id": "o_ls_7",
+              "num": 7,
+              "floorId": "b1",
+              "kind": "renfo",
+              "opId": "mira",
+              "x1": 988,
+              "y1": 343,
+              "x2": 1030,
+              "y2": 343,
+              "priority": "essentiel",
+              "count": 1,
+              "title": "Renfo mur Supply / Pillar",
+              "desc": "Coupe la ligne directe Tower Stairs / Pillar vers Supply (emplacement classique Mira)."
+            },
+            {
+              "id": "o_ls_8",
+              "num": 8,
+              "floorId": "b1",
+              "kind": "rota",
+              "opId": "smoke",
+              "x1": 1086,
+              "y1": 544,
+              "x2": 1130,
+              "y2": 544,
+              "priority": "essentiel",
+              "title": "Rota principale Supply <-> Laundry",
+              "desc": "Ouverture côté Est reliant Supply (B) et Laundry (A) à l’abri de Freezer."
+            },
+            {
+              "id": "o_ls_9",
+              "num": 9,
+              "floorId": "b1",
+              "kind": "rota",
+              "x1": 1052,
+              "y1": 277,
+              "x2": 1091,
+              "y2": 277,
+              "priority": "recommande",
+              "title": "Rota Pillar <-> Electric",
+              "desc": "Permet au joueur Pillar / Blue de pivoter proprement entre les deux zones Nord."
+            },
+            {
+              "id": "o_ls_10",
+              "num": 10,
+              "floorId": "b1",
+              "kind": "headhole",
+              "x1": 1026,
+              "y1": 544,
+              "x2": 1063,
+              "y2": 544,
+              "priority": "recommande",
+              "title": "Headholes Closet <-> Laundry",
+              "desc": "Lignes pour contester Laundry Stairs et punir un plant rapide derrière les machines."
+            },
+            {
+              "id": "o_ls_11",
+              "num": 11,
+              "floorId": "b1",
+              "kind": "gadget",
+              "icon": "Shield",
+              "opId": "smoke",
+              "x": 1175,
+              "y": 410,
+              "priority": "essentiel",
+              "title": "Bouclier Elbow / Blue Stairs",
+              "desc": "Point d’ancrage clé pour tenir Bunker et Construction avec Smoke/Wamai."
+            },
+            {
+              "id": "o_ls_12",
+              "num": 12,
+              "floorId": "1f",
+              "kind": "gadget",
+              "icon": "Kaid",
+              "opId": "kaid",
+              "x": 1086,
+              "y": 678,
+              "priority": "essentiel",
+              "title": "Griffe Kaid sur Trappe Lobby",
+              "desc": "Cache l’Electroclaw au plafond de Laundry sous la trappe Lobby pour bloquer Hibana/Ace."
+            }
+          ],
+          "recommendedOps": [
+            {
+              "opId": "kaid",
+              "tier": "S",
+              "roleTag": "Anti-Breach",
+              "reason": "Obligatoire pour électrifier les trappes Lobby/Meeting par dessous et les murs Electric.",
+              "mission": "Électrifier Trappe Lobby puis Electric Wall."
+            },
+            {
+              "opId": "smoke",
+              "tier": "S",
+              "roleTag": "Anchor / Denial",
+              "reason": "Fait les rotas et bloque Bunker/Blue ou le plant machines dans les 45 dernières secondes.",
+              "mission": "Tenir le bouclier Elbow ou Laundry avec tes 3 gaz."
+            },
+            {
+              "opId": "mira",
+              "tier": "S",
+              "roleTag": "Anchor / Intel",
+              "reason": "Le miroir sur Pillar Wall ou Closet domine tout le couloir Basement et les trappes.",
+              "mission": "Tenir le miroir sans tain et stopper le plant au C4."
+            },
+            {
+              "opId": "wamai",
+              "tier": "A",
+              "roleTag": "Anti-Utility",
+              "reason": "Protège le joueur Elbow contre les grenades venant de Bunker / Construction.",
+              "mission": "Poser tes Mag-NET au plafond d’Elbow et Blue."
+            },
+            {
+              "opId": "mute",
+              "tier": "A",
+              "roleTag": "Anti-Intel",
+              "reason": "Coupe les drones descendant Tower, Blue et Laundry Stairs tout en aidant au pompe.",
+              "mission": "Brouiller les escaliers + garder les murs Supply sûrs."
+            },
+            {
+              "opId": "azami",
+              "tier": "A",
+              "roleTag": "Zone / Denial",
+              "reason": "Crée des couvertures supplémentaires sur Laundry, Pillar et Elbow.",
+              "mission": "Fermer les angles depuis Bunker ou Freezer Stairs."
+            }
+          ]
+        },
+        "attack": {
+          "roleWeights": {
+            "hard_breach": 30,
+            "anti_gadget": 24,
+            "plant": 22,
+            "vertical": 16
+          },
+          "items": [
+            {
+              "id": "o_ls_atk_1",
               "num": 1,
               "floorId": "1f",
               "kind": "hatch_atk",
-              "x": 896,
-              "y": 374,
+              "opId": "hibana",
+              "x": 1068,
+              "y": 694,
               "priority": "essentiel",
-              "title": "Ouvrir Trappe Meeting Hall (RDC)",
-              "desc": "Prends Meeting Hall au RDC et ouvre la trappe avec Hibana/Thermite pour couper Laundry."
+              "title": "Ouvrir Trappe Lobby -> Laundry",
+              "desc": "Priorité n°1 après avoir nettoyé la griffe Kaid (EMP/Maverick/Zofia par en bas)."
             },
             {
-              "id": "o_ls_a2",
+              "id": "o_ls_atk_2",
               "num": 2,
-              "floorId": "b1",
-              "kind": "breach",
-              "x1": 791,
-              "y1": 525,
-              "x2": 791,
-              "y2": 576,
-              "priority": "essentiel",
-              "title": "Push Construction → Mur Pillar/Supply",
-              "desc": "Descends par Construction (Big Tower) et ouvre le mur vers Supply/Hall."
+              "floorId": "1f",
+              "kind": "hatch_atk",
+              "opId": "hibana",
+              "x": 1071,
+              "y": 318,
+              "priority": "recommande",
+              "title": "Ouvrir Trappe Meeting -> Electric",
+              "desc": "Met une pression verticale sur les défenseurs cachés derrière Pillar et Supply."
             },
             {
-              "id": "o_ls_a3",
+              "id": "o_ls_atk_3",
               "num": 3,
               "floorId": "b1",
-              "kind": "push",
-              "x1": 865,
-              "y1": 235,
-              "x2": 865,
-              "y2": 335,
-              "priority": "recommande",
-              "title": "Pression Freezer Stairs",
-              "desc": "Un joueur descend Freezer pour mettre la pression sur le mur Nord de Laundry."
+              "kind": "breach",
+              "opId": "thermite",
+              "x1": 1134,
+              "y1": 281,
+              "x2": 1134,
+              "y2": 339,
+              "priority": "essentiel",
+              "title": "Ouvrir Electric Wall depuis Blue",
+              "desc": "Casse l’angle Electric / Pillar pour ouvrir le contrôle vers Bomb B."
             },
             {
-              "id": "o_ls_a4",
+              "id": "o_ls_atk_4",
               "num": 4,
               "floorId": "b1",
-              "kind": "plant",
-              "x": 865,
-              "y": 355,
+              "kind": "breach",
+              "opId": "ace",
+              "x1": 911,
+              "y1": 548,
+              "x2": 911,
+              "y2": 632,
+              "priority": "recommande",
+              "title": "Ouvrir Freezer Wall sur Laundry",
+              "desc": "Force les anchors derrière les machines à reculer pendant la prise Blue/Lobby."
+            },
+            {
+              "id": "o_ls_atk_5",
+              "num": 5,
+              "floorId": "b1",
+              "kind": "push",
+              "opId": "ying",
+              "x1": 1301,
+              "y1": 314,
+              "x2": 1191,
+              "y2": 309,
               "priority": "essentiel",
-              "title": "Plant défaut sous les escaliers Laundry",
-              "desc": "Plante dans Laundry une fois la trappe Meeting et Construction sécurisés."
+              "title": "Push Bunker -> Blue / Elbow",
+              "desc": "Nettoie le bouclier Blue aux utilitaires pour forcer le repli des défenseurs."
+            },
+            {
+              "id": "o_ls_atk_6",
+              "num": 6,
+              "floorId": "b1",
+              "kind": "plant",
+              "opId": "osa",
+              "x": 970,
+              "y": 605,
+              "priority": "essentiel",
+              "title": "Plant default Laundry (machines)",
+              "desc": "Plante derrière les machines sous smoke avec couverture depuis Laundry Hatch et Freezer."
             }
           ],
           "recommendedOps": [
             {
               "opId": "hibana",
               "tier": "S",
-              "roleTag": "Trappes",
-              "reason": "Ouvre la trappe Meeting Hall + murs Freezer/Construction à distance.",
-              "mission": "Prends Meeting Hall et ouvre la trappe Laundry."
+              "roleTag": "Hard Breach",
+              "reason": "Peut ouvrir les 3 trappes 1F à elle seule avec ses X-KAIROS.",
+              "mission": "Ouvrir Trappe Lobby + Meeting puis tenir la ligne verticale."
+            },
+            {
+              "opId": "thatcher",
+              "tier": "S",
+              "roleTag": "Anti-Gadget",
+              "reason": "Nettoie Kaid/Mute sur les trappes Lobby/Meeting et sur les murs de Blue.",
+              "mission": "Soutenir Hibana au 1F puis accompagner le breach Bunker."
             },
             {
               "opId": "thermite",
               "tier": "S",
               "roleTag": "Hard Breach",
-              "reason": "Ouvre en grand le mur Construction/Pillar.",
-              "mission": "Pousse Construction et ouvre vers le sous-sol."
+              "reason": "Ouvre en grand Electric Wall ou Supply Wall pour l’execute Blue.",
+              "mission": "Brèche Blue/Electric puis couvrir les lignes longues."
             },
             {
-              "opId": "thatcher",
-              "tier": "S",
-              "roleTag": "Support",
-              "reason": "Désactive Kaid sur la trappe Meeting et Mute dans Construction.",
-              "mission": "EMP Meeting Hall puis Construction."
+              "opId": "ying",
+              "tier": "A",
+              "roleTag": "Entry / Plant",
+              "reason": "Candelas imparables pour clear Blue/Elbow puis forcer le plant Laundry.",
+              "mission": "Pousser Bunker -> Blue après avoir brûlé Jäger/Wamai."
+            },
+            {
+              "opId": "nomad",
+              "tier": "A",
+              "roleTag": "Flank Watch",
+              "reason": "Bloque Tower Stairs, Freezer Stairs et Laundry Stairs contre les retakes.",
+              "mission": "Protéger l’équipe sur 1F et le dos du push Bunker."
             },
             {
               "opId": "buck",
               "tier": "A",
-              "roleTag": "Vertical",
-              "reason": "Ouvre le sol de Meeting/Kitchen/Dining au RDC au-dessus de Laundry/Supply.",
-              "mission": "Nettoie le RDC et joue la verticale sur Supply."
-            },
-            {
-              "opId": "capitao",
-              "tier": "A",
-              "roleTag": "Plant",
-              "reason": "Smoke la trappe/Freezer et brûle les anchors derrière Laundry.",
-              "mission": "Couvre le plant dans Laundry."
+              "roleTag": "Vertical / Soft",
+              "reason": "Brise les griffes Kaid par le sol du 1F et coupe les rotations de Supply depuis Meeting.",
+              "mission": "Jouer la verticale depuis Meeting/Kitchen sur les anchors sous-sol."
             }
           ]
-        },
-        "bombs": [
-          {
-            "label": "A",
-            "x": 840,
-            "y": 342,
-            "floorId": "b1"
-          },
-          {
-            "label": "B",
-            "x": 882,
-            "y": 448,
-            "floorId": "b1"
-          }
-        ],
-        "callouts": [
-          {
-            "label": "Laundry",
-            "x": 838,
-            "y": 325,
-            "floorId": "b1"
-          },
-          {
-            "label": "Supply",
-            "x": 882,
-            "y": 425,
-            "floorId": "b1"
-          },
-          {
-            "label": "Freezer",
-            "x": 960,
-            "y": 335,
-            "floorId": "b1"
-          },
-          {
-            "label": "Blue / Bunker",
-            "x": 965,
-            "y": 455,
-            "floorId": "b1"
-          },
-          {
-            "label": "Pillar",
-            "x": 850,
-            "y": 555,
-            "floorId": "b1"
-          },
-          {
-            "label": "Construction",
-            "x": 725,
-            "y": 565,
-            "floorId": "b1"
-          },
-          {
-            "label": "Main Stairs",
-            "x": 935,
-            "y": 645,
-            "floorId": "b1"
-          },
-          {
-            "label": "Meeting (1F)",
-            "x": 880,
-            "y": 410,
-            "floorId": "1f"
-          }
-        ]
+        }
       },
       {
         "id": "kitchen-dining",
         "rank": 3,
-        "tier": "B",
-        "name": "RDC · Cuisine / Salle à manger (Kitchen)",
-        "shortName": "Cuisine / Dining",
+        "tier": "A",
+        "name": "RDC · Kitchen / Dining",
+        "shortName": "Kitchen / Dining",
         "primaryFloorId": "1f",
-        "summary": "Site dynamique du RDC. Le secret est de garder le contrôle de Big Tower/Small Tower ou de faire des lignes depuis Meeting Hall.",
-        "prepTip": "Renforce les murs donnant sur Big Tower / Petit Hall et garde une rota entre Kitchen et Dining.",
-        "watchOut": "Le plafond au-dessus de Kitchen et Dining est entièrement destructible depuis Kids et Dorms (2F) !",
+        "summary": "Site rapide du rez-de-chaussée où les attaquants arrivent fort par Small Tower et Showers, plus la trappe Kids au 1er étage.",
+        "prepTip": "Ferme les murs Small Tower (Dining et Showers), Security -> Kitchen et Kitchen -> Meeting, puis protège Showers et la trappe Kids au-dessus.",
+        "watchOut": "Si les attaquants prennent Showers ET ouvrent la trappe Kids -> Kitchen en même temps, la rotation Kitchen <-> Dining devient intenable.",
+        "bombs": [
+          {
+            "label": "A",
+            "floorId": "1f",
+            "x": 565,
+            "y": 419
+          },
+          {
+            "label": "B",
+            "floorId": "1f",
+            "x": 797,
+            "y": 468
+          }
+        ],
+        "callouts": [
+          {
+            "label": "Dining",
+            "x": 565,
+            "y": 489,
+            "floorId": "1f"
+          },
+          {
+            "label": "Kitchen",
+            "x": 790,
+            "y": 519,
+            "floorId": "1f"
+          },
+          {
+            "label": "Showers",
+            "x": 531,
+            "y": 646,
+            "floorId": "1f"
+          },
+          {
+            "label": "Shower Corridor",
+            "x": 527,
+            "y": 737,
+            "floorId": "1f"
+          },
+          {
+            "label": "Small Tower",
+            "x": 358,
+            "y": 587,
+            "floorId": "1f"
+          },
+          {
+            "label": "Small Stairs",
+            "x": 313,
+            "y": 495,
+            "floorId": "1f"
+          },
+          {
+            "label": "Security",
+            "x": 762,
+            "y": 599,
+            "floorId": "1f"
+          },
+          {
+            "label": "Security Corridor",
+            "x": 803,
+            "y": 674,
+            "floorId": "1f"
+          },
+          {
+            "label": "White Stairs",
+            "x": 756,
+            "y": 728,
+            "floorId": "1f"
+          },
+          {
+            "label": "Meeting",
+            "x": 1033,
+            "y": 410,
+            "floorId": "1f"
+          },
+          {
+            "label": "Split",
+            "x": 1032,
+            "y": 533,
+            "floorId": "1f"
+          },
+          {
+            "label": "Kitchen Corridor",
+            "x": 892,
+            "y": 329,
+            "floorId": "1f"
+          },
+          {
+            "label": "Lobby",
+            "x": 1053,
+            "y": 639,
+            "floorId": "1f"
+          },
+          {
+            "label": "Kids",
+            "x": 783,
+            "y": 483,
+            "floorId": "2f"
+          },
+          {
+            "label": "Dorm",
+            "x": 800,
+            "y": 645,
+            "floorId": "2f"
+          }
+        ],
         "defense": {
           "roleWeights": {
-            "anchor": 24,
-            "roamer": 26,
-            "denial": 22,
-            "anti_utility": 20
+            "denial": 28,
+            "anchor": 26,
+            "anti_breach": 22,
+            "trap": 18
           },
           "items": [
             {
@@ -2006,251 +2342,445 @@ window.R6_SETUPS = {
               "num": 1,
               "floorId": "1f",
               "kind": "renfo",
-              "x1": 493,
-              "y1": 585,
-              "x2": 493,
-              "y2": 619,
+              "x1": 449,
+              "y1": 488,
+              "x2": 449,
+              "y2": 564,
               "priority": "essentiel",
-              "title": "Renfo mur Ouest Small Tower / Hall",
-              "desc": "Bloque l’entrée venant du côté Ouest/Big Tower.",
-              "count": 2
+              "count": 2,
+              "title": "Renfo double mur Dining / Small Tower",
+              "desc": "Empêche l’entrée directe depuis Small Tower vers Bomb A (Dining)."
             },
             {
               "id": "o_kdi_2",
               "num": 2,
               "floorId": "1f",
-              "kind": "rota",
-              "x1": 640,
-              "y1": 535,
-              "x2": 688,
-              "y2": 535,
+              "kind": "renfo",
+              "x1": 449,
+              "y1": 629,
+              "x2": 449,
+              "y2": 696,
               "priority": "essentiel",
-              "title": "Rota Cuisine ↔ Couloir/Showers",
-              "desc": "Permet de pivoter et de reprendre Kitchen depuis le couloir."
+              "count": 2,
+              "title": "Renfo double mur Showers / Small Tower",
+              "desc": "Sécurise le joueur qui tient Showers face à Small Tower et Small Stairs."
             },
             {
               "id": "o_kdi_3",
               "num": 3,
               "floorId": "1f",
               "kind": "renfo",
-              "x1": 554,
-              "y1": 536,
-              "x2": 604,
-              "y2": 536,
+              "x1": 674,
+              "y1": 568,
+              "x2": 758,
+              "y2": 568,
               "priority": "essentiel",
-              "title": "Renfo mur Dining ↔ Small Tower/Garage",
-              "desc": "Protège les défenseurs dans Dining Hall.",
-              "count": 3
+              "count": 2,
+              "title": "Renfo double mur Kitchen / Security Ouest",
+              "desc": "Bloque l’ouverture directe depuis Security et White Stairs vers Bomb B."
             },
             {
               "id": "o_kdi_4",
               "num": 4,
               "floorId": "1f",
               "kind": "renfo",
-              "x1": 799,
-              "y1": 536,
-              "x2": 819,
-              "y2": 536,
+              "x1": 920,
+              "y1": 480,
+              "x2": 920,
+              "y2": 545,
               "priority": "essentiel",
-              "title": "Renfo mur Est Cuisine (vers Meeting)",
-              "desc": "Évite un tir direct depuis Meeting Hall à travers Cuisine.",
-              "count": 2
+              "count": 2,
+              "title": "Renfo double mur Kitchen / Meeting",
+              "desc": "Évite un pinch depuis Meeting pendant que la défense gère Small Tower."
             },
             {
               "id": "o_kdi_5",
               "num": 5,
               "floorId": "1f",
-              "kind": "hatch",
-              "x": 745,
-              "y": 569,
+              "kind": "renfo",
+              "x1": 821,
+              "y1": 568,
+              "x2": 856,
+              "y2": 568,
               "priority": "recommande",
-              "title": "Trappe Sécurité / Hall (RDC)",
-              "desc": "Garde-la en secours ou casse-la pour rotate vers le sous-sol.",
-              "count": 1
+              "count": 1,
+              "title": "Renfo mur Kitchen / Security Est",
+              "desc": "Complète la protection Sud de Kitchen face à Security Corridor."
+            },
+            {
+              "id": "o_kdi_6",
+              "num": 6,
+              "floorId": "2f",
+              "kind": "hatch",
+              "opId": "kaid",
+              "x": 696,
+              "y": 499,
+              "priority": "essentiel",
+              "count": 1,
+              "title": "Renfo Trappe Kids -> Kitchen",
+              "desc": "Trappe critique au 1er étage juste au-dessus de Kitchen (Bomb B)."
+            },
+            {
+              "id": "o_kdi_7",
+              "num": 7,
+              "floorId": "1f",
+              "kind": "rota",
+              "opId": "smoke",
+              "x1": 670,
+              "y1": 465,
+              "x2": 670,
+              "y2": 500,
+              "priority": "essentiel",
+              "title": "Rota principale Dining <-> Kitchen",
+              "desc": "Relie directement Bomb A et Bomb B pour pivoter rapidement."
+            },
+            {
+              "id": "o_kdi_8",
+              "num": 8,
+              "floorId": "1f",
+              "kind": "rota",
+              "x1": 577,
+              "y1": 568,
+              "x2": 613,
+              "y2": 568,
+              "priority": "essentiel",
+              "title": "Rota Dining <-> Showers",
+              "desc": "Donne un repli sûr au joueur Showers vers Dining sans passer par la porte."
+            },
+            {
+              "id": "o_kdi_9",
+              "num": 9,
+              "floorId": "1f",
+              "kind": "headhole",
+              "x1": 541,
+              "y1": 568,
+              "x2": 577,
+              "y2": 568,
+              "priority": "recommande",
+              "title": "Lignes Dining -> Showers",
+              "desc": "Garde un angle croisé sur les entrées de Showers depuis Dining."
+            },
+            {
+              "id": "o_kdi_10",
+              "num": 10,
+              "floorId": "1f",
+              "kind": "foothole",
+              "x1": 618,
+              "y1": 572,
+              "x2": 618,
+              "y2": 627,
+              "priority": "recommande",
+              "title": "Footholes Showers Est / Couloir",
+              "desc": "Surveille l’avancée ennemie dans Shower Corridor vers White Stairs et Security."
+            },
+            {
+              "id": "o_kdi_11",
+              "num": 11,
+              "floorId": "1f",
+              "kind": "gadget",
+              "icon": "Shield",
+              "opId": "azami",
+              "x": 502,
+              "y": 622,
+              "priority": "essentiel",
+              "title": "Bouclier / Kiba dans Showers",
+              "desc": "Tient la porte Small Tower et Shower Corridor le plus longtemps possible."
             }
           ],
           "recommendedOps": [
             {
               "opId": "azami",
               "tier": "S",
-              "roleTag": "Cover",
-              "reason": "Permet de jouer dans Kitchen/Dining malgré la verticale.",
-              "mission": "Pose des Kiba autour du comptoir Cuisine et de la table Dining."
+              "roleTag": "Zone / Pixel",
+              "reason": "Kiba très puissantes dans Showers, Dining et derrière le comptoir Kitchen.",
+              "mission": "Bloquer les lignes de Small Tower et fermer les fenêtres Dining."
             },
             {
-              "opId": "valkyrie",
+              "opId": "smoke",
               "tier": "S",
-              "roleTag": "Roam/Intel",
-              "reason": "C4 par en dessous ou cams pour contrer les joueurs au 2F.",
-              "mission": "Défends l’étage (Kids) le plus longtemps possible."
+              "roleTag": "Anchor / Denial",
+              "reason": "Pompe pour les rotas + gaz parfaits pour arrêter le plant Dining ou Kitchen.",
+              "mission": "Tenir Security/Kitchen et couper les executes tardifs."
             },
             {
               "opId": "mute",
               "tier": "A",
               "roleTag": "Anti-Intel",
-              "reason": "Coupe les drones dans Kitchen et protège les murs de Dining.",
-              "mission": "Brouilleurs sous les portes et murs Dining."
+              "reason": "Empêche les drones de repérer le joueur Showers et les anchors Kitchen.",
+              "mission": "Brouiller Small Tower door, Shower Corridor et faire les rotas."
             },
             {
-              "opId": "smoke",
+              "opId": "lesion",
               "tier": "A",
-              "roleTag": "Denial",
-              "reason": "Fort dans la petite cuisine pour bloquer le plant.",
-              "mission": "Tiens Cuisine et gaz les entrées."
+              "roleTag": "Trap / Info",
+              "reason": "Gu Mines pour entendre l’arrivée Small Tower, Shower Corridor et Meeting.",
+              "mission": "Ralentir le push rapide 1F et jouer en flex sur Security."
             },
             {
               "opId": "jager",
               "tier": "A",
-              "roleTag": "Anti-Grenade",
-              "reason": "Protège le joueur derrière les comptoirs de Cuisine.",
-              "mission": "ADS dans Cuisine et Dining."
+              "roleTag": "Anti-Utility",
+              "reason": "Protège le joueur Showers des grenades venant de Small Tower ou fenêtre.",
+              "mission": "Placer 2 ADS dans Showers / Kitchen Corridor."
+            },
+            {
+              "opId": "kaid",
+              "tier": "A",
+              "roleTag": "Anti-Breach",
+              "reason": "Électrifie la trappe Kids -> Kitchen et les murs Small Tower.",
+              "mission": "Couper le breach sur Dining Wall et la trappe 2F."
             }
           ]
         },
         "attack": {
           "roleWeights": {
-            "vertical": 30,
+            "vertical": 28,
+            "hard_breach": 26,
             "entry": 24,
-            "flank_watch": 22
+            "plant": 18
           },
           "items": [
             {
-              "id": "o_kdi_a1",
+              "id": "o_kdi_atk_1",
               "num": 1,
               "floorId": "2f",
-              "kind": "push",
-              "x1": 650,
-              "y1": 480,
-              "x2": 750,
-              "y2": 580,
+              "kind": "hatch_atk",
+              "opId": "buck",
+              "x": 696,
+              "y": 499,
               "priority": "essentiel",
-              "title": "Contrôle total de Kids/Dorms (2F)",
-              "desc": "Prends l’étage au-dessus et ouvre tout le plafond de Kitchen et Dining."
+              "title": "Ouvrir Trappe Kids & verticale Kitchen",
+              "desc": "Contrôle le plafond de Kitchen et Dining depuis Kids/Dorms au 1er étage."
             },
             {
-              "id": "o_kdi_a2",
+              "id": "o_kdi_atk_2",
               "num": 2,
               "floorId": "1f",
-              "kind": "plant",
-              "x": 675,
-              "y": 495,
+              "kind": "breach",
+              "opId": "thermite",
+              "x1": 449,
+              "y1": 488,
+              "x2": 449,
+              "y2": 564,
               "priority": "essentiel",
-              "title": "Plant rapide Cuisine derrière comptoir",
-              "desc": "Plante sous couverture verticale depuis Kids."
+              "title": "Ouvrir Small Tower -> Dining Wall",
+              "desc": "Ouvre un passage direct sur Bomb A en cassant les lignes d’anchor Dining."
+            },
+            {
+              "id": "o_kdi_atk_3",
+              "num": 3,
+              "floorId": "1f",
+              "kind": "breach",
+              "opId": "ace",
+              "x1": 674,
+              "y1": 568,
+              "x2": 758,
+              "y2": 568,
+              "priority": "recommande",
+              "title": "Ouvrir Security -> Kitchen Wall",
+              "desc": "Expose Bomb B et les défenseurs derrière les plans de travail de Kitchen."
+            },
+            {
+              "id": "o_kdi_atk_4",
+              "num": 4,
+              "floorId": "1f",
+              "kind": "push",
+              "opId": "ash",
+              "x1": 358,
+              "y1": 587,
+              "x2": 531,
+              "y2": 646,
+              "priority": "essentiel",
+              "title": "Push Small Tower -> Showers",
+              "desc": "Casse le bouclier/Kiba Showers pour prendre le contrôle du couloir Sud."
+            },
+            {
+              "id": "o_kdi_atk_5",
+              "num": 5,
+              "floorId": "1f",
+              "kind": "plant",
+              "opId": "capitao",
+              "x": 545,
+              "y": 455,
+              "priority": "essentiel",
+              "title": "Plant default Dining (derrière table)",
+              "desc": "Coupe les rotations avec smokes/feu puis tiens le post-plant depuis Small Tower."
             }
           ],
           "recommendedOps": [
             {
               "opId": "buck",
               "tier": "S",
-              "roleTag": "Vertical",
-              "reason": "Le roi sur ce site : tout le plafond de Kitchen/Dining est destructible.",
-              "mission": "Prends Kids/Dorms au 2F et ouvre tout le sol."
+              "roleTag": "Vertical / Soft",
+              "reason": "Démolit tout le plafond de Kitchen/Dining depuis Kids/Dorms.",
+              "mission": "Prendre le 2F, casser les griffes Kaid et chasser les anchors 1F."
             },
             {
               "opId": "ram",
               "tier": "S",
               "roleTag": "Vertical",
-              "reason": "Ses BU-GI nettoient toute la cuisine en 5 secondes depuis en haut.",
-              "mission": "Lance les chars depuis Kids/Dorms."
+              "reason": "Les chars BU-GI ouvrent un maximum de sol au-dessus de Kitchen/Dining avec beaucoup de bruit.",
+              "mission": "Nettoyer le 2F puis lancer les chars au-dessus de Bomb B."
+            },
+            {
+              "opId": "thermite",
+              "tier": "A",
+              "roleTag": "Hard Breach",
+              "reason": "Ouvre en grand Dining Wall depuis Small Tower ou Kitchen depuis Security.",
+              "mission": "Brèche Dining Wall dès que le joueur Showers recule."
+            },
+            {
+              "opId": "ash",
+              "tier": "A",
+              "roleTag": "Entry / Soft",
+              "reason": "Détruit rapidement les Kiba, boucliers et fils barbelés dans Showers.",
+              "mission": "Ouvrir l’entrée Small Tower et clear Showers."
+            },
+            {
+              "opId": "capitao",
+              "tier": "A",
+              "roleTag": "Plant / Support",
+              "reason": "Flèches fumigènes et feu idéales pour isoler le plant table Dining.",
+              "mission": "Couvrir le plant A avec les smokes et bloquer Kitchen rota."
             },
             {
               "opId": "nomad",
               "tier": "A",
-              "roleTag": "Anti-Flank",
-              "reason": "Protège l’équipe au 2F des roamers.",
-              "mission": "Airjabs sur White Stairs et Small Tower."
-            },
-            {
-              "opId": "osa",
-              "tier": "A",
-              "roleTag": "Plant",
-              "reason": "Pose un bouclier directement dans Dining/Kitchen.",
-              "mission": "Cover pour le plant."
-            },
-            {
-              "opId": "ying",
-              "tier": "A",
-              "roleTag": "Entry",
-              "reason": "Entre vite dans Dining après la verticale.",
-              "mission": "Candela Dining et pousse."
+              "roleTag": "Flank Watch",
+              "reason": "Sécurise White Stairs, Freezer/Small Stairs et Meeting contre les retakes.",
+              "mission": "Couvrir le dos de l’équipe sur 1F et 2F."
             }
           ]
-        },
-        "bombs": [
-          {
-            "label": "A",
-            "x": 685,
-            "y": 482,
-            "floorId": "1f"
-          },
-          {
-            "label": "B",
-            "x": 545,
-            "y": 485,
-            "floorId": "1f"
-          }
-        ],
-        "callouts": [
-          {
-            "label": "Cuisine",
-            "x": 685,
-            "y": 465,
-            "floorId": "1f"
-          },
-          {
-            "label": "Dining",
-            "x": 545,
-            "y": 465,
-            "floorId": "1f"
-          },
-          {
-            "label": "Small Tower",
-            "x": 425,
-            "y": 565,
-            "floorId": "1f"
-          },
-          {
-            "label": "Showers",
-            "x": 545,
-            "y": 585,
-            "floorId": "1f"
-          },
-          {
-            "label": "Meeting",
-            "x": 880,
-            "y": 410,
-            "floorId": "1f"
-          },
-          {
-            "label": "Lobby",
-            "x": 845,
-            "y": 615,
-            "floorId": "1f"
-          },
-          {
-            "label": "Kids (2F)",
-            "x": 695,
-            "y": 485,
-            "floorId": "2f"
-          }
-        ]
+        }
       },
       {
         "id": "meeting-kitchen",
         "rank": 4,
-        "tier": "C",
-        "name": "RDC · Réunion / Cuisine (Meeting)",
-        "shortName": "Réunion / Cuisine",
+        "tier": "B",
+        "name": "RDC · Meeting / Kitchen",
+        "shortName": "Meeting / Kitchen",
         "primaryFloorId": "1f",
-        "summary": "Site éclaté difficile à tenir car Meeting Hall a beaucoup de portes et une grande trappe. Garde une forte présence dans Freezer/Main.",
-        "prepTip": "Renforce les murs Nord de Meeting Hall et ouvre une rota entre Meeting et Kitchen.",
-        "watchOut": "La porte du garage/stage Meeting et la fenêtre extérieure mettent énormément de pression : ne reste pas statique sur la scène.",
+        "summary": "Site hybride exigeant entre Meeting Hall et Kitchen : nécessite de verrouiller les deux trappes au 2F (Attic et Kids) ainsi que Split / Big Tower.",
+        "prepTip": "Renforce Stage/Big Tower, Security/Kitchen, Dining/Kitchen et Split, puis les 2 trappes au-dessus (Attic -> Meeting et Kids -> Kitchen).",
+        "watchOut": "Le long couloir Kitchen Corridor donne une ligne directe entre les deux bombes : coupe-la avec panneaux, barbelés ou headholes contrôlés.",
+        "bombs": [
+          {
+            "label": "A",
+            "floorId": "1f",
+            "x": 980,
+            "y": 316
+          },
+          {
+            "label": "B",
+            "floorId": "1f",
+            "x": 797,
+            "y": 493
+          }
+        ],
+        "callouts": [
+          {
+            "label": "Meeting",
+            "x": 1033,
+            "y": 410,
+            "floorId": "1f"
+          },
+          {
+            "label": "Stage",
+            "x": 1073,
+            "y": 260,
+            "floorId": "1f"
+          },
+          {
+            "label": "Tower",
+            "x": 1040,
+            "y": 193,
+            "floorId": "1f"
+          },
+          {
+            "label": "Tower Stairs",
+            "x": 1038,
+            "y": 101,
+            "floorId": "1f"
+          },
+          {
+            "label": "Split",
+            "x": 1032,
+            "y": 533,
+            "floorId": "1f"
+          },
+          {
+            "label": "Kitchen",
+            "x": 790,
+            "y": 519,
+            "floorId": "1f"
+          },
+          {
+            "label": "Kitchen Corridor",
+            "x": 892,
+            "y": 329,
+            "floorId": "1f"
+          },
+          {
+            "label": "Dining",
+            "x": 565,
+            "y": 489,
+            "floorId": "1f"
+          },
+          {
+            "label": "Security",
+            "x": 762,
+            "y": 599,
+            "floorId": "1f"
+          },
+          {
+            "label": "Security Corridor",
+            "x": 803,
+            "y": 674,
+            "floorId": "1f"
+          },
+          {
+            "label": "Lobby",
+            "x": 1053,
+            "y": 639,
+            "floorId": "1f"
+          },
+          {
+            "label": "Classroom",
+            "x": 965,
+            "y": 723,
+            "floorId": "1f"
+          },
+          {
+            "label": "Garage",
+            "x": 1215,
+            "y": 646,
+            "floorId": "1f"
+          },
+          {
+            "label": "Armory Stairs",
+            "x": 1130,
+            "y": 693,
+            "floorId": "1f"
+          },
+          {
+            "label": "Attic",
+            "x": 1053,
+            "y": 301,
+            "floorId": "2f"
+          },
+          {
+            "label": "Kids",
+            "x": 783,
+            "y": 483,
+            "floorId": "2f"
+          }
+        ],
         "defense": {
           "roleWeights": {
-            "roamer": 26,
+            "anchor": 28,
+            "anti_breach": 26,
             "denial": 24,
-            "anchor": 22
+            "intel": 18
           },
           "items": [
             {
@@ -2258,196 +2788,314 @@ window.R6_SETUPS = {
               "num": 1,
               "floorId": "1f",
               "kind": "renfo",
-              "x1": 865,
-              "y1": 314,
-              "x2": 915,
-              "y2": 314,
+              "x1": 1004,
+              "y1": 227,
+              "x2": 1054,
+              "y2": 227,
               "priority": "essentiel",
-              "title": "Renfo mur Nord Meeting (vers Small Tower)",
-              "desc": "Coupe la poussée depuis Small Tower directement dans Meeting Hall.",
-              "count": 3
+              "count": 2,
+              "title": "Renfo double mur Stage / Big Tower",
+              "desc": "Protège Bomb A et la scène Meeting face aux attaquants arrivant de Tower."
             },
             {
               "id": "o_mk_2",
               "num": 2,
               "floorId": "1f",
               "kind": "renfo",
-              "x1": 799,
-              "y1": 536,
-              "x2": 819,
-              "y2": 536,
+              "x1": 674,
+              "y1": 568,
+              "x2": 758,
+              "y2": 568,
               "priority": "essentiel",
-              "title": "Renfo mur Cuisine ↔ Couloir",
-              "desc": "Sécurise l’arrière de Cuisine.",
-              "count": 2
+              "count": 2,
+              "title": "Renfo double mur Kitchen / Security Ouest",
+              "desc": "Ferme Bomb B côté Security et White Stairs."
             },
             {
               "id": "o_mk_3",
               "num": 3,
               "floorId": "1f",
-              "kind": "hatch",
-              "x": 896,
-              "y": 374,
+              "kind": "renfo",
+              "x1": 821,
+              "y1": 568,
+              "x2": 856,
+              "y2": 568,
               "priority": "recommande",
-              "title": "Trappe Meeting (au centre)",
-              "desc": "Laisse-la fermée ou sers-t’en pour drop si besoin.",
-              "count": 1
+              "count": 1,
+              "title": "Renfo mur Kitchen / Security Est",
+              "desc": "Complète la ligne Sud de Kitchen contre une poussée Security Corridor."
+            },
+            {
+              "id": "o_mk_4",
+              "num": 4,
+              "floorId": "1f",
+              "kind": "renfo",
+              "x1": 670,
+              "y1": 465,
+              "x2": 670,
+              "y2": 500,
+              "priority": "essentiel",
+              "count": 1,
+              "title": "Renfo mur Kitchen / Dining",
+              "desc": "Empêche les attaquants arrivant de Dining de couper la rotation Kitchen."
+            },
+            {
+              "id": "o_mk_5",
+              "num": 5,
+              "floorId": "1f",
+              "kind": "renfo",
+              "x1": 924,
+              "y1": 568,
+              "x2": 958,
+              "y2": 568,
+              "priority": "recommande",
+              "count": 1,
+              "title": "Renfo Split Ouest / Security",
+              "desc": "Protège le dos de Split quand on pivote entre Kitchen et Meeting."
+            },
+            {
+              "id": "o_mk_6",
+              "num": 6,
+              "floorId": "1f",
+              "kind": "renfo",
+              "x1": 1107,
+              "y1": 568,
+              "x2": 1148,
+              "y2": 568,
+              "priority": "recommande",
+              "count": 1,
+              "title": "Renfo Split Est / Lobby-Garage",
+              "desc": "Ferme les lignes provenant de Main Entrance / Garage vers Meeting."
+            },
+            {
+              "id": "o_mk_7",
+              "num": 7,
+              "floorId": "2f",
+              "kind": "hatch",
+              "opId": "kaid",
+              "x": 1028,
+              "y": 333,
+              "priority": "essentiel",
+              "count": 1,
+              "title": "Renfo Trappe Attic -> Meeting",
+              "desc": "Juste au-dessus de Bomb A : critique pour éviter une attaque verticale sur Stage."
+            },
+            {
+              "id": "o_mk_8",
+              "num": 8,
+              "floorId": "2f",
+              "kind": "hatch",
+              "x": 696,
+              "y": 499,
+              "priority": "essentiel",
+              "count": 1,
+              "title": "Renfo Trappe Kids -> Kitchen",
+              "desc": "Juste au-dessus de Bomb B : bloque la verticale sur Kitchen."
+            },
+            {
+              "id": "o_mk_9",
+              "num": 9,
+              "floorId": "1f",
+              "kind": "rota",
+              "opId": "smoke",
+              "x1": 920,
+              "y1": 513,
+              "x2": 920,
+              "y2": 545,
+              "priority": "essentiel",
+              "title": "Rota principale Meeting <-> Kitchen",
+              "desc": "Passage bas côté Split pour naviguer entre les deux bombes sans passer par Kitchen Corridor."
+            },
+            {
+              "id": "o_mk_10",
+              "num": 10,
+              "floorId": "1f",
+              "kind": "headhole",
+              "x1": 920,
+              "y1": 480,
+              "x2": 920,
+              "y2": 513,
+              "priority": "recommande",
+              "title": "Headholes Kitchen -> Meeting",
+              "desc": "Permet de couvrir la porte Nord de Kitchen Corridor et le fond de Meeting depuis Kitchen."
+            },
+            {
+              "id": "o_mk_11",
+              "num": 11,
+              "floorId": "1f",
+              "kind": "gadget",
+              "icon": "Castle",
+              "opId": "castle",
+              "x": 945,
+              "y": 365,
+              "priority": "recommande",
+              "title": "Panneau / Bouclier Kitchen Corridor",
+              "desc": "Ralentit la prise de Kitchen Corridor et coupe les tirs depuis les doubles portes Meeting."
             }
           ],
           "recommendedOps": [
             {
-              "opId": "azami",
+              "opId": "kaid",
               "tier": "S",
-              "roleTag": "Cover",
-              "reason": "Crée du cover indispensable dans le grand Meeting Hall.",
-              "mission": "Pose des Kiba sur le podium et devant la porte."
-            },
-            {
-              "opId": "castle",
-              "tier": "S",
-              "roleTag": "Denial",
-              "reason": "Ferme les multiples portes d’entrée de Meeting Hall.",
-              "mission": "Castle sur les portes extérieures de Meeting."
+              "roleTag": "Anti-Breach",
+              "reason": "Peut électrifier les trappes Attic et Kids ou le mur Stage.",
+              "mission": "Verrouiller Trappe Attic et Stage Wall."
             },
             {
               "opId": "smoke",
+              "tier": "S",
+              "roleTag": "Anchor / Denial",
+              "reason": "Ouvre Meeting <-> Kitchen et tient Split ou Kitchen contre les smokes.",
+              "mission": "Préparer les rotas/headholes et bloquer le plant Meeting."
+            },
+            {
+              "opId": "castle",
               "tier": "A",
               "roleTag": "Denial",
-              "reason": "Empêche le plant rapide dans Meeting ou Cuisine.",
-              "mission": "Garde les 3 gaz pour la fin de round."
+              "reason": "Très efficace sur les nombreuses doubles portes et fenêtres de Meeting / Lobby.",
+              "mission": "Fermer les lignes longues de Lobby et Kitchen Corridor."
+            },
+            {
+              "opId": "azami",
+              "tier": "A",
+              "roleTag": "Zone / Pixel",
+              "reason": "Crée des couvertures fiables autour de Stage, Split et le comptoir Kitchen.",
+              "mission": "Protéger l’anchor Meeting contre les angles Attic/Window."
             },
             {
               "opId": "mute",
               "tier": "A",
               "roleTag": "Anti-Intel",
-              "reason": "Prive l’attaque de drones dans Meeting.",
-              "mission": "Pose tes brouilleurs aux portes Meeting."
+              "reason": "Brouille les entrées Meeting/Tower/Kitchen Corridor + pompe pour les ouvertures.",
+              "mission": "Couper l’info des drones sur le 1F."
             },
             {
-              "opId": "aruni",
+              "opId": "valkyrie",
               "tier": "A",
-              "roleTag": "Portes Laser",
-              "reason": "Brûle l’utilitaire attaquant aux entrées.",
-              "mission": "Surya sur les portes de Meeting Hall."
+              "roleTag": "Intel / C4",
+              "reason": "Cams extérieures ou sur Split/Tower pour punir les executes C4.",
+              "mission": "Placer des Black Eyes sur Meeting, Tower et Big Tower."
             }
           ]
         },
         "attack": {
           "roleWeights": {
-            "entry": 26,
+            "hard_breach": 28,
             "vertical": 24,
-            "plant": 24
+            "intel": 22,
+            "plant": 20
           },
           "items": [
             {
-              "id": "o_mk_a1",
+              "id": "o_mk_atk_1",
               "num": 1,
-              "floorId": "1f",
-              "kind": "breach",
-              "x1": 865,
-              "y1": 314,
-              "x2": 915,
-              "y2": 314,
+              "floorId": "2f",
+              "kind": "hatch_atk",
+              "opId": "hibana",
+              "x": 1028,
+              "y": 333,
               "priority": "essentiel",
-              "title": "Ouvrir mur Small Tower → Meeting",
-              "desc": "Prends Small Tower et ouvre directement dans Meeting Hall."
+              "title": "Ouvrir Trappe Attic -> Meeting",
+              "desc": "Force les anchors Meeting / Stage à bouger et ouvre la vue directe sur Bomb A."
             },
             {
-              "id": "o_mk_a2",
+              "id": "o_mk_atk_2",
               "num": 2,
+              "floorId": "2f",
+              "kind": "hatch_atk",
+              "opId": "hibana",
+              "x": 696,
+              "y": 499,
+              "priority": "recommande",
+              "title": "Ouvrir Trappe Kids -> Kitchen",
+              "desc": "Contrôle les joueurs en Kitchen pour empêcher les retakes sur Meeting."
+            },
+            {
+              "id": "o_mk_atk_3",
+              "num": 3,
+              "floorId": "1f",
+              "kind": "breach",
+              "opId": "thermite",
+              "x1": 1004,
+              "y1": 227,
+              "x2": 1054,
+              "y2": 227,
+              "priority": "essentiel",
+              "title": "Ouvrir Stage Wall depuis Big Tower",
+              "desc": "Crée une énorme ligne sur Bomb A pour forcer l’execute Meeting."
+            },
+            {
+              "id": "o_mk_atk_4",
+              "num": 4,
+              "floorId": "1f",
+              "kind": "push",
+              "opId": "dokkaebi",
+              "x1": 892,
+              "y1": 329,
+              "x2": 990,
+              "y2": 375,
+              "priority": "recommande",
+              "title": "Pression Kitchen Corridor -> Meeting",
+              "desc": "Coupe les rotations entre les deux bombes avec un push coordonné depuis Nord."
+            },
+            {
+              "id": "o_mk_atk_5",
+              "num": 5,
               "floorId": "1f",
               "kind": "plant",
-              "x": 905,
+              "opId": "osa",
+              "x": 990,
               "y": 350,
               "priority": "essentiel",
-              "title": "Plant rapide Meeting Hall",
-              "desc": "Plante sous smoke dès l’ouverture du mur ou de la grande porte."
+              "title": "Plant Meeting (couvert Attic Hatch)",
+              "desc": "Plante sous couverture du joueur au-dessus de la trappe Attic et depuis Big Tower."
             }
           ],
           "recommendedOps": [
             {
-              "opId": "osa",
-              "tier": "S",
-              "roleTag": "Plant",
-              "reason": "Rentre dans Meeting avec son bouclier pour planter vite.",
-              "mission": "Pose ton Talon-8 dans Meeting et plante."
-            },
-            {
-              "opId": "ace",
+              "opId": "hibana",
               "tier": "S",
               "roleTag": "Hard Breach",
-              "reason": "Ouvre Meeting depuis Small Tower.",
-              "mission": "Ouvre le mur Nord Meeting."
+              "reason": "Ouvre les deux trappes (Attic et Kids) pour contrôler les deux bombes verticalement.",
+              "mission": "Ouvrir Attic Hatch + Kids Hatch et couper les rotations."
+            },
+            {
+              "opId": "thermite",
+              "tier": "S",
+              "roleTag": "Hard Breach",
+              "reason": "Brèche complète sur Stage Wall depuis Big Tower.",
+              "mission": "Ouvrir Stage Wall et tenir l’axe long."
             },
             {
               "opId": "buck",
               "tier": "A",
-              "roleTag": "Vertical",
-              "reason": "Ouvre le sol de Trophy/Attic au-dessus de Meeting.",
-              "mission": "Pression verticale sur Meeting."
+              "roleTag": "Vertical / Soft",
+              "reason": "Détruit le plafond de Meeting/Kitchen depuis 2F Attic, Trophy et Kids.",
+              "mission": "Forcer la défense hors des coins de Stage et Kitchen."
             },
             {
-              "opId": "capitao",
+              "opId": "dokkaebi",
               "tier": "A",
-              "roleTag": "Smoke/Feu",
-              "reason": "Smoke le plant dans le grand Meeting Hall.",
-              "mission": "Couvre le diffuseur."
+              "roleTag": "Roam Clear",
+              "reason": "Appels très utiles sur une défense dispersée entre deux ailes au RDC.",
+              "mission": "Clear Big Tower et Kitchen Corridor."
+            },
+            {
+              "opId": "osa",
+              "tier": "A",
+              "roleTag": "Support / Plant",
+              "reason": "Fixe la ligne Big Doors / Stage ou couvre le plant Meeting.",
+              "mission": "Poser bouclier à l’entrée de Meeting et défendre le defuser."
             },
             {
               "opId": "nomad",
               "tier": "A",
-              "roleTag": "Anti-Flank",
-              "reason": "Bloque les retours depuis Cuisine/Basement.",
-              "mission": "Airjabs couloirs."
+              "roleTag": "Flank Watch",
+              "reason": "Verrouille Tower Stairs, Lobby et Security Corridor contre les flanks.",
+              "mission": "Poser les Airjabs sur les escaliers et Main."
             }
           ]
-        },
-        "bombs": [
-          {
-            "label": "A",
-            "x": 890,
-            "y": 410,
-            "floorId": "1f"
-          },
-          {
-            "label": "B",
-            "x": 685,
-            "y": 482,
-            "floorId": "1f"
-          }
-        ],
-        "callouts": [
-          {
-            "label": "Meeting",
-            "x": 890,
-            "y": 385,
-            "floorId": "1f"
-          },
-          {
-            "label": "Cuisine",
-            "x": 685,
-            "y": 465,
-            "floorId": "1f"
-          },
-          {
-            "label": "Kitchen Hall",
-            "x": 705,
-            "y": 565,
-            "floorId": "1f"
-          },
-          {
-            "label": "Small Tower",
-            "x": 880,
-            "y": 245,
-            "floorId": "1f"
-          },
-          {
-            "label": "Stage",
-            "x": 840,
-            "y": 465,
-            "floorId": "1f"
-          }
-        ]
+        }
       }
     ]
   },

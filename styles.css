@@ -153,6 +153,12 @@ button:active {
   border-color: rgba(255, 255, 255, 0.08);
 }
 
+.op-badge-img {
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
