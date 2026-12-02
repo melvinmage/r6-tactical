@@ -1,0 +1,129 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
+
+:root {
+  --bg-deep: #09090b;
+  --bg-hud: rgba(13, 13, 18, 0.92);
+  --bg-card: #14141b;
+  --bg-hover: #1e1e28;
+  --border: rgba(255, 255, 255, 0.11);
+  --text: #f4f4f5;
+  --text-muted: #a1a1aa;
+  --hexa-orange: #e84f26;
+  --hexa-crimson: #991b1b;
+  --hexa-glow: rgba(232, 79, 38, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: var(--bg-deep);
+  color: var(--text);
+  overflow: hidden;
+  height: 100vh;
+}
+
+.font-display {
+  font-family: 'Barlow Condensed', 'Inter', sans-serif;
+  letter-spacing: 0.04em;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.hud-glass {
+  background: var(--bg-hud);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+}
+
+.chamfer-btn {
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.marker-badge {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  user-select: none;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 0.14s ease;
+}
+
+.marker-badge:hover {
+  transform: translate(-50%, -50%) scale(1.16);
+  z-index: 40;
+}
+
+.tool-active {
+  background: var(--hexa-orange) !important;
+  color: #ffffff !important;
+  border-color: var(--hexa-orange) !important;
+  box-shadow: 0 0 14px var(--hexa-glow);
+}
+
+.preset-clickable {
+  pointer-events: all;
+  cursor: pointer;
+}
+
+.preset-clickable:hover .preset-badge-circle {
+  transform: scale(1.18);
+  filter: drop-shadow(0 0 8px rgba(232, 79, 38, 0.9));
+}
+
+.preset-badge-circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+@keyframes pulseRing {
+  0%, 100% {
+    opacity: 0.95;
+    stroke-width: 5px;
+  }
+  50% {
+    opacity: 0.35;
+    stroke-width: 9px;
+  }
+}
+
+.preset-highlight-ring {
+  animation: pulseRing 1.2s ease-in-out infinite;
+}
+
+.tab-btn-active {
+  background: rgba(232, 79, 38, 0.18);
+  color: #ffffff;
+  border-color: rgba(232, 79, 38, 0.65);
+}
+
+.checklist-card-active {
+  border-color: #e84f26 !important;
+  background: rgba(232, 79, 38, 0.12) !important;
+  box-shadow: 0 0 0 1px rgba(232, 79, 38, 0.35);
+}

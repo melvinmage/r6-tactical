@@ -1,0 +1,317 @@
+{
+  "bank": {
+    "name": "Bank",
+    "floors": [
+      {
+        "id": "f1",
+        "label": "Basement",
+        "img": "assets/map2d/bank-1.jpg"
+      },
+      {
+        "id": "f2",
+        "label": "Ground",
+        "img": "assets/map2d/bank-2.jpg"
+      },
+      {
+        "id": "f3",
+        "label": "1st Floor",
+        "img": "assets/map2d/bank-3.jpg"
+      },
+      {
+        "id": "f4",
+        "label": "Roof",
+        "img": "assets/map2d/bank-4.jpg"
+      }
+    ]
+  },
+  "border": {
+    "name": "Border",
+    "floors": [
+      {
+        "id": "f1",
+        "label": "Ground",
+        "img": "assets/map2d/border-1.jpg"
+      },
+      {
+        "id": "f2",
+        "label": "1st Floor",
+        "img": "assets/map2d/border-2.jpg"
+      },
+      {
+        "id": "f3",
+        "label": "Roof",
+        "img": "assets/map2d/border-3.jpg"
+      }
+    ]
+  },
+  "chalet": {
+    "name": "Chalet",
+    "floors": [
+      {
+        "id": "f1",
+        "label": "Basement",
+        "img": "assets/map2d/chalet-1.jpg"
+      },
+      {
+        "id": "f2",
+        "label": "Ground",
+        "img": "assets/map2d/chalet-2.jpg"
+      },
+      {
+        "id": "f3",
+        "label": "1st Floor",
+        "img": "assets/map2d/chalet-3.jpg"
+      },
+      {
+        "id": "f4",
+        "label": "Roof",
+        "img": "assets/map2d/chalet-4.jpg"
+      }
+    ]
+  },
+  "clubhouse": {
+    "name": "Clubhouse",
+    "floors": [
+      {
+        "id": "f1",
+        "label": "Basement",
+        "img": "assets/map2d/clubhouse-1.jpg"
+      },
+      {
+        "id": "f2",
+        "label": "Ground",
+        "img": "assets/map2d/clubhouse-2.jpg"
+      },
+      {
+        "id": "f3",
+        "label": "2nd Floor",
+        "img": "assets/map2d/clubhouse-3.jpg"
+      },
+      {
+        "id": "f4",
+        "label": "Roof",
+        "img": "assets/map2d/clubhouse-4.jpg"
+      }
+    ]
+  },
+  "coastline": {
+    "name": "Coastline",
+    "floors": [
+      {
+        "id": "f1",
+        "label": "1st Floor",
+        "img": "assets/map2d/coastline-1.jpg"
+      },
+      {
+        "id": "f2",
+        "label": "2nd Floor",
+        "img": "assets/map2d/coastline-2.jpg"
+      },
+      {
+        "id": "f3",
+        "label": "Roof",
+        "img": "assets/map2d/coastline-3.jpg"
+      }
+    ]
+  },
+  "consulate": {
+    "name": "Consulate",
+    "floors": [
+      {
+        "id": "f1",
+        "label": "Basement",
+        "img": "assets/map2d/consulate-1.jpg"
+      },
+      {
+        "id": "f2",
+        "label": "Ground",
+        "img": "assets/map2d/consulate-2.jpg"
+      },
+      {
+        "id": "f3",
+        "label": "1st Floor",
+        "img": "assets/map2d/consulate-3.jpg"
+      },
+      {
+        "id": "f4",
+        "label": "Roof",
+        "img": "assets/map2d/consulate-4.jpg"
+      }
+    ]
+  },
+  "fortress": {
+    "name": "Fortress",
+    "floors": [
+      {
+        "id": "f1",
+        "label": "1st Floor",
+        "img": "assets/map2d/fortress-1.jpg"
+      },
+      {
+        "id": "f2",
+        "label": "2nd Floor",
+        "img": "assets/map2d/fortress-2.jpg"
+      },
+      {
+        "id": "f3",
+        "label": "Roof",
+        "img": "assets/map2d/fortress-3.jpg"
+      }
+    ]
+  },
+  "kafe-dostoyevsky": {
+    "name": "Kafe Dostoyevsky",
+    "floors": [
+      {
+        "id": "f1",
+        "label": "Basement",
+        "img": "assets/map2d/kafe-dostoyevsky-1.jpg"
+      },
+      {
+        "id": "f2",
+        "label": "Ground",
+        "img": "assets/map2d/kafe-dostoyevsky-2.jpg"
+      },
+      {
+        "id": "f3",
+        "label": "1st Floor",
+        "img": "assets/map2d/kafe-dostoyevsky-3.jpg"
+      },
+      {
+        "id": "f4",
+        "label": "Roof",
+        "img": "assets/map2d/kafe-dostoyevsky-4.jpg"
+      }
+    ]
+  },
+  "kanal": {
+    "name": "Kanal",
+    "floors": [
+      {
+        "id": "f1",
+        "label": "Ground",
+        "img": "assets/map2d/kanal-1.jpg"
+      },
+      {
+        "id": "f2",
+        "label": "Ground 2",
+        "img": "assets/map2d/kanal-2.jpg"
+      },
+      {
+        "id": "f3",
+        "label": "1st Floor",
+        "img": "assets/map2d/kanal-3.jpg"
+      },
+      {
+        "id": "f4",
+        "label": "2nd Floor",
+        "img": "assets/map2d/kanal-4.jpg"
+      },
+      {
+        "id": "f5",
+        "label": "Roof",
+        "img": "assets/map2d/kanal-5.jpg"
+      }
+    ]
+  },
+  "nighthaven-labs": {
+    "name": "Nighthaven Labs",
+    "floors": [
+      {
+        "id": "f1",
+        "label": "Basement",
+        "img": "assets/map2d/nighthaven-labs-1.jpg"
+      },
+      {
+        "id": "f2",
+        "label": "1st Floor",
+        "img": "assets/map2d/nighthaven-labs-2.jpg"
+      },
+      {
+        "id": "f3",
+        "label": "2nd Floor",
+        "img": "assets/map2d/nighthaven-labs-3.jpg"
+      },
+      {
+        "id": "f4",
+        "label": "Roof",
+        "img": "assets/map2d/nighthaven-labs-4.jpg"
+      }
+    ]
+  },
+  "oregon": {
+    "name": "Oregon",
+    "floors": [
+      {
+        "id": "f1",
+        "label": "Basement",
+        "img": "assets/map2d/oregon-1.jpg"
+      },
+      {
+        "id": "f2",
+        "label": "Ground",
+        "img": "assets/map2d/oregon-2.jpg"
+      },
+      {
+        "id": "f3",
+        "label": "1st Floor",
+        "img": "assets/map2d/oregon-3.jpg"
+      },
+      {
+        "id": "f4",
+        "label": "2nd Floor",
+        "img": "assets/map2d/oregon-4.jpg"
+      },
+      {
+        "id": "f5",
+        "label": "Roof",
+        "img": "assets/map2d/oregon-5.jpg"
+      }
+    ]
+  },
+  "outback": {
+    "name": "Outback",
+    "floors": [
+      {
+        "id": "f1",
+        "label": "1st Floor",
+        "img": "assets/map2d/outback-1.jpg"
+      },
+      {
+        "id": "f2",
+        "label": "2nd Floor",
+        "img": "assets/map2d/outback-2.jpg"
+      },
+      {
+        "id": "f3",
+        "label": "Roof",
+        "img": "assets/map2d/outback-3.jpg"
+      }
+    ]
+  },
+  "villa": {
+    "name": "Villa",
+    "floors": [
+      {
+        "id": "f1",
+        "label": "Basement",
+        "img": "assets/map2d/villa-1.jpg"
+      },
+      {
+        "id": "f2",
+        "label": "1st Floor",
+        "img": "assets/map2d/villa-2.jpg"
+      },
+      {
+        "id": "f3",
+        "label": "2nd Floor",
+        "img": "assets/map2d/villa-3.jpg"
+      },
+      {
+        "id": "f4",
+        "label": "Roof",
+        "img": "assets/map2d/villa-4.jpg"
+      }
+    ]
+  }
+}

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>R6 Tactical Hub · r6.mmage.fr — Guides, Setups & Top 3 Agents</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col bg-[#09090b] text-zinc-100 select-none">
+
+  <!-- TOP NAVIGATION HEADER -->
+  <header class="h-12 shrink-0 px-3 bg-[#0d0d13] border-b border-white/10 flex items-center justify-between gap-2 z-40">
+    <div class="flex items-center gap-3 min-w-0">
+      <button onclick="R6App.setView('game')" class="flex items-center gap-2 shrink-0 group">
+        <span class="w-2.5 h-2.5 rounded-sm rotate-45 bg-[#e84f26] shadow-[0_0_10px_#e84f26]"></span>
+        <span class="font-display text-lg font-extrabold uppercase tracking-wider text-white group-hover:text-[#e84f26] transition-colors">R6 Tactical</span>
+        <span class="hidden sm:inline font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-zinc-400">r6.mmage.fr</span>
+      </button>
+
+      <nav class="flex items-center gap-1 ml-1 sm:ml-3">
+        <button id="nav-game" onclick="R6App.setView('game')" class="px-2.5 py-1 rounded-md border border-transparent text-xs font-semibold transition-colors">🎯 En Game</button>
+        <button id="nav-maps" onclick="R6App.setView('maps')" class="px-2.5 py-1 rounded-md border border-transparent text-xs font-semibold transition-colors">🗺️ Maps (14)</button>
+        <button id="nav-profiles" onclick="R6App.setView('profiles')" class="px-2.5 py-1 rounded-md border border-transparent text-xs font-semibold transition-colors">👤 Profils & Stats</button>
+      </nav>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 bg-zinc-900/90 border border-white/10 rounded-lg px-2 py-1">
+        <span class="hidden md:inline text-[10px] uppercase tracking-wider text-zinc-400 font-bold">Profil</span>
+        <select id="profile-select" onchange="R6App.selectProfile(this.value)" class="bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer"></select>
+      </div>
+      <button onclick="R6App.setView('profiles'); R6App.openNewProfilePrompt();" title="Ajouter un pote" class="hidden sm:inline-flex px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-xs font-semibold text-zinc-300">+ Pote</button>
+    </div>
+  </header>
+
+  <!-- ======================================================================== -->
+  <!-- VIEW 1: EN GAME (BLUEPRINT + RIGHT TACTICAL PANEL)                       -->
+  <!-- ======================================================================== -->
+  <main id="view-game" class="flex-1 flex min-h-0 relative">
+
+    <!-- LEFT / CENTER: INTERACTIVE MAP & CONTROLS -->
+    <section class="flex-1 flex flex-col min-w-0 min-h-0 relative bg-[#07070a]">
+
+      <!-- TACTICAL CONTEXT STRIP (MAP + RANKED SITES + SIDE + MODE) -->
+      <div class="shrink-0 px-3 py-2 bg-[#0c0c11]/95 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 z-20">
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <button onclick="R6App.toggleMapSheet()" class="chamfer-btn bg-zinc-900 hover:bg-zinc-800 border border-white/15 hover:border-[#e84f26]/70 px-3 py-1.5 flex items-center gap-2 transition-colors">
+            <span class="w-2 h-2 rounded-full bg-[#e84f26]"></span>
+            <span id="current-map-title" class="font-display text-base font-extrabold uppercase text-white leading-none"></span>
+            <span class="text-[10px] text-zinc-400">▾</span>
+          </button>
+
+          <span id="map-winrate-pill" class="hidden lg:inline-flex items-center gap-1.5 px-2 py-1 rounded bg-zinc-900/90 border border-white/10 font-mono text-[11px] text-zinc-300"></span>
+
+          <!-- Ranked Sites Ranked #1..#4 -->
+          <div id="site-pills" class="flex flex-wrap items-center gap-1"></div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Side Switch (DEF / ATK) -->
+          <div class="flex items-center bg-zinc-900 border border-white/10 rounded-lg p-0.5 text-xs">
+            <button id="side-def" onclick="R6App.setSide('def')" class="px-2.5 py-1 rounded-md font-semibold transition-colors">🛡️ Défense</button>
+            <button id="side-atk" onclick="R6App.setSide('atk')" class="px-2.5 py-1 rounded-md font-semibold transition-colors">⚔️ Attaque</button>
+          </div>
+
+          <!-- Mode Switch (Guide / Dessiner) -->
+          <div class="flex items-center bg-zinc-900 border border-white/10 rounded-lg p-0.5 text-xs">
+            <button id="mode-guide" onclick="R6App.setMode('guide')" class="px-2.5 py-1 rounded-md font-semibold transition-colors">📖 Guide</button>
+            <button id="mode-draw" onclick="R6App.setMode('draw')" class="px-2.5 py-1 rounded-md font-semibold transition-colors">✏️ Dessiner</button>
+          </div>
+
+          <button onclick="R6App.togglePanel()" id="btn-panel-toggle" class="md:hidden px-2.5 py-1.5 rounded-lg bg-[#e84f26] text-white text-xs font-bold">Guide ▾</button>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE BLUEPRINT VIEWPORT -->
+      <div id="board-viewport" class="relative flex-1 overflow-hidden flex items-center justify-center bg-[#060608]">
+        <div id="board-stage" class="relative origin-center transition-transform duration-100 ease-out">
+          <img id="map-image" src="" alt="" class="w-full h-full block pointer-events-none select-none" />
+          <svg id="preset-svg" viewBox="0 0 1600 900" class="absolute inset-0 w-full h-full z-10 pointer-events-none">
+            <defs>
+              <marker id="preset-arrow-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+              </marker>
+              <marker id="preset-arrow-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+              </marker>
+            </defs>
+            <g id="preset-shapes"></g>
+          </svg>
+          <svg id="draw-svg" viewBox="0 0 1600 900" class="absolute inset-0 w-full h-full z-20 pointer-events-none">
+            <defs>
+              <marker id="draw-arrow-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+              </marker>
+              <marker id="draw-arrow-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+              </marker>
+            </defs>
+            <g id="svg-shapes"></g>
+          </svg>
+          <div id="markers-layer" class="absolute inset-0 z-30 pointer-events-none"></div>
+        </div>
+
+        <!-- ACTIVE FLOOR BADGE (TOP-LEFT INSIDE VIEWPORT) -->
+        <div class="absolute top-3 left-3 z-20 pointer-events-none flex items-center gap-2">
+          <div class="hud-glass rounded-lg px-2.5 py-1.5 flex items-center gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-widest text-[#e84f26]">Étage</span>
+            <span id="active-floor-badge" class="font-display text-sm font-bold uppercase text-white leading-none"></span>
+          </div>
+          <div id="draw-mode-hint" class="hidden hud-glass rounded-lg px-2.5 py-1 text-[11px] text-amber-300 font-medium">
+            Mode Dessin actif · Trace par-dessus ou en libre
+          </div>
+        </div>
+
+        <!-- FLOATING BLUEPRINT ITEM TOOLTIP -->
+        <div id="blueprint-tooltip" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-30 hud-glass rounded-xl p-3 max-w-sm w-[90%] border-[#e84f26]/60 shadow-2xl">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="tt-num" class="w-6 h-6 rounded-full bg-[#e84f26] text-white font-mono text-xs font-bold flex items-center justify-center shrink-0"></span>
+              <div>
+                <div id="tt-title" class="text-xs font-bold text-white leading-tight"></div>
+                <div id="tt-meta" class="text-[10px] text-zinc-400 uppercase tracking-wider mt-0.5"></div>
+              </div>
+            </div>
+            <button onclick="R6App.selectPresetItem(null)" class="text-zinc-400 hover:text-white text-xs px-1">✕</button>
+          </div>
+          <p id="tt-desc" class="text-xs text-zinc-200 mt-2 leading-relaxed select-text"></p>
+        </div>
+
+        <!-- RIGHT-EDGE VERTICAL FLOOR SELECTOR WITH ACTION COUNT BADGES -->
+        <div id="floor-tabs" class="absolute right-3 top-1/2 -translate-y-1/2 z-30 flex flex-col gap-1.5"></div>
+
+        <!-- BOTTOM FLOATING BAR (DYNAMIC: GUIDE LAYERS OR DRAW TOOLS) -->
+        <div id="bottom-bar" class="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 max-w-[96%]"></div>
+
+        <!-- FLOATING GADGETS TRAY (DRAW MODE) -->
+        <div id="tools-panel" class="hidden absolute bottom-16 left-1/2 -translate-x-1/2 z-30 hud-glass rounded-xl p-3 w-[440px] max-w-[94%] max-h-[55vh] overflow-y-auto space-y-2.5 shadow-2xl">
+          <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+            <span class="font-display text-sm font-bold uppercase tracking-wider text-white">Poser un Gadget / Opérateur (40)</span>
+            <button onclick="R6App.toggleTools(false)" class="text-xs text-zinc-400 hover:text-white px-1.5">✕</button>
+          </div>
+          <div id="gadget-tray" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT TACTICAL PANEL -->
+    <aside id="tactical-panel" class="hidden md:flex w-full md:w-[385px] lg:w-[410px] shrink-0 bg-[#0c0c11] border-l border-white/10 flex-col min-h-0 z-30">
+      <div class="shrink-0 p-2 border-b border-white/10 grid grid-cols-3 gap-1 bg-zinc-950/60">
+        <button id="ptab-guide" onclick="R6App.setPanelTab('guide')" class="py-1.5 px-2 rounded-lg border border-transparent text-xs font-semibold transition-colors">📋 Guide Site</button>
+        <button id="ptab-agents" onclick="R6App.setPanelTab('agents')" class="py-1.5 px-2 rounded-lg border border-transparent text-xs font-semibold transition-colors">🏆 Top 3 Agents</button>
+        <button id="ptab-notes" onclick="R6App.setPanelTab('notes')" class="py-1.5 px-2 rounded-lg border border-transparent text-xs font-semibold transition-colors">📝 Notes & Lien</button>
+      </div>
+      <div id="panel-body" class="flex-1 overflow-y-auto p-3.5 space-y-3 select-text"></div>
+    </aside>
+  </main>
+
+  <!-- ======================================================================== -->
+  <!-- VIEW 2: ALL MAPS OVERVIEW (14 MAPS)                                      -->
+  <!-- ======================================================================== -->
+  <section id="view-maps" class="hidden flex-1 overflow-y-auto p-4 sm:p-6 bg-[#09090b] select-text">
+    <div class="max-w-7xl mx-auto space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+        <div>
+          <h1 class="font-display text-2xl font-extrabold uppercase text-white">Atlas Ranked & Top Agents par Map</h1>
+          <p class="text-xs text-zinc-400">Clique sur une map pour ouvrir directement son meilleur site (#1), le schéma exact des renfos/rotas et ton Top 3 agents.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="maps-view-search" type="text" placeholder="Rechercher une map (ex: Bank)..." oninput="R6App.renderMapsView()" class="px-3 py-1.5 rounded-lg bg-zinc-900 border border-white/15 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#e84f26]" />
+          <div class="flex bg-zinc-900 border border-white/10 rounded-lg p-0.5 text-xs">
+            <button id="mv-filter-all" onclick="R6App.setMapsFilter('all')" class="px-2.5 py-1 rounded-md font-semibold">Toutes (14)</button>
+            <button id="mv-filter-guided" onclick="R6App.setMapsFilter('guided')" class="px-2.5 py-1 rounded-md font-semibold">Pool Ranked (13)</button>
+          </div>
+          <div class="flex bg-zinc-900 border border-white/10 rounded-lg p-0.5 text-xs">
+            <button id="mv-side-def" onclick="R6App.setSide('def')" class="px-2.5 py-1 rounded-md font-semibold">🛡️ DEF</button>
+            <button id="mv-side-atk" onclick="R6App.setSide('atk')" class="px-2.5 py-1 rounded-md font-semibold">⚔️ ATK</button>
+          </div>
+        </div>
+      </div>
+      <div id="maps-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+  </section>
+
+  <!-- ======================================================================== -->
+  <!-- VIEW 3: PROFILES & STATS MANAGER (MULTI-PROFILES FOR FRIENDS)            -->
+  <!-- ======================================================================== -->
+  <section id="view-profiles" class="hidden flex-1 overflow-y-auto p-4 sm:p-6 bg-[#09090b] select-text">
+    <div id="profiles-container" class="max-w-6xl mx-auto space-y-5"></div>
+  </section>
+
+  <!-- QUICK MAP SWITCHER BOTTOM SHEET -->
+  <div id="map-sheet" class="hidden fixed inset-x-0 bottom-0 z-50 hud-glass border-t border-[#e84f26]/60 p-4 space-y-3 shadow-2xl">
+    <div class="flex items-center justify-between gap-3 max-w-6xl mx-auto">
+      <div class="flex items-center gap-3">
+        <span class="font-display text-lg font-extrabold uppercase text-white">Changer de carte</span>
+        <input id="map-search" type="text" placeholder="Rechercher..." oninput="R6App.renderMapNav()" class="px-3 py-1.5 rounded-lg bg-zinc-900 border border-white/15 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#e84f26]" />
+      </div>
+      <button onclick="R6App.toggleMapSheet(false)" class="px-3 py-1 rounded-lg bg-zinc-900 border border-white/10 text-xs text-zinc-300 hover:text-white">Fermer ✕</button>
+    </div>
+    <div id="map-nav" class="flex gap-2.5 overflow-x-auto pb-1 max-w-6xl mx-auto"></div>
+  </div>
+
+  <script src="data/operators.js"></script>
+  <script src="data/maps.js"></script>
+  <script src="data/setups.js"></script>
+  <script src="data/setups_extra.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
