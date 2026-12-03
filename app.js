@@ -119,7 +119,12 @@
     undoStack: {},
     siteNotes: {},
 
-    profOpSide: 'def',
+    profOpSide: 'def', // all | def | atk
+    profOpSort: 'rounds', // rounds | kd | wr | hs | name
+    profOpSortDir: 'desc', // desc | asc
+    profOpRole: 'all',
+    profMinRounds: 0,
+    profMapSort: 'default', // default | def | atk | matches
     profOpSearch: '',
     profOpOnlyMine: false,
     showNewProfileForm: false,
@@ -1699,7 +1704,85 @@
 
   function setProfOpSide(side) {
     state.profOpSide = side;
+    state.profOpRole = 'all';
     renderProfilesView();
+  }
+
+  function setProfOpSort(key) {
+    if (state.profOpSort === key) {
+      state.profOpSortDir = state.profOpSortDir === 'desc' ? 'asc' : 'desc';
+    } else {
+      state.profOpSort = key;
+      state.profOpSortDir = key === 'name' ? 'asc' : 'desc';
+    }
+    renderProfilesView();
+  }
+
+  function setProfOpRole(role) {
+    state.profOpRole = role || 'all';
+    renderProfilesView();
+  }
+
+  function setProfMinRounds(n) {
+    state.profMinRounds = Number(n) || 0;
+    renderProfilesView();
+  }
+
+  function setProfMapSort(key) {
+    state.profMapSort = key || 'default';
+    renderProfilesView();
+  }
+
+  function copyProfileSummary() {
+    const p = getActiveProfile();
+    if (!p) return;
+    const pOps = p.ops || {};
+    const getR = st => (window.R6Recommender && window.R6Recommender.getOpRounds ? window.R6Recommender.getOpRounds(st) || 0 : (st && st.rounds) || 0);
+    let totalR = 0; let kdS = 0; let kdW = 0; let wrS = 0; let wrW = 0;
+    Object.values(pOps).forEach(st => {
+      if (!st) return;
+      const r = getR(st);
+      totalR += r;
+      const w = r > 0 ? r : 1;
+      if (st.kd != null) { kdS += Number(st.kd) * w; kdW += w; }
+      if (st.wr != null) { wrS += Number(st.wr) * w; wrW += w; }
+    });
+    const topSide = side => window.R6_OPERATORS
+      .filter(o => o.side === side && pOps[o.id])
+      .map(o => ({ o, st: pOps[o.id], r: getR(pOps[o.id]) }))
+      .filter(x => x.r > 0 || x.st.kd != null || x.st.wr != null)
+      .sort((a, b) => (b.r - a.r) || ((b.st.kd || 0) - (a.st.kd || 0)))
+      .slice(0, 3)
+      .map(x => `${x.o.name} (${x.st.kd != null ? Number(x.st.kd).toFixed(2) + ' K/D' : '-'}${x.st.wr != null ? ' / ' + Number(x.st.wr).toFixed(1) + '%' : ''}${x.r > 0 ? ' / ' + x.r + ' rds' : ''})`)
+      .join(', ');
+    const topMaps = window.R6_MAPS
+      .map(m => ({ m, ms: p.mapStats && p.mapStats[m.id] }))
+      .filter(x => x.ms && (x.ms.def || x.ms.atk))
+      .slice(0, 4)
+      .map(x => `${x.m.name} (DEF ${x.ms.def || '-'} / ATK ${x.ms.atk || '-'})`)
+      .join(', ');
+    const lines = [
+      `R6 Ranked (Toutes saisons) | ${p.name}`,
+      `Rounds: ${totalR || '-'} | K/D moyen: ${kdW ? (kdS / kdW).toFixed(2) : '-'} | Win%: ${wrW ? (wrS / wrW).toFixed(1) + '%' : '-'}`
+    ];
+    const defTxt = topSide('def');
+    const atkTxt = topSide('atk');
+    if (defTxt) lines.push(`Top DEF: ${defTxt}`);
+    if (atkTxt) lines.push(`Top ATK: ${atkTxt}`);
+    if (topMaps) lines.push(`Maps: ${topMaps}`);
+    const out = lines.join('\n');
+    const markCopied = () => {
+      const btn = document.getElementById('btn-copy-prof-summary');
+      if (!btn) return;
+      const prev = btn.innerHTML;
+      btn.textContent = 'Copié !';
+      setTimeout(() => { if (btn) btn.innerHTML = prev; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(out).then(markCopied).catch(() => prompt('Copie ce résumé :', out));
+    } else {
+      prompt('Copie ce résumé :', out);
+    }
   }
 
   function setProfOpSearch(q) {
@@ -1836,29 +1919,48 @@
     const catalogIdx = {};
     window.R6_OPERATORS.forEach((o, i) => { catalogIdx[o.id] = i; });
 
-    const opsList = window.R6_OPERATORS.filter(op => {
-      if (op.side !== state.profOpSide) return false;
+    const sidePool = window.R6_OPERATORS.filter(op => state.profOpSide === 'all' || op.side === state.profOpSide);
+    const availableRoles = [...new Set(sidePool.flatMap(o => o.roles || []))].sort((a, b) =>
+      (ROLE_LABELS[a] || a).localeCompare(ROLE_LABELS[b] || b)
+    );
+    if (state.profOpRole !== 'all' && !availableRoles.includes(state.profOpRole)) {
+      state.profOpRole = 'all';
+    }
+
+    const baseFiltered = sidePool.filter(op => {
+      if (state.profOpRole !== 'all' && !(op.roles || []).includes(state.profOpRole)) return false;
       if (state.profOpSearch && !op.name.toLowerCase().includes(state.profOpSearch.trim().toLowerCase())) return false;
       if (state.profOpOnlyMine && !isPlayedEntry(pOps[op.id])) return false;
       return true;
-    }).sort((a, b) => {
-      const sa = pOps[a.id];
-      const sb = pOps[b.id];
-      const pa = isPlayedEntry(sa) ? 1 : 0;
-      const pb = isPlayedEntry(sb) ? 1 : 0;
-      if (pb !== pa) return pb - pa;
-      const ra = getRounds(sa);
-      const rb = getRounds(sb);
-      if (rb !== ra) return rb - ra;
-      const affScore = st => (st && st.affinity === 'main' ? 2 : (st && st.affinity === 'comfort' ? 1 : 0));
-      const da = affScore(sa);
-      const db = affScore(sb);
-      if (db !== da) return db - da;
-      return (catalogIdx[a.id] || 0) - (catalogIdx[b.id] || 0);
     });
 
-    const playedSideList = opsList.filter(op => isPlayedEntry(pOps[op.id]));
-    const unplayedSideList = opsList.filter(op => !isPlayedEntry(pOps[op.id]));
+    const sortDir = state.profOpSortDir === 'asc' ? 1 : -1;
+    const playedSideList = baseFiltered
+      .filter(op => isPlayedEntry(pOps[op.id]) && (state.profMinRounds === 0 || getRounds(pOps[op.id]) >= state.profMinRounds))
+      .sort((a, b) => {
+        const sa = pOps[a.id] || {};
+        const sb = pOps[b.id] || {};
+        if (state.profOpSort === 'name') {
+          return a.name.localeCompare(b.name) * sortDir;
+        }
+        const getVal = (st) => {
+          if (state.profOpSort === 'rounds') return getRounds(st) > 0 ? getRounds(st) : null;
+          const raw = st[state.profOpSort];
+          return raw != null && !Number.isNaN(Number(raw)) ? Number(raw) : null;
+        };
+        const va = getVal(sa);
+        const vb = getVal(sb);
+        if (va == null && vb != null) return 1;
+        if (vb == null && va != null) return -1;
+        if (va != null && vb != null && va !== vb) return (va - vb) * sortDir;
+        const rDiff = getRounds(sb) - getRounds(sa);
+        if (rDiff !== 0) return rDiff;
+        return (catalogIdx[a.id] || 0) - (catalogIdx[b.id] || 0);
+      });
+
+    const unplayedSideList = state.profMinRounds > 0
+      ? []
+      : baseFiltered.filter(op => !isPlayedEntry(pOps[op.id]));
 
     const kdColor = v => {
       if (v == null || Number.isNaN(Number(v))) return 'text-zinc-500';
@@ -1875,6 +1977,10 @@
       return Number(v) >= 55 ? 'text-sky-300' : 'text-zinc-200';
     };
 
+    const colHeadCls = key => state.profOpSort === key
+      ? 'text-[9px] font-bold uppercase tracking-wider text-[#e84f26]'
+      : 'text-[9px] font-semibold uppercase tracking-wider text-zinc-500';
+
     const renderPlayedCard = op => {
       const pOp = pOps[op.id] || {};
       const rds = getRounds(pOp);
@@ -1887,6 +1993,9 @@
         : (aff === 'comfort'
           ? `<span class="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-500/40 text-sky-300 text-[10px] font-bold uppercase tracking-wider shrink-0">Confort</span>`
           : '');
+      const sideTag = state.profOpSide === 'all'
+        ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold mr-1 ${op.side === 'def' ? 'bg-sky-500/15 text-sky-300' : 'bg-[#e84f26]/15 text-[#e84f26]'}">${op.side.toUpperCase()}</span>`
+        : '';
       const wrPct = pOp.wr != null && !Number.isNaN(Number(pOp.wr)) ? Math.max(0, Math.min(100, Number(pOp.wr))) : null;
       const wrBarColor = wrPct != null ? (wrPct >= 55 ? 'bg-emerald-400' : (wrPct >= 50 ? 'bg-sky-400' : 'bg-amber-400')) : 'bg-zinc-700';
 
@@ -1897,7 +2006,7 @@
               ${renderOpAvatar(op, 'w-12 h-12')}
               <div class="min-w-0">
                 <div class="font-display text-lg font-extrabold uppercase tracking-wide text-[#f4f4f6] leading-tight truncate">${esc(op.name)}</div>
-                <div class="text-[11px] text-zinc-400 truncate">${esc(formatRoles(op.roles))}</div>
+                <div class="text-[11px] text-zinc-400 truncate flex items-center">${sideTag}<span class="truncate">${esc(formatRoles(op.roles))}</span></div>
               </div>
             </div>
             ${affBadge}
@@ -1905,19 +2014,19 @@
 
           <div class="grid grid-cols-4 divide-x divide-white/[0.07] rounded-lg bg-[#07080a]/85 border border-white/[0.06] py-2 text-center">
             <div class="px-1">
-              <div class="text-[9px] font-semibold uppercase tracking-wider text-zinc-500">K/D</div>
+              <div class="${colHeadCls('kd')}">K/D</div>
               <div class="font-mono tabular-nums text-xs font-bold mt-0.5 ${kdColor(pOp.kd)}">${pOp.kd != null ? Number(pOp.kd).toFixed(2) : '-'}</div>
             </div>
             <div class="px-1">
-              <div class="text-[9px] font-semibold uppercase tracking-wider text-zinc-500">Win %</div>
+              <div class="${colHeadCls('wr')}">Win %</div>
               <div class="font-mono tabular-nums text-xs font-bold mt-0.5 ${wrColor(pOp.wr)}">${pOp.wr != null ? `${Number(pOp.wr).toFixed(1)}%` : '-'}</div>
             </div>
             <div class="px-1">
-              <div class="text-[9px] font-semibold uppercase tracking-wider text-zinc-500">HS %</div>
+              <div class="${colHeadCls('hs')}">HS %</div>
               <div class="font-mono tabular-nums text-xs font-bold mt-0.5 ${hsColor(pOp.hs)}">${pOp.hs != null ? `${Number(pOp.hs).toFixed(1)}%` : '-'}</div>
             </div>
             <div class="px-1">
-              <div class="text-[9px] font-semibold uppercase tracking-wider text-zinc-500">Rounds</div>
+              <div class="${colHeadCls('rounds')}">Rounds</div>
               <div class="font-mono tabular-nums text-xs font-bold mt-0.5 ${rds > 0 ? 'text-[#f4f4f6]' : 'text-zinc-500'}">${rds > 0 ? rds : '-'}</div>
             </div>
           </div>
@@ -2011,6 +2120,10 @@
             <p class="text-xs text-zinc-400 mt-0.5">${esc(p.rolePref || 'Stats Classé · Toutes saisons')}</p>
           </div>
           <div class="flex items-center gap-2">
+            <button id="btn-copy-prof-summary" onclick="R6App.copyProfileSummary()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#121318] hover:bg-zinc-800 border border-white/10 text-xs font-semibold text-zinc-200">
+              <i class="ph ph-copy text-xs text-[#e84f26]" aria-hidden="true"></i>
+              <span>Copier résumé</span>
+            </button>
             <button onclick="R6App.duplicateProfile()" class="px-3 py-1.5 rounded-lg bg-[#121318] hover:bg-zinc-800 border border-white/10 text-xs font-semibold text-zinc-300">Dupliquer</button>
             ${state.profiles.length > 1 ? `<button onclick="R6App.deleteProfile('${esc(p.id)}')" class="px-3 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/70 border border-red-500/30 text-xs font-semibold text-red-300">Supprimer</button>` : ''}
           </div>
@@ -2037,16 +2150,17 @@
       </div>
 
       <!-- AGENTS & STATS (LECTURE SEULE) -->
-      <div class="p-4 rounded-lg bg-[#0d0e11] border border-white/[0.09] space-y-4">
+      <div class="p-4 rounded-lg bg-[#0d0e11] border border-white/[0.09] space-y-3.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5">
+          <div class="flex flex-wrap items-center gap-2.5">
             <h2 class="font-display text-lg font-extrabold uppercase text-[#f4f4f6]">Agents &amp; Stats (${window.R6_OPERATORS.length})</h2>
             <div class="flex bg-[#121318] border border-white/[0.09] rounded-lg p-0.5 text-xs">
+              <button onclick="R6App.setProfOpSide('all')" class="px-2.5 py-1 rounded-md font-semibold ${state.profOpSide === 'all' ? 'bg-zinc-200 text-[#07080a]' : 'text-zinc-400 hover:text-white'}">Tous (${window.R6_OPERATORS.length})</button>
               <button onclick="R6App.setProfOpSide('def')" class="px-2.5 py-1 rounded-md font-semibold ${state.profOpSide === 'def' ? 'bg-sky-600 text-white' : 'text-zinc-400 hover:text-white'}">Défense (${sideDefCount})</button>
               <button onclick="R6App.setProfOpSide('atk')" class="px-2.5 py-1 rounded-md font-semibold ${state.profOpSide === 'atk' ? 'bg-[#e84f26] text-white' : 'text-zinc-400 hover:text-white'}">Attaque (${sideAtkCount})</button>
             </div>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <label for="prof-op-search" class="sr-only">Filtrer un agent</label>
             <input id="prof-op-search" type="text" value="${esc(state.profOpSearch)}" oninput="R6App.setProfOpSearch(this.value)" placeholder="Filtrer un agent..."
               class="px-2.5 py-1.5 rounded-lg bg-[#121318] border border-white/15 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#e84f26]" />
@@ -2054,6 +2168,57 @@
               class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold ${state.profOpOnlyMine ? 'bg-[#e84f26]/20 border-[#e84f26] text-white' : 'bg-[#121318] border-white/10 text-zinc-400 hover:text-white'}">
               Mes picks uniquement
             </button>
+          </div>
+        </div>
+
+        <!-- BARRE DE TRI & FILTRES PRATIQUES -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-white/[0.07]">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mr-1">Trier :</span>
+            ${[
+              { k: 'rounds', lbl: 'Rounds' },
+              { k: 'kd', lbl: 'K/D' },
+              { k: 'wr', lbl: 'Win %' },
+              { k: 'hs', lbl: 'HS %' },
+              { k: 'name', lbl: 'A-Z' }
+            ].map(opt => {
+              const active = state.profOpSort === opt.k;
+              const dirIcon = state.profOpSortDir === 'desc' ? 'ph-arrow-down' : 'ph-arrow-up';
+              return `
+                <button onclick="R6App.setProfOpSort('${opt.k}')"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-semibold ${
+                    active
+                      ? 'bg-[#e84f26]/20 border-[#e84f26] text-white'
+                      : 'bg-[#121318] border-white/[0.09] text-zinc-400 hover:text-white hover:border-white/25'
+                  }">
+                  <span>${opt.lbl}</span>
+                  ${active ? `<i class="ph-bold ${dirIcon} text-[10px] text-[#e84f26]" aria-hidden="true"></i>` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mr-0.5">Min. rds</span>
+              ${[0, 20, 50, 100].map(minR => `
+                <button onclick="R6App.setProfMinRounds(${minR})"
+                  class="px-2 py-1 rounded-lg border font-mono text-[11px] font-semibold ${
+                    state.profMinRounds === minR
+                      ? 'bg-zinc-200 border-zinc-200 text-[#07080a]'
+                      : 'bg-[#121318] border-white/[0.09] text-zinc-400 hover:text-white'
+                  }">${minR === 0 ? 'Tous' : `${minR}+`}</button>
+              `).join('')}
+            </div>
+
+            <div>
+              <label for="prof-op-role" class="sr-only">Filtrer par rôle</label>
+              <select id="prof-op-role" onchange="R6App.setProfOpRole(this.value)"
+                class="px-2.5 py-1 rounded-lg bg-[#121318] border border-white/[0.12] text-xs font-semibold text-zinc-200 focus:outline-none focus:border-[#e84f26]">
+                <option value="all" ${state.profOpRole === 'all' ? 'selected' : ''}>Tous les rôles</option>
+                ${availableRoles.map(r => `<option value="${esc(r)}" ${state.profOpRole === r ? 'selected' : ''}>${esc(ROLE_LABELS[r] || r)}</option>`).join('')}
+              </select>
+            </div>
           </div>
         </div>
 
@@ -2075,12 +2240,41 @@
 
       <!-- WINRATES PAR MAP (LECTURE SEULE) -->
       <div class="p-4 rounded-lg bg-[#0d0e11] border border-white/[0.09] space-y-3">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="font-display text-lg font-extrabold uppercase text-[#f4f4f6]">Winrates par Map (${esc(p.name)})</h2>
-          <span class="text-[11px] text-zinc-400">Clique une map pour ouvrir le board</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 mr-0.5">Trier :</span>
+            ${[
+              { k: 'default', lbl: 'Pool Ranked' },
+              { k: 'def', lbl: 'DEF %' },
+              { k: 'atk', lbl: 'ATK %' },
+              { k: 'matches', lbl: 'Matchs' }
+            ].map(opt => `
+              <button onclick="R6App.setProfMapSort('${opt.k}')"
+                class="px-2 py-1 rounded-lg border text-[11px] font-semibold ${
+                  state.profMapSort === opt.k
+                    ? 'bg-[#e84f26]/20 border-[#e84f26] text-white'
+                    : 'bg-[#121318] border-white/[0.09] text-zinc-400 hover:text-white'
+                }">${opt.lbl}</button>
+            `).join('')}
+          </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5">
-          ${window.R6_MAPS.map(m => {
+          ${[...window.R6_MAPS].sort((a, b) => {
+            if (state.profMapSort === 'default') return 0;
+            const ma = (p.mapStats && p.mapStats[a.id]) || {};
+            const mb = (p.mapStats && p.mapStats[b.id]) || {};
+            const val = ms => {
+              if (state.profMapSort === 'matches') return ms.matches != null ? Number(ms.matches) : null;
+              return parsePct(ms[state.profMapSort]);
+            };
+            const va = val(ma);
+            const vb = val(mb);
+            if (va == null && vb != null) return 1;
+            if (vb == null && va != null) return -1;
+            if (va != null && vb != null && vb !== va) return vb - va;
+            return 0;
+          }).map(m => {
             const ms = (p.mapStats && p.mapStats[m.id]) || {};
             const defNum = parsePct(ms.def);
             const atkNum = parsePct(ms.atk);
@@ -2467,6 +2661,11 @@
     deleteProfile,
     updateProfileField,
     setProfOpSide,
+    setProfOpSort,
+    setProfOpRole,
+    setProfMinRounds,
+    setProfMapSort,
+    copyProfileSummary,
     setProfOpSearch,
     setProfOpOnlyMine,
     cycleOpAffinity,
