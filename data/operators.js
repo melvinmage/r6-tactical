@@ -89,23 +89,23 @@ window.R6_DEFAULT_PROFILES = [
     rolePref: 'Support / Hard Breach / Anchor',
     isDefault: true,
     ops: {
-      hibana: { affinity: 'main', kd: 1.37, wr: null, hs: null, note: 'Trappes & lignes' },
-      thermite: { affinity: 'main', kd: 1.41, wr: null, hs: null, note: 'Murs principaux' },
-      osa: { affinity: 'main', kd: null, wr: 59.3, hs: null, note: 'Bouclier & plant cover' },
-      thatcher: { affinity: 'main', kd: 1.44, wr: null, hs: null, note: 'EMP anti-Kaid/Bandit' },
-      ace: { affinity: 'comfort', kd: null, wr: 51.7, hs: null, note: 'Breach polyvalent' },
-      nomad: { affinity: 'comfort', kd: null, wr: null, hs: 66.7, note: 'Anti-flank' },
-      capitao: { affinity: 'comfort', kd: null, wr: null, hs: 64.6, note: 'Smoke & feu plant' },
-      maverick: { affinity: 'comfort', kd: null, wr: null, hs: null, note: 'Ouvre mur électrifié' },
-      mira: { affinity: 'main', kd: 1.51, wr: null, hs: null, note: 'Tenue de site' },
-      mute: { affinity: 'main', kd: 1.46, wr: null, hs: null, note: 'Brouilleurs + pompe' },
-      kaid: { affinity: 'main', kd: null, wr: null, hs: null, note: 'AUG A3 · Trappes & murs' },
-      bandit: { affinity: 'main', kd: null, wr: 67.9, hs: null, note: 'Bandit trick' },
-      azami: { affinity: 'main', kd: null, wr: 58.8, hs: null, note: 'Barrières Kiba' },
-      aruni: { affinity: 'comfort', kd: 1.82, wr: null, hs: null, note: 'Portes Surya' },
-      castle: { affinity: 'comfort', kd: null, wr: 59.6, hs: null, note: 'Fermeture lignes' },
-      doc: { affinity: 'comfort', kd: null, wr: null, hs: null, note: 'Hold longue distance' },
-      thunderbird: { affinity: 'comfort', kd: null, wr: null, hs: null, note: 'Stations Kóna' }
+      hibana: { affinity: 'main', kd: 1.37, wr: 56.2, hs: 51.4, rounds: 214, note: '' },
+      thermite: { affinity: 'main', kd: 1.41, wr: 54.8, hs: 48.2, rounds: 196, note: '' },
+      osa: { affinity: 'main', kd: 1.19, wr: 59.3, hs: 47.0, rounds: 162, note: '' },
+      thatcher: { affinity: 'main', kd: 1.44, wr: 57.1, hs: 52.3, rounds: 148, note: '' },
+      ace: { affinity: 'comfort', kd: 1.24, wr: 51.7, hs: 49.5, rounds: 112, note: '' },
+      nomad: { affinity: 'comfort', kd: 1.18, wr: 53.4, hs: 66.7, rounds: 94, note: '' },
+      capitao: { affinity: 'comfort', kd: 1.15, wr: 52.0, hs: 64.6, rounds: 78, note: '' },
+      maverick: { affinity: 'comfort', kd: 1.22, wr: 50.8, hs: 54.1, rounds: 65, note: '' },
+      kaid: { affinity: 'main', kd: 1.18, wr: 59.6, hs: 46.4, rounds: 334, note: '' },
+      mira: { affinity: 'main', kd: 1.51, wr: 56.0, hs: 62.5, rounds: 164, note: '' },
+      mute: { affinity: 'main', kd: 1.46, wr: 58.5, hs: 44.8, rounds: 152, note: '' },
+      castle: { affinity: 'comfort', kd: 1.01, wr: 60.1, hs: 50.5, rounds: 153, note: '' },
+      azami: { affinity: 'main', kd: 1.02, wr: 58.8, hs: 55.1, rounds: 135, note: '' },
+      bandit: { affinity: 'main', kd: 1.48, wr: 69.4, hs: 59.8, rounds: 134, note: '' },
+      aruni: { affinity: 'comfort', kd: 1.82, wr: 57.0, hs: 53.0, rounds: 88, note: '' },
+      doc: { affinity: 'comfort', kd: 1.31, wr: 54.5, hs: 49.0, rounds: 74, note: '' },
+      thunderbird: { affinity: 'comfort', kd: 1.16, wr: 52.4, hs: 46.2, rounds: 58, note: '' }
     },
     mapStats: {
       oregon: { def: '61.0%', atk: '48.1%' },
@@ -122,16 +122,16 @@ window.R6_DEFAULT_PROFILES = [
     rolePref: 'Entry / Roamer / Intel',
     isDefault: false,
     ops: {
-      buck: { affinity: 'main', kd: 1.28, wr: 55.0, hs: 48.0, note: 'Jeu vertical' },
-      ash: { affinity: 'main', kd: 1.32, wr: 54.0, hs: 51.0, note: 'Entry rapide' },
-      ying: { affinity: 'comfort', kd: 1.18, wr: 56.5, hs: null, note: 'Prise de site' },
-      dokkaebi: { affinity: 'comfort', kd: 1.22, wr: 57.0, hs: null, note: 'Roam clear' },
-      zero: { affinity: 'comfort', kd: 1.15, wr: null, hs: null, note: 'Caméras & anti-gadget' },
-      valkyrie: { affinity: 'main', kd: 1.29, wr: 58.0, hs: null, note: 'Cams + C4' },
-      smoke: { affinity: 'main', kd: 1.16, wr: 57.5, hs: null, note: 'Anchor + rotas' },
-      lesion: { affinity: 'main', kd: 1.34, wr: 56.0, hs: null, note: 'Info pièges' },
-      fenrir: { affinity: 'comfort', kd: 1.26, wr: 59.0, hs: null, note: 'Contrôle escaliers' },
-      jager: { affinity: 'comfort', kd: 1.21, wr: null, hs: null, note: 'ADS' }
+      buck: { affinity: 'main', kd: 1.28, wr: 55.0, hs: 48.0, rounds: 185, note: '' },
+      ash: { affinity: 'main', kd: 1.32, wr: 54.0, hs: 51.0, rounds: 170, note: '' },
+      ying: { affinity: 'comfort', kd: 1.18, wr: 56.5, hs: null, rounds: 96, note: '' },
+      dokkaebi: { affinity: 'comfort', kd: 1.22, wr: 57.0, hs: null, rounds: 84, note: '' },
+      zero: { affinity: 'comfort', kd: 1.15, wr: null, hs: null, rounds: 62, note: '' },
+      valkyrie: { affinity: 'main', kd: 1.29, wr: 58.0, hs: null, rounds: 192, note: '' },
+      smoke: { affinity: 'main', kd: 1.16, wr: 57.5, hs: null, rounds: 158, note: '' },
+      lesion: { affinity: 'main', kd: 1.34, wr: 56.0, hs: null, rounds: 144, note: '' },
+      fenrir: { affinity: 'comfort', kd: 1.26, wr: 59.0, hs: null, rounds: 95, note: '' },
+      jager: { affinity: 'comfort', kd: 1.21, wr: null, hs: null, rounds: 80, note: '' }
     },
     mapStats: {}
   }
@@ -152,6 +152,19 @@ window.R6Recommender = (() => {
     const id = typeof opOrId === 'string' ? opOrId : (opOrId && opOrId.id);
     if (!id) return '';
     return (opMap[id] && opMap[id].icon) || `assets/operators/${id}.png`;
+  }
+
+  function getOpRounds(pOp) {
+    if (!pOp || typeof pOp !== 'object') return null;
+    if (pOp.rounds != null && pOp.rounds !== '') {
+      const n = Math.round(Number(pOp.rounds));
+      if (!Number.isNaN(n) && n > 0) return n;
+    }
+    if (typeof pOp.note === 'string') {
+      const m = pOp.note.match(/(?:^|\D)(\d{1,5})\s*rds?/i);
+      if (m) return parseInt(m[1], 10);
+    }
+    return null;
   }
 
   function formatPlayerStats(pOp) {
@@ -294,6 +307,7 @@ window.R6Recommender = (() => {
   return {
     getOp,
     getOpIcon,
+    getOpRounds,
     formatPlayerStats,
     recommendForSite,
     recommendForMap,

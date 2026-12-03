@@ -17,6 +17,53 @@
     flank: 'Anti-Flank'
   };
 
+  const ROLE_LABELS = {
+    anti_breach: 'Anti-Breach',
+    anti_intel: 'Anti-Intel',
+    anti_utility: 'Anti-Util',
+    hard_breach: 'Hard Breach',
+    soft_breach: 'Soft Breach',
+    flank_watch: 'Anti-Flank',
+    roam_clear: 'Roam Clear',
+    anchor: 'Anchor',
+    roamer: 'Roamer',
+    denial: 'Denial',
+    intel: 'Intel',
+    trap: 'Trap',
+    flex: 'Flex',
+    entry: 'Entry',
+    support: 'Support',
+    plant: 'Plant',
+    vertical: 'Vertical',
+    shield: 'Shield'
+  };
+
+  function formatRoles(roles) {
+    return (roles || []).map(r => ROLE_LABELS[r] || r).join(' · ');
+  }
+
+  function normalizeProfileOps(prof) {
+    if (!prof || typeof prof !== 'object') return false;
+    let changed = false;
+    const ops = prof.ops || {};
+    Object.keys(ops).forEach(id => {
+      const pOp = ops[id];
+      if (!pOp || typeof pOp !== 'object') return;
+      if ((pOp.rounds == null || pOp.rounds === 0) && typeof pOp.note === 'string') {
+        const m = pOp.note.match(/(?:^|\D)(\d{1,5})\s*rds?/i);
+        if (m) {
+          pOp.rounds = parseInt(m[1], 10);
+          changed = true;
+        }
+      }
+      if (typeof pOp.note === 'string' && /^(?:R6 Tracker|Importé|Ranked)/i.test(pOp.note.trim())) {
+        pOp.note = '';
+        changed = true;
+      }
+    });
+    return changed;
+  }
+
   const HOME_PREVIEWS = {
     oregon2f: { img: 'assets/map2d/oregon-2f.jpg', alt: 'Oregon 1er étage Kids / Dorms vierge', label: 'Ouvrir Oregon #1 (Kids)', mapId: 'oregon', siteId: 'kids-dorms' },
     oregonb1: { img: 'assets/map2d/oregon-b1.jpg', alt: 'Oregon Sous-sol Laundry / Supply vierge', label: 'Ouvrir Oregon #2 (Laundry)', mapId: 'oregon', siteId: 'laundry-supply' },
@@ -137,6 +184,12 @@
     if (!state.profiles.find(p => p.id === state.activeProfileId)) {
       state.activeProfileId = state.profiles[0].id;
     }
+
+    let migrated = false;
+    state.profiles.forEach(prof => {
+      if (normalizeProfileOps(prof)) migrated = true;
+    });
+    if (migrated) saveStorage();
   }
 
   function saveStorage() {
@@ -1224,7 +1277,7 @@
   function renderOpAvatar(op, sizeCls = 'w-9 h-9') {
     if (!op) return '';
     const iconSrc = op.icon || `assets/operators/${op.id}.png`;
-    return `<div class="${sizeCls} rounded-lg bg-[#0d0e11] border border-white/15 flex items-center justify-center p-0.5 shrink-0 overflow-hidden"><img src="${esc(iconSrc)}" alt="${esc(op.name)}" class="op-badge-img w-full h-full object-contain" loading="lazy" /></div>`;
+    return `<img src="${esc(iconSrc)}" alt="${esc(op.name)}" class="${sizeCls} op-badge-img shrink-0 object-contain" loading="lazy" />`;
   }
 
   function renderPanelBody() {
@@ -1652,6 +1705,12 @@
   function setProfOpSearch(q) {
     state.profOpSearch = q;
     renderProfilesView();
+    const inp = document.getElementById('prof-op-search');
+    if (inp) {
+      inp.focus();
+      const len = inp.value.length;
+      inp.setSelectionRange(len, len);
+    }
   }
 
   function setProfOpOnlyMine(flag) {
@@ -1734,30 +1793,176 @@
     const container = document.getElementById('profiles-container');
     if (!container) return;
     const p = getActiveProfile();
+    const pOps = p.ops || {};
+    const getRounds = st => {
+      if (!st) return 0;
+      if (window.R6Recommender && window.R6Recommender.getOpRounds) {
+        return window.R6Recommender.getOpRounds(st) || 0;
+      }
+      return st.rounds || 0;
+    };
+    const isPlayedEntry = st => Boolean(st && (getRounds(st) > 0 || st.kd != null || st.wr != null || st.hs != null || st.affinity));
+
+    // Career Ranked KPIs weighted by rounds
+    let totalRounds = 0;
+    let kdSum = 0;
+    let kdW = 0;
+    let wrSum = 0;
+    let wrW = 0;
+    let playedCount = 0;
+    let mainCount = 0;
+    Object.values(pOps).forEach(st => {
+      if (!isPlayedEntry(st)) return;
+      playedCount++;
+      if (st.affinity === 'main') mainCount++;
+      const rds = getRounds(st);
+      totalRounds += rds;
+      const w = rds > 0 ? rds : 1;
+      if (st.kd != null && !Number.isNaN(Number(st.kd))) {
+        kdSum += Number(st.kd) * w;
+        kdW += w;
+      }
+      if (st.wr != null && !Number.isNaN(Number(st.wr))) {
+        wrSum += Number(st.wr) * w;
+        wrW += w;
+      }
+    });
+    const avgKd = kdW > 0 ? (kdSum / kdW).toFixed(2) : '-';
+    const avgWr = wrW > 0 ? `${(wrSum / wrW).toFixed(1)}%` : '-';
+
+    const sideDefCount = window.R6_OPERATORS.filter(o => o.side === 'def').length;
+    const sideAtkCount = window.R6_OPERATORS.filter(o => o.side === 'atk').length;
+
+    const catalogIdx = {};
+    window.R6_OPERATORS.forEach((o, i) => { catalogIdx[o.id] = i; });
 
     const opsList = window.R6_OPERATORS.filter(op => {
       if (op.side !== state.profOpSide) return false;
       if (state.profOpSearch && !op.name.toLowerCase().includes(state.profOpSearch.trim().toLowerCase())) return false;
-      if (state.profOpOnlyMine && !(p.ops && p.ops[op.id] && p.ops[op.id].affinity)) return false;
+      if (state.profOpOnlyMine && !isPlayedEntry(pOps[op.id])) return false;
       return true;
+    }).sort((a, b) => {
+      const sa = pOps[a.id];
+      const sb = pOps[b.id];
+      const pa = isPlayedEntry(sa) ? 1 : 0;
+      const pb = isPlayedEntry(sb) ? 1 : 0;
+      if (pb !== pa) return pb - pa;
+      const ra = getRounds(sa);
+      const rb = getRounds(sb);
+      if (rb !== ra) return rb - ra;
+      const affScore = st => (st && st.affinity === 'main' ? 2 : (st && st.affinity === 'comfort' ? 1 : 0));
+      const da = affScore(sa);
+      const db = affScore(sb);
+      if (db !== da) return db - da;
+      return (catalogIdx[a.id] || 0) - (catalogIdx[b.id] || 0);
     });
 
+    const playedSideList = opsList.filter(op => isPlayedEntry(pOps[op.id]));
+    const unplayedSideList = opsList.filter(op => !isPlayedEntry(pOps[op.id]));
+
+    const kdColor = v => {
+      if (v == null || Number.isNaN(Number(v))) return 'text-zinc-500';
+      const n = Number(v);
+      return n >= 1.2 ? 'text-emerald-400' : (n >= 1.0 ? 'text-[#f4f4f6]' : 'text-zinc-400');
+    };
+    const wrColor = v => {
+      if (v == null || Number.isNaN(Number(v))) return 'text-zinc-500';
+      const n = Number(v);
+      return n >= 55 ? 'text-emerald-400' : (n >= 50 ? 'text-[#f4f4f6]' : 'text-amber-300');
+    };
+    const hsColor = v => {
+      if (v == null || Number.isNaN(Number(v))) return 'text-zinc-500';
+      return Number(v) >= 55 ? 'text-sky-300' : 'text-zinc-200';
+    };
+
+    const renderPlayedCard = op => {
+      const pOp = pOps[op.id] || {};
+      const rds = getRounds(pOp);
+      const aff = pOp.affinity;
+      const cardBorder = aff === 'main'
+        ? 'border-emerald-500/35 hover:border-emerald-400/60'
+        : (aff === 'comfort' ? 'border-sky-500/30 hover:border-sky-400/55' : 'border-white/[0.1] hover:border-white/25');
+      const affBadge = aff === 'main'
+        ? `<span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold uppercase tracking-wider shrink-0">Main</span>`
+        : (aff === 'comfort'
+          ? `<span class="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-500/40 text-sky-300 text-[10px] font-bold uppercase tracking-wider shrink-0">Confort</span>`
+          : '');
+      const wrPct = pOp.wr != null && !Number.isNaN(Number(pOp.wr)) ? Math.max(0, Math.min(100, Number(pOp.wr))) : null;
+      const wrBarColor = wrPct != null ? (wrPct >= 55 ? 'bg-emerald-400' : (wrPct >= 50 ? 'bg-sky-400' : 'bg-amber-400')) : 'bg-zinc-700';
+
+      return `
+        <div class="op-card-played p-3.5 rounded-lg bg-[#121318] border ${cardBorder} space-y-3">
+          <div class="flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-3 min-w-0">
+              ${renderOpAvatar(op, 'w-12 h-12')}
+              <div class="min-w-0">
+                <div class="font-display text-lg font-extrabold uppercase tracking-wide text-[#f4f4f6] leading-tight truncate">${esc(op.name)}</div>
+                <div class="text-[11px] text-zinc-400 truncate">${esc(formatRoles(op.roles))}</div>
+              </div>
+            </div>
+            ${affBadge}
+          </div>
+
+          <div class="grid grid-cols-4 divide-x divide-white/[0.07] rounded-lg bg-[#07080a]/85 border border-white/[0.06] py-2 text-center">
+            <div class="px-1">
+              <div class="text-[9px] font-semibold uppercase tracking-wider text-zinc-500">K/D</div>
+              <div class="font-mono tabular-nums text-xs font-bold mt-0.5 ${kdColor(pOp.kd)}">${pOp.kd != null ? Number(pOp.kd).toFixed(2) : '-'}</div>
+            </div>
+            <div class="px-1">
+              <div class="text-[9px] font-semibold uppercase tracking-wider text-zinc-500">Win %</div>
+              <div class="font-mono tabular-nums text-xs font-bold mt-0.5 ${wrColor(pOp.wr)}">${pOp.wr != null ? `${Number(pOp.wr).toFixed(1)}%` : '-'}</div>
+            </div>
+            <div class="px-1">
+              <div class="text-[9px] font-semibold uppercase tracking-wider text-zinc-500">HS %</div>
+              <div class="font-mono tabular-nums text-xs font-bold mt-0.5 ${hsColor(pOp.hs)}">${pOp.hs != null ? `${Number(pOp.hs).toFixed(1)}%` : '-'}</div>
+            </div>
+            <div class="px-1">
+              <div class="text-[9px] font-semibold uppercase tracking-wider text-zinc-500">Rounds</div>
+              <div class="font-mono tabular-nums text-xs font-bold mt-0.5 ${rds > 0 ? 'text-[#f4f4f6]' : 'text-zinc-500'}">${rds > 0 ? rds : '-'}</div>
+            </div>
+          </div>
+
+          <div class="stat-bar-track">
+            <div class="h-full rounded-full ${wrBarColor}" style="width: ${wrPct != null ? wrPct : 0}%"></div>
+          </div>
+        </div>
+      `;
+    };
+
+    const renderUnplayedCard = op => `
+      <div class="p-3 rounded-lg bg-[#121318]/50 border border-white/[0.06] flex items-center justify-between gap-3 opacity-60">
+        <div class="flex items-center gap-2.5 min-w-0">
+          ${renderOpAvatar(op, 'w-9 h-9')}
+          <div class="min-w-0">
+            <div class="font-display text-sm font-bold uppercase text-zinc-200 leading-tight truncate">${esc(op.name)}</div>
+            <div class="text-[10px] text-zinc-500 truncate">${esc(formatRoles(op.roles))}</div>
+          </div>
+        </div>
+        <span class="px-2 py-0.5 rounded bg-[#07080a] border border-white/[0.07] font-mono text-[10px] text-zinc-500 shrink-0">Non joué</span>
+      </div>
+    `;
+
     const guidedMaps = window.R6_MAPS.filter(m => m.hasGuide);
+    const parsePct = s => {
+      if (s == null || s === '') return null;
+      const n = parseFloat(String(s).replace('%', '').trim());
+      return Number.isNaN(n) ? null : Math.max(0, Math.min(100, n));
+    };
 
     container.innerHTML = `
       <div class="flex flex-wrap items-end justify-between gap-3 border-b border-white/[0.09] pb-4">
         <div>
-          <h1 class="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#f4f4f6]">Profils &amp; Statistiques Agents</h1>
-          <p class="text-xs text-zinc-400">Importe ton profil R6 Tracker ou ajuste tes stats : le Top 3 par site et la Compo Squad se mettent à jour en temps réel.</p>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#f4f4f6]">Profils &amp; Stats Classé</h1>
+          <p class="text-xs text-zinc-400">Fiche joueur en lecture seule synchronisée depuis R6 Tracker (Classé, toutes saisons).</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="R6App.openTrackerModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#e84f26] hover:bg-[#d6421b] text-white text-xs font-bold">
+          <button onclick="R6App.openTrackerModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#e84f26] hover:bg-[#d6421b] text-white text-xs font-bold">
             <i class="ph-bold ph-download-simple text-xs" aria-hidden="true"></i>
-            <span>Importer R6 Tracker</span>
+            <span>Importer R6 Tracker (Classé)</span>
           </button>
-          <button onclick="R6App.openNewProfilePrompt()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#121318] border border-white/[0.12] hover:bg-zinc-800 text-xs font-semibold text-zinc-200">+ Nouveau joueur</button>
-          <button onclick="R6App.exportProfileJson()" class="px-3 py-1.5 rounded-lg bg-[#121318] border border-white/[0.12] hover:bg-zinc-800 text-xs font-semibold text-zinc-200">Exporter JSON</button>
-          <label class="px-3 py-1.5 rounded-lg bg-[#121318] border border-white/[0.12] hover:bg-zinc-800 text-xs font-semibold text-zinc-200 cursor-pointer">
+          <button onclick="R6App.openNewProfilePrompt()" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-[#121318] border border-white/[0.12] hover:bg-zinc-800 text-xs font-semibold text-zinc-200">+ Joueur</button>
+          <button onclick="R6App.exportProfileJson()" class="px-3 py-2 rounded-lg bg-[#121318] border border-white/[0.12] hover:bg-zinc-800 text-xs font-semibold text-zinc-200">Exporter</button>
+          <label class="px-3 py-2 rounded-lg bg-[#121318] border border-white/[0.12] hover:bg-zinc-800 text-xs font-semibold text-zinc-200 cursor-pointer">
             Importer JSON
             <input type="file" accept=".json" class="hidden" onchange="R6App.importProfileJson(this.files[0]); this.value='';" />
           </label>
@@ -1795,135 +2000,148 @@
         `).join('')}
       </div>
 
-      <div class="p-4 rounded-lg bg-[#0d0e11] border border-white/[0.09] grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
-        <div>
-          <label for="prof-edit-name" class="block text-[11px] font-semibold text-zinc-400 mb-1">Pseudo</label>
-          <input id="prof-edit-name" type="text" value="${esc(p.name)}" oninput="R6App.updateProfileField('name', this.value)"
-            class="w-full px-3 py-1.5 rounded-lg bg-[#121318] border border-white/15 text-xs font-bold text-white focus:outline-none focus:border-[#e84f26]" />
-        </div>
-        <div>
-          <label for="prof-edit-role" class="block text-[11px] font-semibold text-zinc-400 mb-1">Style / Rôle préféré</label>
-          <input id="prof-edit-role" type="text" value="${esc(p.rolePref || '')}" oninput="R6App.updateProfileField('rolePref', this.value)"
-            class="w-full px-3 py-1.5 rounded-lg bg-[#121318] border border-white/15 text-xs text-zinc-200 focus:outline-none focus:border-[#e84f26]" />
-        </div>
-        <div class="flex gap-2 justify-end">
-          <button onclick="R6App.duplicateProfile()" class="px-3 py-1.5 rounded-lg bg-[#121318] hover:bg-zinc-800 border border-white/10 text-xs font-semibold text-zinc-200">Dupliquer</button>
-          ${state.profiles.length > 1 ? `<button onclick="R6App.deleteProfile('${esc(p.id)}')" class="px-3 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/70 border border-red-500/30 text-xs font-semibold text-red-300">Supprimer</button>` : ''}
-        </div>
-      </div>
-
-      <div class="p-4 rounded-lg bg-[#0d0e11] border border-white/[0.09] space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="font-display text-lg font-extrabold uppercase text-[#f4f4f6]">Aperçu : Top 3 de ${esc(p.name)} sur les 14 maps</h2>
-          <span class="text-[11px] text-zinc-400">Clique une map pour ouvrir le guide</span>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-          ${guidedMaps.map(m => {
-            const topDef = window.R6Recommender.recommendForMap(p, m, 'def').slice(0, 3);
-            const topAtk = window.R6Recommender.recommendForMap(p, m, 'atk').slice(0, 3);
-            return `
-              <div onclick="R6App.selectMap('${esc(m.id)}')" class="cursor-pointer p-3 rounded-lg bg-[#121318] border border-white/[0.08] hover:border-[#e84f26]/60 space-y-1.5">
-                <div class="font-display text-base font-extrabold uppercase text-white">${esc(m.name)}</div>
-                <div class="text-[11px] text-sky-300"><span class="font-bold text-zinc-500">DEF :</span> ${topDef.map(r => esc(r.op.name)).join(', ')}</div>
-                <div class="text-[11px] text-amber-300"><span class="font-bold text-zinc-500">ATK :</span> ${topAtk.map(r => esc(r.op.name)).join(', ')}</div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      </div>
-
-      <div class="p-4 rounded-lg bg-[#0d0e11] border border-white/[0.09] space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+      <!-- SYNTHESE JOUEUR CLASSÉ (LECTURE SEULE) -->
+      <div class="p-4 rounded-lg bg-[#0d0e11] border border-white/[0.09] space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h2 class="font-display text-2xl font-extrabold uppercase text-[#f4f4f6]">${esc(p.name)}</h2>
+              <span class="px-2 py-0.5 rounded bg-[#e84f26]/15 border border-[#e84f26]/40 font-mono text-[10px] font-bold text-[#e84f26]">Classé</span>
+            </div>
+            <p class="text-xs text-zinc-400 mt-0.5">${esc(p.rolePref || 'Stats Classé · Toutes saisons')}</p>
+          </div>
           <div class="flex items-center gap-2">
+            <button onclick="R6App.duplicateProfile()" class="px-3 py-1.5 rounded-lg bg-[#121318] hover:bg-zinc-800 border border-white/10 text-xs font-semibold text-zinc-300">Dupliquer</button>
+            ${state.profiles.length > 1 ? `<button onclick="R6App.deleteProfile('${esc(p.id)}')" class="px-3 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/70 border border-red-500/30 text-xs font-semibold text-red-300">Supprimer</button>` : ''}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div class="p-3 rounded-lg bg-[#121318] border border-white/[0.08]">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Rounds Classé</div>
+            <div class="font-mono tabular-nums text-xl font-extrabold text-[#f4f4f6] mt-1">${totalRounds > 0 ? totalRounds : '-'}</div>
+          </div>
+          <div class="p-3 rounded-lg bg-[#121318] border border-white/[0.08]">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">K/D Moyen</div>
+            <div class="font-mono tabular-nums text-xl font-extrabold mt-1 ${avgKd !== '-' && Number(avgKd) >= 1.2 ? 'text-emerald-400' : 'text-[#f4f4f6]'}">${avgKd}</div>
+          </div>
+          <div class="p-3 rounded-lg bg-[#121318] border border-white/[0.08]">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Win Rate Moyen</div>
+            <div class="font-mono tabular-nums text-xl font-extrabold mt-1 ${avgWr !== '-' && parseFloat(avgWr) >= 55 ? 'text-emerald-400' : 'text-[#f4f4f6]'}">${avgWr}</div>
+          </div>
+          <div class="p-3 rounded-lg bg-[#121318] border border-white/[0.08]">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Agents Classé</div>
+            <div class="font-mono tabular-nums text-xl font-extrabold text-[#f4f4f6] mt-1">${playedCount} <span class="text-xs font-normal text-zinc-400">(${mainCount} Mains)</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AGENTS & STATS (LECTURE SEULE) -->
+      <div class="p-4 rounded-lg bg-[#0d0e11] border border-white/[0.09] space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
             <h2 class="font-display text-lg font-extrabold uppercase text-[#f4f4f6]">Agents &amp; Stats (${window.R6_OPERATORS.length})</h2>
             <div class="flex bg-[#121318] border border-white/[0.09] rounded-lg p-0.5 text-xs">
-              <button onclick="R6App.setProfOpSide('def')" class="px-2.5 py-1 rounded-md font-semibold ${state.profOpSide === 'def' ? 'bg-sky-600 text-white' : 'text-zinc-400'}">Défense</button>
-              <button onclick="R6App.setProfOpSide('atk')" class="px-2.5 py-1 rounded-md font-semibold ${state.profOpSide === 'atk' ? 'bg-[#e84f26] text-white' : 'text-zinc-400'}">Attaque</button>
+              <button onclick="R6App.setProfOpSide('def')" class="px-2.5 py-1 rounded-md font-semibold ${state.profOpSide === 'def' ? 'bg-sky-600 text-white' : 'text-zinc-400 hover:text-white'}">Défense (${sideDefCount})</button>
+              <button onclick="R6App.setProfOpSide('atk')" class="px-2.5 py-1 rounded-md font-semibold ${state.profOpSide === 'atk' ? 'bg-[#e84f26] text-white' : 'text-zinc-400 hover:text-white'}">Attaque (${sideAtkCount})</button>
             </div>
           </div>
           <div class="flex items-center gap-2">
             <label for="prof-op-search" class="sr-only">Filtrer un agent</label>
             <input id="prof-op-search" type="text" value="${esc(state.profOpSearch)}" oninput="R6App.setProfOpSearch(this.value)" placeholder="Filtrer un agent..."
-              class="px-2.5 py-1 rounded-lg bg-[#121318] border border-white/15 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#e84f26]" />
+              class="px-2.5 py-1.5 rounded-lg bg-[#121318] border border-white/15 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#e84f26]" />
             <button onclick="R6App.setProfOpOnlyMine(${!state.profOpOnlyMine})"
-              class="px-2.5 py-1 rounded-lg border text-xs font-semibold ${state.profOpOnlyMine ? 'bg-[#e84f26]/20 border-[#e84f26] text-white' : 'bg-[#121318] border-white/10 text-zinc-400'}">
+              class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold ${state.profOpOnlyMine ? 'bg-[#e84f26]/20 border-[#e84f26] text-white' : 'bg-[#121318] border-white/10 text-zinc-400 hover:text-white'}">
               Mes picks uniquement
             </button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-          ${opsList.map(op => {
-            const pOp = (p.ops && p.ops[op.id]) || {};
-            const aff = pOp.affinity;
-            const affBtn = aff === 'main'
-              ? { txt: 'Main', cls: 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300' }
-              : (aff === 'comfort'
-                ? { txt: 'Confort', cls: 'bg-sky-500/20 border-sky-500/50 text-sky-300' }
-                : { txt: '+ Ajouter', cls: 'bg-[#07080a] border-white/10 text-zinc-400' });
+        ${playedSideList.length ? `
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+            ${playedSideList.map(renderPlayedCard).join('')}
+          </div>
+        ` : `<div class="p-4 rounded-lg bg-[#121318] border border-white/[0.08] text-xs text-zinc-400">Aucun agent avec stats Classé détecté pour ce filtre. Clique sur <strong>Importer R6 Tracker (Classé)</strong> pour remplir tes agents.</div>`}
 
+        ${unplayedSideList.length ? `
+          <div class="space-y-2 pt-2 border-t border-white/[0.07]">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Autres opérateurs (${unplayedSideList.length})</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2">
+              ${unplayedSideList.map(renderUnplayedCard).join('')}
+            </div>
+          </div>
+        ` : ''}
+      </div>
+
+      <!-- WINRATES PAR MAP (LECTURE SEULE) -->
+      <div class="p-4 rounded-lg bg-[#0d0e11] border border-white/[0.09] space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-lg font-extrabold uppercase text-[#f4f4f6]">Winrates par Map (${esc(p.name)})</h2>
+          <span class="text-[11px] text-zinc-400">Clique une map pour ouvrir le board</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5">
+          ${window.R6_MAPS.map(m => {
+            const ms = (p.mapStats && p.mapStats[m.id]) || {};
+            const defNum = parsePct(ms.def);
+            const atkNum = parsePct(ms.atk);
+            const hasStats = defNum != null || atkNum != null;
             return `
-              <div class="p-2.5 rounded-lg bg-[#121318] border ${aff ? 'border-white/20' : 'border-white/[0.07] opacity-85'} space-y-2">
+              <button onclick="R6App.selectMap('${esc(m.id)}')" class="text-left p-3 rounded-lg bg-[#121318] border ${m.calibrated ? 'border-emerald-500/35' : 'border-white/[0.08]'} hover:border-[#e84f26]/60 space-y-2">
                 <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2 min-w-0">
-                    ${renderOpAvatar(op, 'w-8 h-8')}
-                    <div class="min-w-0">
-                      <div class="text-xs font-bold text-white">${esc(op.name)}</div>
-                      <div class="text-[10px] text-zinc-500 truncate">${esc(op.roles.join(', '))}</div>
+                  <span class="font-display text-base font-extrabold uppercase text-white truncate">${esc(m.name)}</span>
+                  ${m.calibrated
+                    ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-mono text-[9px] font-bold shrink-0">Calibrée</span>`
+                    : (ms.matches ? `<span class="font-mono text-[10px] text-zinc-400 shrink-0">${ms.matches} matchs</span>` : '')}
+                </div>
+                ${hasStats ? `
+                  <div class="space-y-1.5">
+                    <div class="space-y-0.5">
+                      <div class="flex justify-between text-[10px] font-mono"><span class="text-zinc-400">DEF</span><span class="text-emerald-300 font-bold">${esc(ms.def || '-')}</span></div>
+                      <div class="stat-bar-track"><div class="h-full rounded-full bg-emerald-400" style="width:${defNum != null ? defNum : 0}%"></div></div>
+                    </div>
+                    <div class="space-y-0.5">
+                      <div class="flex justify-between text-[10px] font-mono"><span class="text-zinc-400">ATK</span><span class="text-amber-300 font-bold">${esc(ms.atk || '-')}</span></div>
+                      <div class="stat-bar-track"><div class="h-full rounded-full bg-[#e84f26]" style="width:${atkNum != null ? atkNum : 0}%"></div></div>
                     </div>
                   </div>
-                  <button onclick="R6App.cycleOpAffinity('${esc(op.id)}')" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold ${affBtn.cls}">${affBtn.txt}</button>
-                </div>
-
-                <div class="grid grid-cols-4 gap-1.5 text-[11px]">
-                  <div>
-                    <label class="block text-[9px] text-zinc-500 uppercase">K/D</label>
-                    <input type="number" step="0.01" value="${pOp.kd != null ? pOp.kd : ''}" onchange="R6App.updateOpStat('${esc(op.id)}', 'kd', this.value)" placeholder="1.35"
-                      class="w-full px-1.5 py-1 rounded bg-[#07080a] border border-white/10 font-mono text-white focus:outline-none focus:border-[#e84f26]" />
-                  </div>
-                  <div>
-                    <label class="block text-[9px] text-zinc-500 uppercase">Win %</label>
-                    <input type="number" step="0.1" value="${pOp.wr != null ? pOp.wr : ''}" onchange="R6App.updateOpStat('${esc(op.id)}', 'wr', this.value)" placeholder="58.0"
-                      class="w-full px-1.5 py-1 rounded bg-[#07080a] border border-white/10 font-mono text-white focus:outline-none focus:border-[#e84f26]" />
-                  </div>
-                  <div>
-                    <label class="block text-[9px] text-zinc-500 uppercase">HS %</label>
-                    <input type="number" step="0.1" value="${pOp.hs != null ? pOp.hs : ''}" onchange="R6App.updateOpStat('${esc(op.id)}', 'hs', this.value)" placeholder="52.0"
-                      class="w-full px-1.5 py-1 rounded bg-[#07080a] border border-white/10 font-mono text-white focus:outline-none focus:border-[#e84f26]" />
-                  </div>
-                  <div>
-                    <label class="block text-[9px] text-zinc-500 uppercase">Note</label>
-                    <input type="text" value="${esc(pOp.note || '')}" onchange="R6App.updateOpStat('${esc(op.id)}', 'note', this.value)" placeholder="Arme / rôle"
-                      class="w-full px-1.5 py-1 rounded bg-[#07080a] border border-white/10 text-white focus:outline-none focus:border-[#e84f26]" />
-                  </div>
-                </div>
-              </div>
+                ` : `<div class="text-[11px] text-zinc-500">Non importée</div>`}
+              </button>
             `;
           }).join('')}
         </div>
       </div>
 
+      <!-- APERCU TOP 3 SUR LES 14 MAPS -->
       <div class="p-4 rounded-lg bg-[#0d0e11] border border-white/[0.09] space-y-3">
-        <h2 class="font-display text-lg font-extrabold uppercase text-[#f4f4f6]">Winrates par Map (${esc(p.name)})</h2>
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-          ${window.R6_MAPS.map(m => {
-            const ms = (p.mapStats && p.mapStats[m.id]) || { def: '', atk: '' };
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-lg font-extrabold uppercase text-[#f4f4f6]">Top 3 Agents par Map (${esc(p.name)})</h2>
+          <span class="text-[11px] text-zinc-400">Calculé selon tes stats Classé</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">
+          ${guidedMaps.map(m => {
+            const topDef = window.R6Recommender.recommendForMap(p, m, 'def').slice(0, 3);
+            const topAtk = window.R6Recommender.recommendForMap(p, m, 'atk').slice(0, 3);
             return `
-              <div class="p-2.5 rounded-lg bg-[#121318] border border-white/[0.08] space-y-1.5">
-                <div class="text-xs font-bold text-white truncate">${esc(m.name)}</div>
-                <div class="grid grid-cols-2 gap-1.5 text-[11px]">
-                  <div>
-                    <label class="block text-[9px] text-zinc-500 uppercase">DEF %</label>
-                    <input type="text" value="${esc(ms.def || '')}" onchange="R6App.updateMapStat('${esc(m.id)}', 'def', this.value)" placeholder="60%"
-                      class="w-full px-1.5 py-1 rounded bg-[#07080a] border border-white/10 font-mono text-emerald-300 focus:outline-none focus:border-[#e84f26]" />
+              <button onclick="R6App.selectMap('${esc(m.id)}')" class="text-left p-3 rounded-lg bg-[#121318] border ${m.calibrated ? 'border-emerald-500/35' : 'border-white/[0.08]'} hover:border-[#e84f26]/60 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-display text-base font-extrabold uppercase text-white truncate">${esc(m.name)}</span>
+                  ${m.calibrated ? `<span class="font-mono text-[9px] text-emerald-400 font-bold">OK</span>` : ''}
+                </div>
+                <div class="space-y-1 text-[11px]">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="font-mono text-[9px] font-bold text-sky-400 w-7 shrink-0">DEF</span>
+                    <div class="flex items-center gap-1.5 min-w-0 truncate">
+                      ${topDef.map(r => `<span class="inline-flex items-center gap-1 text-zinc-200">${renderOpAvatar(r.op, 'w-4 h-4')}<span class="truncate">${esc(r.op.name)}</span></span>`).join('')}
+                    </div>
                   </div>
-                  <div>
-                    <label class="block text-[9px] text-zinc-500 uppercase">ATK %</label>
-                    <input type="text" value="${esc(ms.atk || '')}" onchange="R6App.updateMapStat('${esc(m.id)}', 'atk', this.value)" placeholder="48%"
-                      class="w-full px-1.5 py-1 rounded bg-[#07080a] border border-white/10 font-mono text-amber-300 focus:outline-none focus:border-[#e84f26]" />
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="font-mono text-[9px] font-bold text-[#e84f26] w-7 shrink-0">ATK</span>
+                    <div class="flex items-center gap-1.5 min-w-0 truncate">
+                      ${topAtk.map(r => `<span class="inline-flex items-center gap-1 text-zinc-200">${renderOpAvatar(r.op, 'w-4 h-4')}<span class="truncate">${esc(r.op.name)}</span></span>`).join('')}
+                    </div>
                   </div>
                 </div>
-              </div>
+              </button>
             `;
           }).join('')}
         </div>
@@ -2067,8 +2285,17 @@
       prof = state.profiles.find(p => p.id === targetId) || getActiveProfile();
     }
 
-    prof.ops = { ...(prof.ops || {}), ...(parsed.ops || {}) };
+    const importedOps = parsed.ops || {};
+    if (Object.keys(importedOps).length >= 5) {
+      prof.ops = { ...importedOps };
+    } else {
+      prof.ops = { ...(prof.ops || {}), ...importedOps };
+    }
     prof.mapStats = { ...(prof.mapStats || {}), ...(parsed.mapStats || {}) };
+    if (targetId === '__new__' || parsed.detectedSource) {
+      prof.rolePref = 'Stats Classé · Toutes saisons';
+    }
+    normalizeProfileOps(prof);
     saveStorage();
     renderHeaderProfile();
     closeTrackerModal();
