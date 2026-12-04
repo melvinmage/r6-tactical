@@ -86,34 +86,100 @@ window.R6_DEFAULT_PROFILES = [
   {
     id: 'kanooo',
     name: 'KanOoO.',
-    rolePref: 'Support / Hard Breach / Anchor',
+    dataVersion: 2,
+    rolePref: 'Stats Classé · Toutes saisons (Y8S1+)',
     isDefault: true,
     ops: {
-      hibana: { affinity: 'main', kd: 1.37, wr: 56.2, hs: 51.4, rounds: 214, note: '' },
-      thermite: { affinity: 'main', kd: 1.41, wr: 54.8, hs: 48.2, rounds: 196, note: '' },
-      osa: { affinity: 'main', kd: 1.19, wr: 59.3, hs: 47.0, rounds: 162, note: '' },
-      thatcher: { affinity: 'main', kd: 1.44, wr: 57.1, hs: 52.3, rounds: 148, note: '' },
-      ace: { affinity: 'comfort', kd: 1.24, wr: 51.7, hs: 49.5, rounds: 112, note: '' },
-      nomad: { affinity: 'comfort', kd: 1.18, wr: 53.4, hs: 66.7, rounds: 94, note: '' },
-      capitao: { affinity: 'comfort', kd: 1.15, wr: 52.0, hs: 64.6, rounds: 78, note: '' },
-      maverick: { affinity: 'comfort', kd: 1.22, wr: 50.8, hs: 54.1, rounds: 65, note: '' },
-      kaid: { affinity: 'main', kd: 1.18, wr: 59.6, hs: 46.4, rounds: 334, note: '' },
-      mira: { affinity: 'main', kd: 1.51, wr: 56.0, hs: 62.5, rounds: 164, note: '' },
-      mute: { affinity: 'main', kd: 1.46, wr: 58.5, hs: 44.8, rounds: 152, note: '' },
-      castle: { affinity: 'comfort', kd: 1.01, wr: 60.1, hs: 50.5, rounds: 153, note: '' },
-      azami: { affinity: 'main', kd: 1.02, wr: 58.8, hs: 55.1, rounds: 135, note: '' },
+      // Défense (35 opérateurs joués en Classé)
+      kaid: { affinity: 'main', kd: 1.18, wr: 59.8, hs: 46.7, rounds: 333, note: '' },
       bandit: { affinity: 'main', kd: 1.48, wr: 69.4, hs: 59.8, rounds: 134, note: '' },
-      aruni: { affinity: 'comfort', kd: 1.82, wr: 57.0, hs: 53.0, rounds: 88, note: '' },
-      doc: { affinity: 'comfort', kd: 1.31, wr: 54.5, hs: 49.0, rounds: 74, note: '' },
-      thunderbird: { affinity: 'comfort', kd: 1.16, wr: 52.4, hs: 46.2, rounds: 58, note: '' }
+      thorn: { affinity: 'main', kd: 1.41, wr: 64.7, hs: 55.9, rounds: 119, note: '' },
+      mute: { affinity: 'main', kd: 1.37, wr: 56.6, hs: 43.7, rounds: 122, note: '' },
+      aruni: { affinity: 'main', kd: 1.62, wr: 59.6, hs: 41.9, rounds: 94, note: '' },
+      castle: { affinity: 'comfort', kd: 1.02, wr: 60.5, hs: 50.5, rounds: 152, note: '' },
+      azami: { affinity: 'comfort', kd: 0.94, wr: 58.5, hs: 55.1, rounds: 135, note: '' },
+      mira: { affinity: 'comfort', kd: 1.31, wr: 53.1, hs: 61.8, rounds: 96, note: '' },
+      frost: { affinity: 'comfort', kd: 1.22, wr: 58.0, hs: 46.3, rounds: 81, note: '' },
+      melusi: { affinity: 'comfort', kd: 1.09, wr: 68.0, hs: 69.4, rounds: 75, note: '' },
+      smoke: { affinity: 'comfort', kd: 0.90, wr: 58.0, hs: 31.6, rounds: 69, note: '' },
+      valkyrie: { affinity: 'comfort', kd: 1.18, wr: 47.8, hs: 62.5, rounds: 46, note: '' },
+      skopos: { affinity: 'comfort', kd: 1.50, wr: 70.6, hs: 60.0, rounds: 34, note: '' },
+      fenrir: { affinity: null, kd: 1.28, wr: 43.2, hs: 59.4, rounds: 37, note: '' },
+      solis: { affinity: null, kd: 1.42, wr: 50.0, hs: 58.8, rounds: 36, note: '' },
+      maestro: { affinity: null, kd: 1.77, wr: 69.7, hs: 43.5, rounds: 33, note: '' },
+      warden: { affinity: null, kd: 1.00, wr: 46.7, hs: 45.5, rounds: 30, note: '' },
+      lesion: { affinity: null, kd: 1.45, wr: 66.7, hs: 55.2, rounds: 30, note: '' },
+      jager: { affinity: null, kd: 1.17, wr: 65.4, hs: 66.7, rounds: 26, note: '' },
+      denari: { affinity: null, kd: 1.14, wr: 60.9, hs: 68.8, rounds: 23, note: '' },
+      clash: { affinity: null, kd: 1.00, wr: 59.1, hs: 75.0, rounds: 22, note: '' },
+      tubarao: { affinity: null, kd: 1.69, wr: 52.4, hs: 22.7, rounds: 21, note: '' },
+      ela: { affinity: null, kd: 2.29, wr: 69.2, hs: 75.0, rounds: 13, note: '' },
+      kapkan: { affinity: null, kd: 2.80, wr: 75.0, hs: 42.9, rounds: 12, note: '' },
+      caveira: { affinity: null, kd: 0.55, wr: 83.3, hs: 0.0, rounds: 12, note: '' },
+      wamai: { affinity: null, kd: 0.38, wr: 33.3, hs: 100.0, rounds: 9, note: '' },
+      vigil: { affinity: null, kd: 2.25, wr: 37.5, hs: 22.2, rounds: 8, note: '' },
+      tachanka: { affinity: null, kd: 1.00, wr: 60.0, hs: 75.0, rounds: 5, note: '' },
+      pulse: { affinity: null, kd: 0.00, wr: 100.0, hs: 0.0, rounds: 3, note: '' },
+      rook: { affinity: null, kd: 2.00, wr: 66.7, hs: 50.0, rounds: 3, note: '' },
+      goyo: { affinity: null, kd: 2.00, wr: 50.0, hs: 50.0, rounds: 2, note: '' },
+      alibi: { affinity: null, kd: 2.00, wr: 0.0, hs: 25.0, rounds: 2, note: '' },
+      thunderbird: { affinity: null, kd: 0.00, wr: 0.0, hs: 0.0, rounds: 1, note: '' },
+      doc: { affinity: null, kd: 1.00, wr: 0.0, hs: 0.0, rounds: 1, note: '' },
+      echo: { affinity: null, kd: 0.00, wr: 100.0, hs: 0.0, rounds: 1, note: '' },
+
+      // Attaque (36 opérateurs joués en Classé)
+      thermite: { affinity: 'main', kd: 1.31, wr: 48.0, hs: 53.1, rounds: 98, note: '' },
+      thatcher: { affinity: 'main', kd: 1.43, wr: 45.7, hs: 57.8, rounds: 92, note: '' },
+      hibana: { affinity: 'main', kd: 1.09, wr: 44.4, hs: 58.1, rounds: 126, note: '' },
+      osa: { affinity: 'main', kd: 1.10, wr: 58.2, hs: 67.4, rounds: 67, note: '' },
+      ace: { affinity: 'main', kd: 1.21, wr: 49.1, hs: 48.8, rounds: 53, note: '' },
+      dokkaebi: { affinity: 'comfort', kd: 0.88, wr: 38.9, hs: 57.7, rounds: 180, note: '' },
+      nomad: { affinity: 'comfort', kd: 1.14, wr: 39.2, hs: 68.8, rounds: 97, note: '' },
+      solidsnake: { affinity: 'comfort', kd: 1.04, wr: 44.6, hs: 52.8, rounds: 92, note: '' },
+      capitao: { affinity: 'comfort', kd: 0.92, wr: 47.1, hs: 61.7, rounds: 87, note: '' },
+      buck: { affinity: 'comfort', kd: 1.02, wr: 40.8, hs: 60.8, rounds: 71, note: '' },
+      iana: { affinity: 'comfort', kd: 1.31, wr: 44.4, hs: 54.9, rounds: 63, note: '' },
+      gridlock: { affinity: 'comfort', kd: 0.94, wr: 44.8, hs: 63.0, rounds: 67, note: '' },
+      grim: { affinity: 'comfort', kd: 1.00, wr: 36.9, hs: 73.8, rounds: 84, note: '' },
+      blackbeard: { affinity: null, kd: 0.65, wr: 43.2, hs: 48.3, rounds: 118, note: '' },
+      blitz: { affinity: null, kd: 0.79, wr: 45.0, hs: 45.0, rounds: 100, note: '' },
+      montagne: { affinity: null, kd: 0.76, wr: 42.0, hs: 70.3, rounds: 69, note: '' },
+      striker: { affinity: null, kd: 1.67, wr: 36.4, hs: 75.6, rounds: 44, note: '' },
+      glaz: { affinity: null, kd: 1.30, wr: 47.7, hs: 38.5, rounds: 44, note: '' },
+      flores: { affinity: null, kd: 0.89, wr: 40.0, hs: 44.0, rounds: 40, note: '' },
+      deimos: { affinity: null, kd: 1.14, wr: 26.3, hs: 34.4, rounds: 38, note: '' },
+      rauora: { affinity: null, kd: 1.18, wr: 54.8, hs: 46.2, rounds: 31, note: '' },
+      ram: { affinity: null, kd: 0.78, wr: 39.3, hs: 57.1, rounds: 28, note: '' },
+      maverick: { affinity: null, kd: 0.81, wr: 50.0, hs: 61.5, rounds: 24, note: '' },
+      brava: { affinity: null, kd: 1.17, wr: 66.7, hs: 57.1, rounds: 15, note: '' },
+      finka: { affinity: null, kd: 1.25, wr: 42.9, hs: 80.0, rounds: 14, note: '' },
+      ying: { affinity: null, kd: 0.60, wr: 38.5, hs: 33.3, rounds: 13, note: '' },
+      fuze: { affinity: null, kd: 1.00, wr: 53.8, hs: 37.5, rounds: 13, note: '' },
+      twitch: { affinity: null, kd: 0.89, wr: 38.5, hs: 37.5, rounds: 13, note: '' },
+      lion: { affinity: null, kd: 0.60, wr: 45.5, hs: 50.0, rounds: 11, note: '' },
+      zofia: { affinity: null, kd: 0.33, wr: 28.6, hs: 0.0, rounds: 7, note: '' },
+      ash: { affinity: null, kd: 0.83, wr: 50.0, hs: 80.0, rounds: 6, note: '' },
+      sledge: { affinity: null, kd: 0.50, wr: 33.3, hs: 0.0, rounds: 6, note: '' },
+      jackal: { affinity: null, kd: 0.50, wr: 60.0, hs: 100.0, rounds: 5, note: '' },
+      kali: { affinity: null, kd: 0.00, wr: 50.0, hs: 0.0, rounds: 4, note: '' },
+      amaru: { affinity: null, kd: 1.50, wr: 33.3, hs: 33.3, rounds: 3, note: '' },
+      iq: { affinity: null, kd: 0.00, wr: 100.0, hs: 0.0, rounds: 1, note: '' }
     },
     mapStats: {
-      oregon: { def: '61.0%', atk: '48.1%' },
-      consulate: { def: '68.6%', atk: '45.2%' },
-      chalet: { def: '62.7%', atk: '44.6%' },
-      border: { def: '60.3%', atk: '46.0%' },
-      villa: { def: '66.9%', atk: '39.6%' },
-      kanal: { def: '60.6%', atk: '31.3%' }
+      clubhouse: { def: '56.3%', atk: '48.4%', wr: '60.3%', matches: 58, kd: 1.00 },
+      chalet: { def: '63.2%', atk: '45.3%', wr: '62.3%', matches: 53, kd: 1.18 },
+      oregon: { def: '61.7%', atk: '48.5%', wr: '62.3%', matches: 53, kd: 1.24 },
+      coastline: { def: '54.6%', atk: '47.6%', wr: '51.0%', matches: 51, kd: 1.01 },
+      villa: { def: '63.4%', atk: '38.1%', wr: '55.6%', matches: 45, kd: 1.10 },
+      kafe: { def: '58.9%', atk: '48.8%', wr: '53.7%', matches: 41, kd: 1.03 },
+      border: { def: '61.0%', atk: '44.4%', wr: '52.8%', matches: 36, kd: 1.16 },
+      bank: { def: '57.3%', atk: '48.1%', wr: '53.6%', matches: 28, kd: 1.11 },
+      consulate: { def: '64.8%', atk: '41.5%', wr: '57.7%', matches: 26, kd: 1.22 },
+      labs: { def: '56.2%', atk: '46.5%', wr: '48.0%', matches: 25, kd: 1.27 },
+      fortress: { def: '67.7%', atk: '39.1%', wr: '57.9%', matches: 19, kd: 1.37 },
+      kanal: { def: '59.4%', atk: '28.8%', wr: '42.1%', matches: 19, kd: 0.80 },
+      outback: { def: '70.5%', atk: '43.2%', wr: '73.3%', matches: 15, kd: 1.25 },
+      lair: { def: '36.0%', atk: '36.0%', wr: '22.2%', matches: 9, kd: 0.66 }
     }
   },
   {
@@ -177,50 +243,60 @@ window.R6Recommender = (() => {
   }
 
   function scoreOperator(op, profile, siteEntry, roleWeights) {
-    let score = 30;
+    let score = 20;
     const badges = [];
     const pOp = (profile && profile.ops && profile.ops[op.id]) || null;
 
     if (siteEntry) {
       if (siteEntry.tier === 'S') {
-        score += 42;
-        badges.push({ label: 'Méta Site (S)', tone: 'orange' });
+        score += 44;
+        badges.push({ label: 'Méta (S)', tone: 'orange' });
+      } else if (siteEntry.tier === 'A') {
+        score += 34;
+        badges.push({ label: 'Méta (A)', tone: 'amber' });
       } else {
-        score += 31;
-        badges.push({ label: 'Méta Site (A)', tone: 'amber' });
+        score += 25;
+        badges.push({ label: 'Option (B)', tone: 'zinc' });
       }
     } else if (roleWeights) {
       let rw = 0;
       op.roles.forEach(r => { if (roleWeights[r]) rw = Math.max(rw, roleWeights[r]); });
-      score += Math.min(28, rw);
+      score += Math.min(20, rw * 0.75);
       if (rw >= 20) badges.push({ label: 'Bon rôle ici', tone: 'zinc' });
     }
 
+    const rds = getOpRounds(pOp) || 0;
     if (pOp) {
+      const conf = rds > 0 ? Math.min(1, rds / 50) : 0.4;
+      if (rds > 0) {
+        score += Math.min(8, Math.log10(rds + 1) * 3.1);
+      }
       if (pOp.affinity === 'main') {
-        score += 22;
+        score += 9;
         badges.push({ label: 'Main', tone: 'emerald' });
       } else if (pOp.affinity === 'comfort') {
-        score += 13;
+        score += 5;
         badges.push({ label: 'Confort', tone: 'sky' });
       }
       if (pOp.kd != null && !Number.isNaN(Number(pOp.kd))) {
-        const kdBonus = Math.max(0, Math.min(14, (Number(pOp.kd) - 0.9) * 18));
+        const kdBonus = Math.max(-5, Math.min(10, (Number(pOp.kd) - 1.0) * 14)) * conf;
         score += kdBonus;
       }
       if (pOp.wr != null && !Number.isNaN(Number(pOp.wr))) {
-        const wrBonus = Math.max(0, Math.min(12, (Number(pOp.wr) - 48) * 0.6));
+        const wrBase = op.side === 'atk' ? 45 : 56;
+        const wrBonus = Math.max(-5, Math.min(8, (Number(pOp.wr) - wrBase) * 0.45)) * conf;
         score += wrBonus;
       }
       if (pOp.hs != null && !Number.isNaN(Number(pOp.hs)) && Number(pOp.hs) >= 55) {
-        score += 4;
+        score += 1.5 * conf;
       }
     }
 
-    const finalScore = Math.max(15, Math.min(99, Math.round(score)));
+    const finalScore = Math.max(15, Math.min(98, Math.round(score)));
     return {
       op,
       score: finalScore,
+      rounds: rds,
       badges,
       playerStats: formatPlayerStats(pOp),
       playerNote: pOp && pOp.note ? pOp.note : '',
@@ -231,9 +307,17 @@ window.R6Recommender = (() => {
     };
   }
 
+  function sortScoredList(scored) {
+    scored.sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      return (b.rounds || 0) - (a.rounds || 0);
+    });
+    return scored;
+  }
+
   function recommendForSite(profile, map, site, side) {
     const candidates = window.R6_OPERATORS.filter(o => o.side === side);
-    if (!site || !site[side === 'def' ? 'defense' : 'attack']) {
+    if (!map || !map.calibrated || !site || !site[side === 'def' ? 'defense' : 'attack']) {
       return recommendForMap(profile, map, side);
     }
     const sideData = site[side === 'def' ? 'defense' : 'attack'];
@@ -244,15 +328,14 @@ window.R6Recommender = (() => {
       scoreOperator(op, profile, entryById[op.id] || null, sideData.roleWeights || {})
     );
 
-    scored.sort((a, b) => b.score - a.score);
-    return scored;
+    return sortScoredList(scored);
   }
 
   function recommendForMap(profile, map, side) {
     const setupMap = window.R6_SETUPS && window.R6_SETUPS[map.id];
     const candidates = window.R6_OPERATORS.filter(o => o.side === side);
 
-    if (setupMap && setupMap.sites && setupMap.sites.length > 0) {
+    if (map && map.calibrated && setupMap && setupMap.sites && setupMap.sites.length > 0) {
       const agg = {};
       candidates.forEach(op => { agg[op.id] = { sum: 0, count: 0, bestItem: null }; });
       setupMap.sites.forEach((site, idx) => {
@@ -270,28 +353,27 @@ window.R6Recommender = (() => {
         const a = agg[op.id];
         return {
           ...a.bestItem,
-          score: Math.min(99, Math.round(a.sum / a.count))
+          score: Math.min(98, Math.round(a.sum / a.count))
         };
       });
-      res.sort((a, b) => b.score - a.score);
-      return res;
+      return sortScoredList(res);
     }
 
     const fb = map.fallbackMeta || { atk: [], def: [] };
     const fbIds = side === 'def' ? (fb.def || []) : (fb.atk || []);
     const scored = candidates.map(op => {
       const idx = fbIds.indexOf(op.id);
+      const tier = idx >= 0 ? (idx < 2 ? 'S' : (idx < 4 ? 'A' : 'B')) : null;
       const fakeEntry = idx >= 0 ? {
         opId: op.id,
-        tier: idx < 2 ? 'S' : 'A',
+        tier,
         roleTag: op.roles[0] || 'Flex',
         reason: `Pick fort sur ${map.name} : ${op.shortTip}`,
         mission: op.shortTip
       } : null;
       return scoreOperator(op, profile, fakeEntry, {});
     });
-    scored.sort((a, b) => b.score - a.score);
-    return scored;
+    return sortScoredList(scored);
   }
 
   function recommendSquad(profiles, map, site, side) {

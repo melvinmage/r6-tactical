@@ -68,7 +68,15 @@ window.R6TrackerImporter = (() => {
     fortress: 'fortress',
     forteresse: 'fortress',
     lair: 'lair',
-    repere: 'lair'
+    repere: 'lair',
+    skyscraper: 'skyscraper',
+    gratteciel: 'skyscraper',
+    themepark: 'themepark',
+    parcdattractions: 'themepark',
+    calypsocasino: 'calypso',
+    calypso: 'calypso',
+    emeraldplains: 'emerald',
+    emerald: 'emerald'
   };
 
   function buildTrackerUrls(username, platform) {
@@ -77,17 +85,17 @@ window.R6TrackerImporter = (() => {
     const enc = encodeURIComponent(cleanUser || 'KanOoO.');
     const base = `https://r6.tracker.network/r6siege/profile/${plat}/${enc}`;
     return {
-      operatorsUrl: `${base}/operators?playlist=ranked`,
-      mapsUrl: `${base}/maps?playlist=ranked`,
-      overviewUrl: `${base}/overview?playlist=ranked`,
+      operatorsUrl: `${base}/operators?playlist=ranked&gamemode=pvp_ranked`,
+      mapsUrl: `${base}/maps?playlist=ranked&gamemode=pvp_ranked`,
+      overviewUrl: `${base}/overview?playlist=ranked&gamemode=pvp_ranked`,
       statsCcUrl: `https://stats.cc/siege/${enc}`
     };
   }
 
   function parseMetricsFromBlock(textBlock) {
     const clean = textBlock.replace(/,/g, '.');
-    const kdMatch = clean.match(/(?:k\/d|kd|ratio)\s*[:=]?\s*([0-4]\.\d{1,2})/i)
-      || clean.match(/\b([0-4]\.\d{2})\b/);
+    const kdMatch = clean.match(/(?:k\/d|kd|ratio)\s*[:=]?\s*(\d{1,2}\.\d{1,2})/i)
+      || clean.match(/\b(\d{1,2}\.\d{2})\b/);
     const pctMatches = [...clean.matchAll(/(\d{1,3}(?:\.\d+)?)\s*%/g)].map(m => parseFloat(m[1]));
 
     let wr = null;
@@ -122,7 +130,7 @@ window.R6TrackerImporter = (() => {
 
     const kd = kdMatch ? parseFloat(kdMatch[1]) : null;
     return {
-      kd: kd !== null && kd > 0 && kd < 6 ? Number(kd.toFixed(2)) : null,
+      kd: kd !== null && kd >= 0 && kd <= 15 ? Number(kd.toFixed(2)) : null,
       wr: wr !== null && wr >= 0 && wr <= 100 ? Number(wr.toFixed(1)) : null,
       hs: hs !== null && hs >= 0 && hs <= 100 ? Number(hs.toFixed(1)) : null,
       rounds
@@ -278,7 +286,7 @@ window.R6TrackerImporter = (() => {
         }
         const windowText = winLines.join(' ').replace(/,/g, '.');
         const pcts = [...windowText.matchAll(/(\d{1,3}(?:\.\d+)?)\s*%/g)].map(m => parseFloat(m[1])).filter(v => v >= 0 && v <= 100);
-        const kds = [...windowText.matchAll(/\b([0-4]\.\d{2})\b/g)].map(m => parseFloat(m[1]));
+        const kds = [...windowText.matchAll(/\b(\d{1,2}\.\d{2})\b/g)].map(m => parseFloat(m[1]));
         const bareInts = [...windowText.replace(/\d+(?:\.\d+)?\s*%/g, ' ').replace(/\b\d+\.\d+\b/g, ' ').matchAll(/\b(\d{1,5})\b/g)].map(m => parseInt(m[1], 10));
 
         if (pcts.length >= 3) {
@@ -298,23 +306,38 @@ window.R6TrackerImporter = (() => {
       }
     }
 
-    // Rank operators per side by rounds/playtime, then K/D & WR to assign Top 5 Main + Comfort
+    // Rank operators per side by impact among high-volume picks to assign Main + Comfort
     const ops = {};
     ['atk', 'def'].forEach(side => {
       const list = parsedOps.filter(x => x.op.side === side);
-      list.sort((a, b) => {
-        if ((b.rounds || 0) !== (a.rounds || 0)) return (b.rounds || 0) - (a.rounds || 0);
-        const sa = (a.kd || 1) * 10 + (a.wr || 50) * 0.2;
-        const sb = (b.kd || 1) * 10 + (b.wr || 50) * 0.2;
-        return sb - sa;
-      });
-      list.forEach((entry, idx) => {
+      const impactScore = e => {
+        const rds = e.rounds || 0;
+        const conf = Math.min(1, rds / 45);
+        const kd = e.kd != null ? Math.min(1.7, e.kd) : 0.95;
+        const wrBase = side === 'atk' ? 45 : 56;
+        const wr = e.wr != null ? e.wr : wrBase;
+        return (rds >= 40 ? 40 : rds) * 0.55 + Math.log10(rds + 1) * 16 + (kd - 0.95) * 18 * conf + (wr - wrBase) * 0.45 * conf;
+      };
+      list.sort((a, b) => impactScore(b) - impactScore(a));
+      let mainsAssigned = 0;
+      let comfortsAssigned = 0;
+      const eligibleMains = list.filter(e => (e.rounds || 0) >= 30).length;
+      list.forEach(entry => {
+        const rds = entry.rounds || 0;
+        let affinity = null;
+        if (mainsAssigned < 5 && (rds >= 30 || eligibleMains < 5)) {
+          affinity = 'main';
+          mainsAssigned++;
+        } else if (comfortsAssigned < 8 && rds >= 15) {
+          affinity = 'comfort';
+          comfortsAssigned++;
+        }
         ops[entry.op.id] = {
-          affinity: idx < 5 ? 'main' : (idx < 12 ? 'comfort' : null),
+          affinity,
           kd: entry.kd,
           wr: entry.wr,
           hs: entry.hs,
-          rounds: entry.rounds || 0,
+          rounds: rds,
           note: ''
         };
       });
@@ -358,7 +381,7 @@ window.R6TrackerImporter = (() => {
 
   function buildBookmarkletHref(targetOrigin) {
     const dest = targetOrigin && targetOrigin.startsWith('http') ? targetOrigin : 'https://r6.mmage.fr';
-    const script = `(function(){try{if(!location.hostname.includes('tracker.network')){alert('Ouvre d\\'abord ta page R6 Tracker (Operateurs ou Maps).');return;}var act=[].slice.call(document.querySelectorAll('button.v3-button--primary')).map(function(b){return (b.innerText||'').trim().toLowerCase();});if(act.indexOf('ranked')===-1||act.indexOf('all seasons')===-1||/season=\\d+/i.test(location.search)){if(confirm('R6 Tactical importe uniquement tes stats Classe (Toutes saisons). Basculer vers Classe + Toutes saisons maintenant ?')){location.href=location.origin+location.pathname+'?playlist=ranked';}return;}var h=document.querySelector('h1');var u=h?h.innerText.trim().replace(/^@/,''):'';var tbl=document.querySelector('table');if(!tbl){var b0=btoa(unescape(encodeURIComponent(JSON.stringify({name:u,raw:document.body.innerText.slice(0,14000)})))).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');window.open('${dest}/#import='+b0,'_blank');return;}var ths=[].slice.call(tbl.querySelectorAll('thead th')).map(function(c){return (c.innerText||'').trim().toLowerCase();});var ops={},maps={},isMap=ths.some(function(x){return x==='map'||x.includes('atk win');});var rows=[].slice.call(tbl.querySelectorAll('tbody tr'));var idx=function(k){return ths.findIndex(function(x){return x.includes(k);});};var iName=0,iRds=idx('round'),iMat=idx('match'),iWr=ths.findIndex(function(x){return x==='win %'||x==='win%';}),iKd=idx('k/d'),iHs=idx('hs'),iAtk=idx('atk'),iDef=idx('def');rows.forEach(function(tr,ri){var tds=[].slice.call(tr.querySelectorAll('td')).map(function(td){return (td.innerText||'').trim();});var nm=(tds[iName]||'').split(/\\n/)[0].trim();if(!nm)return;var num=function(ix){if(ix<0||!tds[ix])return null;var v=parseFloat(tds[ix].replace(/[^0-9.\\-]/g,''));return isNaN(v)?null:v;};if(isMap){var wr=num(iWr),atk=num(iAtk),def=num(iDef),mt=num(iMat),kd=num(iKd);maps[nm]={def:(def!=null?def.toFixed(1):(wr!=null?wr.toFixed(1):''))+'%',atk:(atk!=null?atk.toFixed(1):(wr!=null?wr.toFixed(1):''))+'%',wr:wr!=null?wr.toFixed(1)+'%':'',matches:mt,kd:kd};}else{var rds=num(iRds);ops[nm]={affinity:ri<5?'main':(ri<12?'comfort':null),rounds:rds||0,wr:num(iWr),kd:num(iKd),hs:num(iHs)};}});var payload={name:u,playlist:'Ranked (Toutes saisons)',ops:ops,mapStats:maps};var tok=btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');window.open('${dest}/#import='+tok,'_blank');}catch(e){alert('Copie la page avec Ctrl+A puis Ctrl+C et colle-la sur ${dest}');}})();`;
+    const script = `(function(){try{if(!location.hostname.includes('tracker.network')){alert('Ouvre d\\'abord ta page R6 Tracker (Operateurs ou Maps).');return;}var act=[].slice.call(document.querySelectorAll('button.v3-button--primary')).map(function(b){return (b.innerText||'').trim().toLowerCase();});if(act.indexOf('ranked')===-1||act.indexOf('all seasons')===-1||/season=\\d+/i.test(location.search)){if(confirm('R6 Tactical importe uniquement tes stats Classe (Toutes saisons). Basculer vers Classe + Toutes saisons maintenant ?')){location.href=location.origin+location.pathname+'?playlist=ranked&gamemode=pvp_ranked';}return;}var h=document.querySelector('h1');var u=h?h.innerText.trim().replace(/^@/,''):'';var tbl=document.querySelector('table');if(!tbl){var b0=btoa(unescape(encodeURIComponent(JSON.stringify({name:u,raw:document.body.innerText.slice(0,14000)})))).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');window.open('${dest}/#import='+b0,'_blank');return;}var ths=[].slice.call(tbl.querySelectorAll('thead th')).map(function(c){return (c.innerText||'').trim().toLowerCase();});var ops={},maps={},isMap=ths.some(function(x){return x==='map'||x.includes('atk win');});var rows=[].slice.call(tbl.querySelectorAll('tbody tr'));var idx=function(k){return ths.findIndex(function(x){return x.includes(k);});};var iName=0,iRds=idx('round'),iMat=idx('match'),iWr=ths.findIndex(function(x){return x==='win %'||x==='win%';}),iKd=idx('k/d'),iHs=idx('hs'),iAtk=idx('atk'),iDef=idx('def');rows.forEach(function(tr,ri){var tds=[].slice.call(tr.querySelectorAll('td')).map(function(td){return (td.innerText||'').trim();});var nm=(tds[iName]||'').split(/\\n/)[0].trim();if(!nm)return;var num=function(ix){if(ix<0||!tds[ix])return null;var v=parseFloat(tds[ix].replace(/[^0-9.\\-]/g,''));return isNaN(v)?null:v;};if(isMap){var wr=num(iWr),atk=num(iAtk),def=num(iDef),mt=num(iMat),kd=num(iKd);maps[nm]={def:(def!=null?def.toFixed(1):(wr!=null?wr.toFixed(1):''))+'%',atk:(atk!=null?atk.toFixed(1):(wr!=null?wr.toFixed(1):''))+'%',wr:wr!=null?wr.toFixed(1)+'%':'',matches:mt,kd:kd};}else{var rds=num(iRds);ops[nm]={affinity:ri<5?'main':(ri<12?'comfort':null),rounds:rds||0,wr:num(iWr),kd:num(iKd),hs:num(iHs)};}});var payload={name:u,playlist:'Ranked (Toutes saisons)',ops:ops,mapStats:maps};var tok=btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');window.open('${dest}/#import='+tok,'_blank');}catch(e){alert('Copie la page avec Ctrl+A puis Ctrl+C et colle-la sur ${dest}');}})();`;
     return `javascript:${script}`;
   }
 

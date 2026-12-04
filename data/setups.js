@@ -1701,11 +1701,11 @@ window.R6_SETUPS = {
               "mission": "Lancer le 1er appel sur la prise d’étage puis pirater les cams."
             },
             {
-              "opId": "osa",
+              "opId": "capitao",
               "tier": "S",
               "roleTag": "Support / Plant",
-              "reason": "Bouclier Talon-8 ultra fort sur Big Window, Armory Balcony et pour couvrir le plant Kids.",
-              "mission": "Fixer la ligne Big Window ou couvrir le defuser dans Kids."
+              "reason": "Flèches fumigènes pour planter Kids ou Attic et carreaux incendiaires pour déloger l'anchor Games/Trophy.",
+              "mission": "Fumer le plant default Kids et brûler l'angle derrière le lit ou Attic."
             },
             {
               "opId": "ying",
@@ -3081,11 +3081,11 @@ window.R6_SETUPS = {
               "mission": "Clear Big Tower et Kitchen Corridor."
             },
             {
-              "opId": "osa",
+              "opId": "thatcher",
               "tier": "A",
-              "roleTag": "Support / Plant",
-              "reason": "Fixe la ligne Big Doors / Stage ou couvre le plant Meeting.",
-              "mission": "Poser bouclier à l’entrée de Meeting et défendre le defuser."
+              "roleTag": "Anti-Gadget",
+              "reason": "Désactive Kaid/Bandit sur Stage Wall ou les pièges autour de Meeting avant la brèche.",
+              "mission": "Envoyer les EMP sur Stage Wall et nettoyer les gadgets électriques de Meeting."
             },
             {
               "opId": "nomad",

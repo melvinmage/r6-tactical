@@ -191,7 +191,15 @@
     }
 
     let migrated = false;
+    const defaultKan = (window.R6_DEFAULT_PROFILES || []).find(p => p.id === 'kanooo');
     state.profiles.forEach(prof => {
+      if (prof.id === 'kanooo' && defaultKan && (prof.dataVersion || 0) < (defaultKan.dataVersion || 2)) {
+        prof.ops = clone(defaultKan.ops);
+        prof.mapStats = clone(defaultKan.mapStats);
+        prof.rolePref = defaultKan.rolePref;
+        prof.dataVersion = defaultKan.dataVersion || 2;
+        migrated = true;
+      }
       if (normalizeProfileOps(prof)) migrated = true;
     });
     if (migrated) saveStorage();
@@ -2486,6 +2494,7 @@
       prof.ops = { ...(prof.ops || {}), ...importedOps };
     }
     prof.mapStats = { ...(prof.mapStats || {}), ...(parsed.mapStats || {}) };
+    prof.dataVersion = 2;
     if (targetId === '__new__' || parsed.detectedSource) {
       prof.rolePref = 'Stats Classé · Toutes saisons';
     }
