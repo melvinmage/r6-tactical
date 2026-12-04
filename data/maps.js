@@ -55,7 +55,7 @@ window.R6_MAPS = [
     hasGuide: true,
     calibrated: true,
     rankedPool: true,
-    fallbackMeta: { topSiteName: '1er étage · Kids / Dorms', atk: ['ace', 'hibana', 'thatcher', 'buck', 'dokkaebi', 'nomad'], def: ['kaid', 'azami', 'mute', 'mira', 'smoke', 'melusi'] },
+    fallbackMeta: { topSiteName: '1er étage · Kids / Dorms', atk: ['ace', 'solidsnake', 'grim', 'hibana', 'buck', 'rauora'], def: ['azami', 'kaid', 'denari', 'noor', 'mute', 'fenrir'] },
     floors: [
       { id: 'b1', short: '-1', label: 'Sous-sol', img: 'assets/map2d/oregon-b1.jpg', focusBounds: { x: 650, y: 50, w: 720, h: 770 } },
       { id: '1f', short: '0', label: 'Rez-de-chaussée', img: 'assets/map2d/oregon-1f.jpg', focusBounds: { x: 245, y: 55, w: 1080, h: 770 } },
@@ -69,7 +69,7 @@ window.R6_MAPS = [
     hasGuide: true,
     calibrated: false,
     rankedPool: true,
-    fallbackMeta: { topSiteName: 'Sous-sol · Lockers / CCTV', atk: ['hibana', 'thermite', 'thatcher', 'capitao', 'ace', 'zero'], def: ['kaid', 'mira', 'azami', 'smoke', 'melusi', 'castle'] },
+    fallbackMeta: { topSiteName: 'Sous-sol · Lockers / CCTV', atk: ['ace', 'hibana', 'grim', 'solidsnake', 'thermite', 'rauora'], def: ['kaid', 'mira', 'azami', 'denari', 'smoke', 'noor'] },
     floors: [
       { id: 'b1', short: '-1', label: 'Sous-sol', img: 'assets/map2d/bank-1.jpg', focusBounds: { x: 368, y: 54, w: 892, h: 780 } },
       { id: '1f', short: '0', label: 'Rez-de-chaussée', img: 'assets/map2d/bank-2.jpg', focusBounds: { x: 458, y: 134, w: 754, h: 586 } },
@@ -83,7 +83,7 @@ window.R6_MAPS = [
     hasGuide: true,
     calibrated: false,
     rankedPool: true,
-    fallbackMeta: { topSiteName: '1er étage · CCTV / Cash Room', atk: ['thermite', 'thatcher', 'hibana', 'maverick', 'ace', 'buck'], def: ['kaid', 'bandit', 'aruni', 'azami', 'mute', 'castle'] },
+    fallbackMeta: { topSiteName: '1er étage · CCTV / Cash Room', atk: ['ace', 'thatcher', 'hibana', 'solidsnake', 'thermite', 'grim'], def: ['kaid', 'bandit', 'azami', 'denari', 'aruni', 'fenrir'] },
     floors: [
       { id: 'b1', short: '-1', label: 'Sous-sol', img: 'assets/map2d/clubhouse-1.jpg', focusBounds: { x: 674, y: 102, w: 550, h: 620 } },
       { id: '1f', short: '0', label: 'Rez-de-chaussée', img: 'assets/map2d/clubhouse-2.jpg', focusBounds: { x: 310, y: 60, w: 980, h: 726 } },
@@ -97,7 +97,7 @@ window.R6_MAPS = [
     hasGuide: true,
     calibrated: false,
     rankedPool: true,
-    fallbackMeta: { topSiteName: '1er étage · Bureau / Suite', atk: ['thermite', 'thatcher', 'ace', 'buck', 'nomad', 'iana'], def: ['bandit', 'kaid', 'azami', 'mute', 'aruni', 'thorn'] },
+    fallbackMeta: { topSiteName: '1er étage · Bureau / Suite', atk: ['ace', 'solidsnake', 'thatcher', 'thermite', 'nomad', 'buck'], def: ['bandit', 'kaid', 'azami', 'denari', 'fenrir', 'mute'] },
     floors: [
       { id: 'b1', short: '-1', label: 'Sous-sol', img: 'assets/map2d/chalet-1.jpg', focusBounds: { x: 558, y: 46, w: 644, h: 810 } },
       { id: '1f', short: '0', label: 'Rez-de-chaussée', img: 'assets/map2d/chalet-2.jpg', focusBounds: { x: 540, y: 36, w: 586, h: 824 } },
@@ -111,7 +111,7 @@ window.R6_MAPS = [
     hasGuide: true,
     calibrated: false,
     rankedPool: true,
-    fallbackMeta: { topSiteName: '1er étage · Armurerie / Archives', atk: ['thermite', 'thatcher', 'osa', 'nomad', 'buck', 'capitao'], def: ['bandit', 'mute', 'azami', 'valkyrie', 'castle', 'thorn'] },
+    fallbackMeta: { topSiteName: '1er étage · Armurerie / Archives', atk: ['ace', 'solidsnake', 'grim', 'thermite', 'osa', 'nomad'], def: ['bandit', 'azami', 'denari', 'mute', 'noor', 'fenrir'] },
     floors: [
       { id: '1f', short: '0', label: 'Rez-de-chaussée', img: 'assets/map2d/border-1.jpg', focusBounds: { x: 468, y: 128, w: 694, h: 602 } },
       { id: '2f', short: '1', label: '1er étage', img: 'assets/map2d/border-2.jpg', focusBounds: { x: 468, y: 120, w: 702, h: 614 } },
@@ -124,7 +124,7 @@ window.R6_MAPS = [
     hasGuide: true,
     calibrated: false,
     rankedPool: true,
-    fallbackMeta: { topSiteName: '1er étage · Bureau Consul / Réunion', atk: ['thermite', 'thatcher', 'osa', 'ace', 'nomad', 'buck'], def: ['kaid', 'bandit', 'aruni', 'mira', 'castle', 'melusi'] },
+    fallbackMeta: { topSiteName: '1er étage · Bureau Consul / Réunion', atk: ['ace', 'thatcher', 'solidsnake', 'thermite', 'rauora', 'nomad'], def: ['kaid', 'bandit', 'denari', 'aruni', 'mira', 'noor'] },
     floors: [
       { id: 'b1', short: '-1', label: 'Sous-sol', img: 'assets/map2d/consulate-1.jpg', focusBounds: { x: 776, y: 432, w: 368, h: 202 } },
       { id: '1f', short: '0', label: 'Rez-de-chaussée', img: 'assets/map2d/consulate-2.jpg', focusBounds: { x: 816, y: 430, w: 324, h: 246 } },
@@ -140,7 +140,7 @@ window.R6_MAPS = [
     hasGuide: true,
     calibrated: false,
     rankedPool: true,
-    fallbackMeta: { topSiteName: '1er étage · Aviator / Games', atk: ['hibana', 'buck', 'nomad', 'iana', 'thatcher', 'capitao'], def: ['mira', 'azami', 'mute', 'valkyrie', 'melusi', 'castle'] },
+    fallbackMeta: { topSiteName: '1er étage · Aviator / Games', atk: ['solidsnake', 'grim', 'hibana', 'buck', 'nomad', 'rauora'], def: ['noor', 'azami', 'mira', 'fenrir', 'denari', 'mute'] },
     floors: [
       { id: 'b1', short: '-1', label: 'Sous-sol', img: 'assets/map2d/villa-1.jpg', focusBounds: { x: 1008, y: 198, w: 222, h: 200 } },
       { id: '1f', short: '0', label: 'Rez-de-chaussée', img: 'assets/map2d/villa-2.jpg', focusBounds: { x: 900, y: 188, w: 330, h: 376 } },
@@ -154,7 +154,7 @@ window.R6_MAPS = [
     hasGuide: true,
     calibrated: false,
     rankedPool: true,
-    fallbackMeta: { topSiteName: '2ème étage · Bar / Cocktail', atk: ['hibana', 'ace', 'capitao', 'buck', 'flores', 'iana'], def: ['azami', 'aruni', 'kaid', 'smoke', 'castle', 'thorn'] },
+    fallbackMeta: { topSiteName: '2ème étage · Bar / Cocktail', atk: ['ace', 'grim', 'hibana', 'solidsnake', 'buck', 'rauora'], def: ['azami', 'denari', 'aruni', 'kaid', 'noor', 'smoke'] },
     floors: [
       { id: '1f', short: '0', label: 'Rez-de-chaussée', img: 'assets/map2d/kafe-dostoyevsky-1.jpg', focusBounds: { x: 920, y: 424, w: 216, h: 170 } },
       { id: '2f', short: '1', label: '1er étage', img: 'assets/map2d/kafe-dostoyevsky-2.jpg', focusBounds: { x: 964, y: 420, w: 180, h: 160 } },
@@ -168,7 +168,7 @@ window.R6_MAPS = [
     hasGuide: true,
     calibrated: false,
     rankedPool: true,
-    fallbackMeta: { topSiteName: '2ème étage · Serveurs / Radar', atk: ['thatcher', 'thermite', 'ace', 'hibana', 'nomad', 'striker'], def: ['kaid', 'bandit', 'mute', 'aruni', 'castle', 'frost'] },
+    fallbackMeta: { topSiteName: '2ème étage · Serveurs / Radar', atk: ['ace', 'thatcher', 'thermite', 'solidsnake', 'hibana', 'nomad'], def: ['kaid', 'bandit', 'denari', 'aruni', 'mute', 'fenrir'] },
     floors: [
       { id: 'b1', short: '-1', label: 'Sous-sol', img: 'assets/map2d/kanal-1.jpg', focusBounds: { x: 840, y: 388, w: 310, h: 192 } },
       { id: '1f', short: '0', label: 'Rez-de-chaussée', img: 'assets/map2d/kanal-2.jpg', focusBounds: { x: 840, y: 388, w: 310, h: 192 } },
@@ -183,7 +183,7 @@ window.R6_MAPS = [
     hasGuide: true,
     calibrated: false,
     rankedPool: true,
-    fallbackMeta: { topSiteName: '1er étage · Hookah / Billard', atk: ['osa', 'nomad', 'capitao', 'buck', 'iana', 'dokkaebi'], def: ['mute', 'castle', 'melusi', 'thorn', 'smoke', 'frost'] },
+    fallbackMeta: { topSiteName: '1er étage · Hookah / Billard', atk: ['solidsnake', 'grim', 'nomad', 'rauora', 'osa', 'buck'], def: ['fenrir', 'denari', 'mute', 'melusi', 'thorn', 'doc'] },
     floors: [
       { id: '1f', short: '0', label: 'Rez-de-chaussée', img: 'assets/map2d/coastline-1.jpg', focusBounds: { x: 446, y: 206, w: 598, h: 474 } },
       { id: '2f', short: '1', label: '1er étage', img: 'assets/map2d/coastline-2.jpg', focusBounds: { x: 446, y: 206, w: 598, h: 474 } },
@@ -196,7 +196,7 @@ window.R6_MAPS = [
     hasGuide: true,
     calibrated: false,
     rankedPool: true,
-    fallbackMeta: { topSiteName: 'Sous-sol · Tank / Assembly', atk: ['ace', 'thatcher', 'hibana', 'thermite', 'grim', 'capitao'], def: ['kaid', 'aruni', 'azami', 'mira', 'mute', 'castle'] },
+    fallbackMeta: { topSiteName: 'Sous-sol · Tank / Assembly', atk: ['ace', 'grim', 'thatcher', 'solidsnake', 'hibana', 'rauora'], def: ['kaid', 'denari', 'azami', 'aruni', 'noor', 'mira'] },
     floors: [
       { id: 'b1', short: '-1', label: 'Sous-sol', img: 'assets/map2d/nighthaven-labs-1.jpg', focusBounds: { x: 786, y: 396, w: 260, h: 206 } },
       { id: '1f', short: '0', label: 'Rez-de-chaussée', img: 'assets/map2d/nighthaven-labs-2.jpg', focusBounds: { x: 760, y: 350, w: 365, h: 285 } },
@@ -210,7 +210,7 @@ window.R6_MAPS = [
     hasGuide: true,
     calibrated: false,
     rankedPool: true,
-    fallbackMeta: { topSiteName: '1er étage · Buanderie / Games', atk: ['ace', 'thatcher', 'nomad', 'buck', 'iana', 'rauora'], def: ['kaid', 'azami', 'mute', 'thorn', 'frost', 'castle'] },
+    fallbackMeta: { topSiteName: '1er étage · Buanderie / Games', atk: ['ace', 'solidsnake', 'nomad', 'rauora', 'thatcher', 'grim'], def: ['kaid', 'azami', 'denari', 'fenrir', 'thorn', 'mute'] },
     floors: [
       { id: '1f', short: '0', label: 'Rez-de-chaussée', img: 'assets/map2d/outback-1.jpg', focusBounds: { x: 544, y: 191, w: 536, h: 518 } },
       { id: '2f', short: '1', label: '1er étage', img: 'assets/map2d/outback-2.jpg', focusBounds: { x: 548, y: 207, w: 520, h: 518 } },
@@ -223,7 +223,7 @@ window.R6_MAPS = [
     hasGuide: true,
     calibrated: false,
     rankedPool: true,
-    fallbackMeta: { topSiteName: '1er étage · Dortoirs / Briefing', atk: ['nomad', 'ace', 'buck', 'thermite', 'iana', 'dokkaebi'], def: ['kaid', 'castle', 'mute', 'melusi', 'aruni', 'thorn'] },
+    fallbackMeta: { topSiteName: '1er étage · Dortoirs / Briefing', atk: ['solidsnake', 'ace', 'nomad', 'grim', 'rauora', 'buck'], def: ['kaid', 'denari', 'fenrir', 'doc', 'melusi', 'castle'] },
     floors: [
       { id: '1f', short: '0', label: 'Rez-de-chaussée', img: 'assets/map2d/fortress-1.jpg', focusBounds: { x: 842, y: 386, w: 204, h: 206 } },
       { id: '2f', short: '1', label: '1er étage', img: 'assets/map2d/fortress-2.jpg', focusBounds: { x: 850, y: 384, w: 204, h: 210 } },
@@ -236,7 +236,7 @@ window.R6_MAPS = [
     hasGuide: true,
     calibrated: false,
     rankedPool: true,
-    fallbackMeta: { topSiteName: 'Sous-sol · Lab / Lab Support', atk: ['ace', 'hibana', 'thatcher', 'nomad', 'iana', 'buck'], def: ['kaid', 'mute', 'azami', 'aruni', 'mira', 'melusi'] },
+    fallbackMeta: { topSiteName: 'Sous-sol · Lab / Lab Support', atk: ['ace', 'grim', 'solidsnake', 'hibana', 'nomad', 'rauora'], def: ['kaid', 'denari', 'azami', 'fenrir', 'noor', 'mute'] },
     floors: [
       { id: 'b1', short: '-1', label: 'Sous-sol', img: 'assets/map/lair_b1.webp', focusBounds: { x: 0, y: 0, w: 1600, h: 900 } },
       { id: '1f', short: '0', label: 'Rez-de-chaussée', img: 'assets/map/lair_1f.webp', focusBounds: { x: 0, y: 0, w: 1600, h: 900 } },

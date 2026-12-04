@@ -1579,11 +1579,11 @@ window.R6_SETUPS = {
               "mission": "Faire les rotas puis tenir Attic ou Middle jusqu’en fin de manche."
             },
             {
-              "opId": "jager",
+              "opId": "noor",
               "tier": "A",
-              "roleTag": "Anti-Utility",
-              "reason": "Indispensable pour protéger le joueur d’Attic contre les projectiles depuis Big Tower.",
-              "mission": "Placer 2 ADS autour du bouclier Attic et 1 vers White Stairs / Gaming."
+              "roleTag": "Anti-Shield / Denial",
+              "reason": "La Lance Horus traverse le bouclier de Montagne/Blitz et interrompt le plant Kids derrière le lit.",
+              "mission": "Bloquer le plant default Kids et punir les pushes bouclier sur Big Window / White."
             },
             {
               "opId": "mira",
@@ -1593,11 +1593,11 @@ window.R6_SETUPS = {
               "mission": "Tenir le cross Trophy / Attic et jouer au C4 sous le plant Kids."
             },
             {
-              "opId": "wamai",
-              "tier": "A",
-              "roleTag": "Anti-Utility",
-              "reason": "Complète Jäger ou le remplace quand celui-ci est banni, avec fusil stable sur site.",
-              "mission": "Dissimuler les Mag-NET en Attic et Gaming pour absorber les flashes."
+              "opId": "denari",
+              "tier": "S",
+              "roleTag": "Denial / Anchor",
+              "reason": "Réseau laser P.I.R.T. redoutable sur White Stairs, Trophy et les entrées de Kids/Dorms.",
+              "mission": "Tisser les lasers P.I.R.T. sur White Stairs et Trophy pour ralentir l'execute."
             },
             {
               "opId": "mute",
@@ -1694,25 +1694,25 @@ window.R6_SETUPS = {
               "mission": "Brèche Attic ou Master dès que les gadgets électriques sont tombés."
             },
             {
-              "opId": "dokkaebi",
+              "opId": "solidsnake",
               "tier": "S",
-              "roleTag": "Roam Clear",
-              "reason": "Appels redoutables pour nettoyer Armory, White Stairs et reprendre Attic.",
-              "mission": "Lancer le 1er appel sur la prise d’étage puis pirater les cams."
+              "roleTag": "Intel / Entry",
+              "reason": "Radar Soliton MK III pour localiser les anchors Attic/Trophy + récupération d’EMP/smokes sur éliminations.",
+              "mission": "Scanner Armory/White Stairs au radar puis recycler l'utilitaire pour l'execute Kids."
             },
             {
-              "opId": "capitao",
+              "opId": "grim",
               "tier": "S",
-              "roleTag": "Support / Plant",
-              "reason": "Flèches fumigènes pour planter Kids ou Attic et carreaux incendiaires pour déloger l'anchor Games/Trophy.",
-              "mission": "Fumer le plant default Kids et brûler l'angle derrière le lit ou Attic."
+              "roleTag": "Roam Clear / Execute",
+              "reason": "Ruches Kawan incontournables en Y11 pour sortir l'anchor Attic/Bunk et sécuriser le plant.",
+              "mission": "Tirer les ruches dans Low Attic et derrière le lit Kids juste avant le plant."
             },
             {
-              "opId": "ying",
+              "opId": "rauora",
               "tier": "A",
-              "roleTag": "Entry / Plant",
-              "reason": "Candelas idéales pour déloger les anchors de Kids et lancer un execute rapide.",
-              "mission": "Aveugler Kids / Low Attic juste avant le plant Bomb B."
+              "roleTag": "Post-Plant",
+              "reason": "Panneaux blindés D.O.M. pour verrouiller les portes de White/Trophy et isoler le defuser.",
+              "mission": "Fermer les rotations de retake juste avant ou après le plant Kids."
             },
             {
               "opId": "nomad",

@@ -19,10 +19,10 @@ window.R6_OPERATORS = [
   { id: 'maestro', name: 'Maestro', side: 'def', roles: ['intel', 'denial', 'anchor'], icon: 'assets/gadget/Maestro.webp', color: '#f97316', shortTip: 'Evil Eyes blindées pour info et casser le defuser.' },
   { id: 'echo', name: 'Echo', side: 'def', roles: ['intel', 'denial', 'anchor'], icon: 'assets/gadget/Echo.webp', color: '#38bdf8', shortTip: 'Drones Yokai pour interrompre le plant à distance.' },
   { id: 'mozzie', name: 'Mozzie', side: 'def', roles: ['anti_intel', 'roamer'], icon: 'assets/gadget/Mozzie.webp', color: '#fbbf24', shortTip: 'Capture les drones ennemis et joue au C4.' },
-  { id: 'doc', name: 'Doc', side: 'def', roles: ['anchor', 'flex'], icon: null, color: '#60a5fa', shortTip: 'Soins et tenue d’angles longs en ACOG.' },
+  { id: 'doc', name: 'Doc', side: 'def', roles: ['anchor', 'flex'], icon: null, color: '#60a5fa', shortTip: 'Remaster Y11S4 : Moniteur E-HEAL pour soigner et réanimer à distance à travers la map.' },
   { id: 'rook', name: 'Rook', side: 'def', roles: ['anchor', 'flex'], icon: null, color: '#60a5fa', shortTip: 'Plaques d’armure pour toute l’équipe et tenue de ligne longue.' },
   { id: 'pulse', name: 'Pulse', side: 'def', roles: ['intel', 'roamer'], icon: null, color: '#38bdf8', shortTip: 'Capteur cardiaque sous le site pour C4 vertical.' },
-  { id: 'thunderbird', name: 'Thunderbird', side: 'def', roles: ['flex', 'roamer'], icon: 'assets/gadget/Thunderbird.webp', color: '#22d3ee', shortTip: 'Stations Kóna pour soigner les anchors sur site.' },
+  { id: 'thunderbird', name: 'Thunderbird', side: 'def', roles: ['flex', 'anchor'], icon: 'assets/gadget/Thunderbird.webp', color: '#22d3ee', shortTip: 'Buff Y11S4 : 4 stations Kóna (10s, anti-flash/étourdissement) et SMG MBZ-19.' },
   { id: 'frost', name: 'Frost', side: 'def', roles: ['trap', 'anchor'], icon: 'assets/gadget/Frost.webp', color: '#67e8f9', shortTip: 'Tapis sous les fenêtres clés et derrière bouclier.' },
   { id: 'thorn', name: 'Thorn', side: 'def', roles: ['trap', 'flex'], icon: 'assets/gadget/Thorn.webp', color: '#f472b6', shortTip: 'Razorblooms sur portes/fenêtres et combo barbelés.' },
   { id: 'ela', name: 'Ela', side: 'def', roles: ['trap', 'roamer'], icon: 'assets/gadget/Ela.webp', color: '#4ade80', shortTip: 'Mines Grzmot pour hold escaliers et couloirs.' },
@@ -33,12 +33,12 @@ window.R6_OPERATORS = [
   { id: 'caveira', name: 'Caveira', side: 'def', roles: ['roamer', 'intel'], icon: null, color: '#94a3b8', shortTip: 'Pas silencieux pour flank et interrogation.' },
   { id: 'alibi', name: 'Alibi', side: 'def', roles: ['roamer', 'intel'], icon: null, color: '#fb923c', shortTip: 'Prismas sur fenêtres et jeu agressif.' },
   { id: 'clash', name: 'Clash', side: 'def', roles: ['anchor', 'denial'], icon: null, color: '#60a5fa', shortTip: 'Bouclier CCE pour ralentir et bloquer un couloir.' },
-  { id: 'warden', name: 'Warden', side: 'def', roles: ['anchor', 'anti_utility'], icon: null, color: '#38bdf8', shortTip: 'Contre les smokes et flashes lors d’un execute rapide.' },
+  { id: 'warden', name: 'Warden', side: 'def', roles: ['anchor', 'anti_utility'], icon: null, color: '#38bdf8', shortTip: 'Contre smokes/flashes lors des executes + SMG MBZ-19 (64 balles) en Y11S4.' },
   { id: 'oryx', name: 'Oryx', side: 'def', roles: ['roamer'], icon: null, color: '#f87171', shortTip: 'Monte les trappes pour flank rapidement et contre les boucliers.' },
   { id: 'skopos', name: 'Skopós', side: 'def', roles: ['roamer', 'anchor', 'intel'], icon: null, color: '#38bdf8', shortTip: 'Double coque V10 pour tenir site et roam simultanément.' },
   { id: 'sentry', name: 'Sentry', side: 'def', roles: ['flex', 'denial'], icon: null, color: '#94a3b8', shortTip: 'Polyvalent avec double utilitaire défensif (C4, bouclier, prox).' },
-  { id: 'denari', name: 'Denari', side: 'def', roles: ['denial', 'trap', 'anchor'], icon: null, color: '#fbbf24', shortTip: 'Contrôle de zone défensif pour ralentir le push sur site.' },
-  { id: 'noor', name: 'Noor', side: 'def', roles: ['intel', 'anchor', 'flex'], icon: null, color: '#38bdf8', shortTip: 'Prise d’info et tenue d’angles stratégiques sur site.' },
+  { id: 'denari', name: 'Denari', side: 'def', roles: ['denial', 'trap', 'anchor'], icon: null, color: '#fbbf24', shortTip: 'Connecteurs laser P.I.R.T. pour verrouiller les accès + Scorpion/FMG-9/Glaive-12.' },
+  { id: 'noor', name: 'Noor', side: 'def', roles: ['denial', 'anti_utility', 'anchor'], icon: null, color: '#38bdf8', shortTip: 'Lance Horus perforant murs, sols et boucliers : contre-méta Montagne/plant.' },
 
   // ==================== ATTAQUE ====================
   { id: 'thermite', name: 'Thermite', side: 'atk', roles: ['hard_breach'], icon: 'assets/gadget/HardBreach.webp', color: '#fb923c', shortTip: 'Ouvre les grands murs extérieurs en un coup.' },
@@ -78,8 +78,8 @@ window.R6_OPERATORS = [
   { id: 'amaru', name: 'Amaru', side: 'atk', roles: ['entry'], icon: null, color: '#34d399', shortTip: 'Grappin Garra pour entrer instantanément par fenêtre ou trappe.' },
   { id: 'sens', name: 'Sens', side: 'atk', roles: ['support', 'plant'], icon: null, color: '#38bdf8', shortTip: 'Mur holographique R.O.U. pour couper les lignes et planter.' },
   { id: 'striker', name: 'Striker', side: 'atk', roles: ['hard_breach', 'anti_gadget', 'flex'], icon: null, color: '#94a3b8', shortTip: 'Combo EMP + Hard Breach autonome pour ouvrir un mur seul.' },
-  { id: 'rauora', name: 'Rauora', side: 'atk', roles: ['plant', 'support'], icon: null, color: '#38bdf8', shortTip: 'Panneaux D.O.M. sur portes pour sécuriser le contrôle après plant.' },
-  { id: 'solidsnake', name: 'Solid Snake', side: 'atk', roles: ['intel', 'flank_watch', 'flex'], icon: null, color: '#38bdf8', shortTip: 'Infiltration furtive, prise d’info et surveillance des flanks.' }
+  { id: 'rauora', name: 'Rauora', side: 'atk', roles: ['plant', 'support'], icon: null, color: '#38bdf8', shortTip: 'Panneaux blindés D.O.M. sur portes pour isoler le site et sécuriser le post-plant.' },
+  { id: 'solidsnake', name: 'Solid Snake', side: 'atk', roles: ['intel', 'entry', 'flex'], icon: null, color: '#38bdf8', shortTip: 'Radar Soliton MK III + récupération d’utilitaires (EMP/smokes/frags) sur les éliminations.' }
 ];
 
 window.R6_DEFAULT_PROFILES = [
